@@ -1,0 +1,219 @@
+// HistoApp sunucusu (Cloudflare Worker). /api/* isteklerini karşılar; geri kalan her şey site dosyalarıdır.
+import { yaz, esitle, oku, belgeOku, HataIstek } from './depo.js';
+import {
+  adSade, kodKimligi, pinOzet, pinGecerli, esit, rastgele, oturumAc, kimdir, benOlustur, hataliDeneme,
+  cerezYaz, cerezSil
+} from './kimlik.js';
+import { zamanli, haftalik, gunluk } from './zamanli.js';
+import { kisiyeGonder } from './push.js';
+import { disaAktar } from './yedek.js';
+
+const json = (veri, durum = 200, basliklar = {}) => new Response(JSON.stringify(veri), {
+  status: durum, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...basliklar }
+});
+const zaman = () => ({ __s: 'zaman' });
+
+const YOLLAR = {
+  async 'GET /api/ben'(env, req) {
+    const ben = await kimdir(env, req);
+    const pub = await belgeOku(env, 'config/public');
+    return json({ kurulu: !!pub, ben: ben && { uid: ben.uid, profil: ben.profil } });
+  },
+
+  async 'POST /api/kayit'(env, req, govde) {
+    const ad = String(govde.ad || '').trim().replace(/\s+/g, ' ');
+    const { pin, kod } = govde;
+    if (ad.length < 3 || ad.length > 60 || !adSade(ad)) throw new HataIstek(400, 'Adını ve soyadını yaz.');
+    if (!pinGecerli(pin)) throw new HataIstek(400, 'PIN 6 haneli bir sayı olmalı.');
+    const kurulu = !!(await belgeOku(env, 'config/public'));
+    const kid = await kodKimligi(kod || '');
+    if (kurulu) {
+      if (!(await belgeOku(env, 'kodlar/' + kid))) throw new HataIstek(403, 'Bölüm kodu yanlış.');
+    } else if (String(kod || '').trim().length < 6) throw new HataIstek(400, 'Bölüm kodu en az 6 karakter olmalı.');
+
+    const uid = rastgele(14), tuz = rastgele(16);
+    try {
+      await env.DB.prepare('INSERT INTO hesaplar (uid, ad_anahtar, pin_ozet, tuz, olusturma) VALUES (?, ?, ?, ?, ?)')
+        .bind(uid, adSade(ad), await pinOzet(env, pin, tuz), tuz, Date.now()).run();
+    } catch (e) {
+      if (String(e).includes('UNIQUE')) throw new HataIstek(409, 'Bu adla bir kayıt zaten var. Giriş yapmayı dene.');
+      throw e;
+    }
+    const dogum = {};
+    const dg = Number(govde.dogumGun), da = Number(govde.dogumAy);
+    if (Number.isInteger(dg) && Number.isInteger(da) && dg >= 1 && dg <= 31 && da >= 1 && da <= 12) Object.assign(dogum, { dogumGun: dg, dogumAy: da, dogumGoster: govde.dogumGoster !== false });
+    const profil = { ad, rol: kurulu ? 'asistan' : 'yonetici', onayli: !kurulu, masa: null, seminerSira: null, kayit: zaman(), ...dogum };
+    const islemler = [{ t: 'create', yol: 'users/' + uid, veri: profil }];
+    if (!kurulu) islemler.push(
+      { t: 'create', yol: 'config/public', veri: { kurucu: uid } },
+      { t: 'set', yol: 'kodlar/' + kid, veri: { t: zaman() } },
+      { t: 'set', yol: 'config/uye', veri: { kid } });
+    try { await yaz(env, null, islemler, { kuralsiz: true }); }
+    catch (e) { await env.DB.prepare('DELETE FROM hesaplar WHERE uid = ?').bind(uid).run(); throw e; }
+    const belirtec = await oturumAc(env, uid);
+    return json({ uid }, 200, { 'Set-Cookie': cerezYaz(belirtec) });
+  },
+
+  async 'POST /api/giris'(env, req, govde) {
+    const { pin, kod } = govde;
+    const hata = () => new HataIstek(401, 'Ad ya da PIN yanlış.');
+    if (!pinGecerli(pin)) throw hata();
+    const h = await env.DB.prepare('SELECT * FROM hesaplar WHERE ad_anahtar = ?').bind(adSade(govde.ad)).first();
+    if (!h) { await pinOzet(env, pin, 'yok'); throw hata(); } // süre farkından adın var olup olmadığı anlaşılmasın
+    if (h.kilit > Date.now()) throw new HataIstek(429, `Çok fazla hatalı deneme. ${Math.ceil((h.kilit - Date.now()) / 60000)} dakika sonra tekrar dene.`);
+    if (!h.pin_ozet) {
+      // Eski sistemden gelen ya da PIN'i sıfırlanan kişi: bölüm koduyla yeni PIN'ini belirler
+      if (!kod) return json({ kodGerek: true, mesaj: 'İlk girişin: bölüm kodunu da yaz, yazdığın PIN kaydedilecek.' }, 409);
+      if (!(await belgeOku(env, 'kodlar/' + await kodKimligi(kod)))) { await hataliDeneme(env, h); throw new HataIstek(403, 'Bölüm kodu yanlış.'); }
+      const tuz = rastgele(16);
+      await env.DB.prepare('UPDATE hesaplar SET pin_ozet = ?, tuz = ?, hatali = 0, kilit = 0 WHERE uid = ?').bind(await pinOzet(env, pin, tuz), tuz, h.uid).run();
+    } else {
+      if (!esit(await pinOzet(env, pin, h.tuz), h.pin_ozet)) { await hataliDeneme(env, h); throw hata(); }
+      if (h.hatali) await env.DB.prepare('UPDATE hesaplar SET hatali = 0, kilit = 0 WHERE uid = ?').bind(h.uid).run();
+    }
+    const belirtec = await oturumAc(env, h.uid);
+    return json({ uid: h.uid }, 200, { 'Set-Cookie': cerezYaz(belirtec) });
+  },
+
+  async 'POST /api/cikis'(env, req) {
+    const ben = await kimdir(env, req);
+    if (ben) await env.DB.prepare('DELETE FROM oturumlar WHERE ozet = ?').bind(ben.ozet).run();
+    return json({ tamam: true }, 200, { 'Set-Cookie': cerezSil() });
+  },
+
+  async 'POST /api/pin'(env, req, govde, ben) {
+    if (!ben) throw new HataIstek(401, 'Giriş yapmalısın.');
+    if (!pinGecerli(govde.yeni)) throw new HataIstek(400, 'Yeni PIN 6 haneli bir sayı olmalı.');
+    const h = await env.DB.prepare('SELECT * FROM hesaplar WHERE uid = ?').bind(ben.uid).first();
+    if (!h || !h.pin_ozet || !esit(await pinOzet(env, govde.eski, h.tuz), h.pin_ozet)) { if (h) await hataliDeneme(env, h); throw new HataIstek(403, 'Mevcut PIN yanlış.'); }
+    const tuz = rastgele(16);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE hesaplar SET pin_ozet = ?, tuz = ?, hatali = 0, kilit = 0 WHERE uid = ?').bind(await pinOzet(env, govde.yeni, tuz), tuz, ben.uid),
+      env.DB.prepare('DELETE FROM oturumlar WHERE uid = ? AND ozet != ?').bind(ben.uid, ben.ozet) // diğer cihazlardan çıkış
+    ]);
+    return json({ tamam: true });
+  },
+
+  // Yönetici, PIN'ini unutan kişinin PIN'ini sıfırlar; kişi bir sonraki girişte bölüm koduyla yenisini belirler
+  async 'POST /api/pin-sifirla'(env, req, govde, ben) {
+    if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
+    await env.DB.batch([
+      env.DB.prepare('UPDATE hesaplar SET pin_ozet = NULL, tuz = NULL, hatali = 0, kilit = 0 WHERE uid = ?').bind(String(govde.uid)),
+      env.DB.prepare('DELETE FROM oturumlar WHERE uid = ?').bind(String(govde.uid))
+    ]);
+    return json({ tamam: true });
+  },
+
+  async 'POST /api/esitle'(env, req, govde, ben) {
+    return new Response(await esitle(env, ben, Number(govde.since) || 0), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  },
+  async 'POST /api/oku'(env, req, govde, ben) {
+    return json(await oku(env, ben, govde));
+  },
+  async 'POST /api/yaz'(env, req, govde, ben) {
+    if (!ben) throw new HataIstek(401, 'Giriş yapmalısın.');
+    const { surum, sonuc } = await yaz(env, ben, govde.islemler);
+    // Kişi kayıtlarındaki değişikliklerin giriş bilgilerine yansıması
+    for (const [yol, v] of sonuc) {
+      const m = yol.match(/^users\/([^/]+)$/);
+      if (!m) continue;
+      if (!v) await env.DB.batch(['hesaplar', 'oturumlar', 'aboneler'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE uid = ?`).bind(m[1])));
+      else if (v.ad) await env.DB.prepare('UPDATE hesaplar SET ad_anahtar = ? WHERE uid = ?').bind(adSade(v.ad), m[1]).run().catch(() => { });
+    }
+    return json({ surum, belgeler: [...sonuc].filter(([y]) => !y.includes('/photos/')) });
+  },
+
+  async 'POST /api/abone'(env, req, govde, ben) {
+    if (!ben) throw new HataIstek(401, 'Giriş yapmalısın.');
+    const a = govde.abonelik;
+    if (!a?.endpoint || !/^https:\/\//.test(a.endpoint) || !a.keys?.p256dh || !a.keys?.auth) throw new HataIstek(400, 'Geçersiz abonelik');
+    await env.DB.prepare(`INSERT INTO aboneler (endpoint, uid, abonelik, cihaz, t) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(endpoint) DO UPDATE SET uid = excluded.uid, abonelik = excluded.abonelik, cihaz = excluded.cihaz, t = excluded.t`)
+      .bind(a.endpoint, ben.uid, JSON.stringify({ endpoint: a.endpoint, keys: a.keys }), String(govde.cihaz || '').slice(0, 150), Date.now()).run();
+    return json({ tamam: true });
+  },
+  async 'POST /api/abone-sil'(env, req, govde, ben) {
+    if (ben) await env.DB.prepare('DELETE FROM aboneler WHERE endpoint = ? AND uid = ?').bind(String(govde.endpoint || ''), ben.uid).run();
+    return json({ tamam: true });
+  },
+  async 'GET /api/vapid'(env) {
+    return json({ anahtar: env.VAPID_PUBLIC || null });
+  },
+
+  // Yedekten geri yükleme (sadece GitHub'daki geri yükleme görevi, gizli anahtarla). Var olan belgelerin üstüne yazar.
+  async 'POST /api/ice-aktar'(env, req, govde) {
+    const a = req.headers.get('Authorization') || '';
+    if (!env.GOREV_ANAHTARI || !esit(a, 'Bearer ' + env.GOREV_ANAHTARI)) throw new HataIstek(403, 'Yetkisiz');
+    const belgeler = Object.entries(govde.belgeler || {});
+    if (belgeler.length) await yaz(env, null, belgeler.map(([yol, veri]) => ({ t: 'set', yol, veri })), { kuralsiz: true });
+    let hesap = 0, cakisan = [];
+    for (const h of govde.hesaplar || []) {
+      const r = await env.DB.prepare(`INSERT INTO hesaplar (uid, ad_anahtar, pin_ozet, tuz, olusturma) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(uid) DO UPDATE SET ad_anahtar = excluded.ad_anahtar, pin_ozet = COALESCE(excluded.pin_ozet, hesaplar.pin_ozet), tuz = COALESCE(excluded.tuz, hesaplar.tuz)`)
+        .bind(h.uid, h.ad_anahtar, h.pin_ozet || null, h.tuz || null, h.olusturma || Date.now()).run().catch(e => { cakisan.push(h.ad_anahtar); return null; });
+      if (r) hesap++;
+    }
+    return json({ belge: belgeler.length, hesap, cakisan });
+  },
+
+  // Yönetici kendine deneme bildirimi gönderir: düz deneme ya da bu haftanın/yarının gerçek mesajı
+  async 'POST /api/test-bildirim'(env, req, govde, ben) {
+    if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
+    if (govde.tur === 'haftalik') return json(await haftalik(env, { test: true, uid: ben.uid }));
+    if (govde.tur === 'gunluk') return json(await gunluk(env, { test: true, uid: ben.uid, gun: govde.gun || null }));
+    const n = await kisiyeGonder(env, ben.uid, { title: '🔔 Deneme bildirimi', body: 'Bildirimler bu cihazda çalışıyor.', url: './#profil', tag: 'deneme' });
+    return json({ gonderilen: n });
+  },
+
+  // GitHub'daki görevlerin (ders programı kontrolü) sunucuya yazması ve yöneticilere bildirim göndermesi
+  async 'POST /api/gorev'(env, req, govde) {
+    const a = req.headers.get('Authorization') || '';
+    if (!env.GOREV_ANAHTARI || !esit(a, 'Bearer ' + env.GOREV_ANAHTARI)) throw new HataIstek(403, 'Yetkisiz');
+    const ilk = Date.now();
+    if (govde.islemler?.length) await yaz(env, null, govde.islemler, { kuralsiz: true });
+    let gonderilen = 0;
+    if (govde.yoneticilere?.title) {
+      const q = await env.DB.prepare("SELECT yol FROM belgeler WHERE grup = 'users' AND silindi = 0 AND json_extract(veri, '$.rol') = 'yonetici' AND json_extract(veri, '$.onayli') = 1").all();
+      for (const r of q.results) gonderilen += await kisiyeGonder(env, r.yol.split('/')[1], { url: './#yonetim', tag: 'program', ...govde.yoneticilere });
+    }
+    return json({ tamam: true, gonderilen, sure: Date.now() - ilk });
+  },
+
+  // Haftalık yedek için tüm verinin dışa aktarımı (sadece GitHub'daki yedek görevi, gizli anahtarla)
+  async 'GET /api/yedek'(env, req) {
+    const url = new URL(req.url);
+    const a = req.headers.get('Authorization') || '';
+    if (!env.GOREV_ANAHTARI || !esit(a, 'Bearer ' + env.GOREV_ANAHTARI)) throw new HataIstek(403, 'Yetkisiz');
+    return new Response(await disaAktar(env, url.searchParams.get('sonra') || ''), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  }
+};
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    const yol = YOLLAR[`${req.method} ${url.pathname}`];
+    if (!yol) return json({ hata: 'Bulunamadı' }, 404);
+    try {
+      let govde = {};
+      if (req.method === 'POST') {
+        // Başka sitelerden gönderilen sahte istekleri engelle
+        if (req.headers.get('X-HistoApp') !== '1') throw new HataIstek(403, 'Geçersiz istek');
+        const metin = await req.text();
+        if (metin.length > 3_000_000) throw new HataIstek(413, 'İstek çok büyük');
+        govde = metin ? JSON.parse(metin) : {};
+      }
+      const ben = ['POST /api/kayit', 'POST /api/giris', 'GET /api/ben', 'POST /api/cikis', 'GET /api/yedek', 'GET /api/vapid', 'POST /api/ice-aktar', 'POST /api/gorev'].includes(`${req.method} ${url.pathname}`)
+        ? null : await kimdir(env, req);
+      return await yol(env, req, govde, ben);
+    } catch (e) {
+      if (e instanceof HataIstek) return json({ hata: e.message }, e.durum);
+      if (e instanceof SyntaxError) return json({ hata: 'Geçersiz istek' }, 400);
+      console.error(e);
+      return json({ hata: 'Sunucu hatası' }, 500);
+    }
+  },
+  async scheduled(olay, env, ctx) {
+    ctx.waitUntil(zamanli(env, olay));
+  }
+};

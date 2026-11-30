@@ -1,0 +1,8 @@
+{
+  "name": "histoapp-sunucu",
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  },
+  "private": true,
+  "type": "module"
+}

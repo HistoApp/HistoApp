@@ -1,0 +1,22 @@
+name = "app"
+main = "sunucu/src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Site dosyaları (index.html, js/, data/…) aynı adresten sunulur; /api/* istekleri sunucuya gider.
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "histoapp"
+database_id = "BURAYA_VERITABANI_KIMLIGI"
+
+# Her sabah 05:50 UTC (Türkiye saatiyle 08:50): bildirimler ve hatırlatmalar
+[triggers]
+crons = ["50 5 * * *"]
+
+[observability]
+enabled = true
