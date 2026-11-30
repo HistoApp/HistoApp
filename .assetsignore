@@ -9,3 +9,5 @@ firestore.rules
 .assetsignore
 .dev.vars
 *.mjs
+.wrangler
+.gitignore
