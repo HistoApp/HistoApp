@@ -63,14 +63,21 @@ async function bolge(g, x, y, w, h, hedefW) {
 // penceresi büyük ölçüde (≥%85), en yakın kademenin penceresi neredeyse tamamen (≥%97) doku olacak şekilde seçilir;
 // boş cam ve kesit kenarı dışarıda kalır. Yoğun boyanan bölgeler (parankim) daha olasıdır (koyuluğa göre ağırlık).
 async function rastgeleDoku(g, pencereler) {
-  const GW = 800, { data, info } = await (await bolge(g, 0, 0, g.W, g.H, GW)).resize(GW).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const GW = 800, renk = await (await bolge(g, 0, 0, g.W, g.H, GW)).resize(GW).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const info = renk.info, data = new Uint8Array(info.width * info.height), mor = new Float32Array(info.width * info.height);
+  for (let i = 0; i < data.length; i++) {
+    const r = renk.data[i * 3], gg = renk.data[i * 3 + 1], b = renk.data[i * 3 + 2];
+    data[i] = Math.round(0.299 * r + 0.587 * gg + 0.114 * b);
+    // Hematoksilen (çekirdek, mukoza, korteks) mavi-mor; eozin (kas, kollajen) pembe: mavi kanal kırmızıya yaklaştıkça mor
+    mor[i] = Math.max(0, b - r + 40);
+  }
   const w = info.width, h = info.height, olcek = w / g.W;
   // Toplam tabloları (integral): doku pikseli sayısı ve koyuluk
   const T = new Float64Array((w + 1) * (h + 1)), K = new Float64Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const v = data[y * w + x], i = (y + 1) * (w + 1) + x + 1;
     T[i] = (v < 215 ? 1 : 0) + T[i - 1] + T[i - w - 1] - T[i - w - 2];
-    K[i] = (255 - v) + K[i - 1] + K[i - w - 1] - K[i - w - 2];
+    K[i] = (MOR ? mor[y * w + x] : 255 - v) + K[i - 1] + K[i - w - 1] - K[i - w - 2];
   }
   const top = (A, x0, y0, x1, y1) => A[y1 * (w + 1) + x1] - A[y0 * (w + 1) + x1] - A[y1 * (w + 1) + x0] + A[y0 * (w + 1) + x0];
   const pen = pencereler.map(pw => ({ yw: Math.max(1, Math.round(pw * olcek / 2)), yh: Math.max(1, Math.round(pw * 2 / 3 * olcek / 2)) }));
@@ -79,7 +86,7 @@ async function rastgeleDoku(g, pencereler) {
     const oran = p => top(T, cx - p.yw, cy - p.yh, cx + p.yw, cy + p.yh) / (4 * p.yw * p.yh);
     if (oran(p3) < 0.85 || oran(p1) < 0.97) continue;
     const koyu = top(K, cx - p1.yw, cy - p1.yh, cx + p1.yw, cy + p1.yh) / (4 * p1.yw * p1.yh);
-    adaylar.push({ x: cx / w, y: cy / h, a: koyu * koyu });
+    adaylar.push({ x: cx / w, y: cy / h, a: MOR ? koyu ** 4 : koyu * koyu });
   }
   if (!adaylar.length) throw new Error('Yeterince doku olan bölge bulunamadı');
   let r = Math.random() * adaylar.reduce((t, c) => t + c.a, 0);
@@ -88,6 +95,8 @@ async function rastgeleDoku(g, pencereler) {
 }
 
 const [, , cikti, ...dokular] = process.argv;
+// MOR=1: hematoksilenden zengin (mor) bölgeler çok daha olası (sindirim kanalında mukoza, böbrekte korteks)
+const MOR = process.env.MOR === '1';
 const OUT_W = 900, OUT_H = 600; // 3:2
 for (const doku of dokular) {
   try {

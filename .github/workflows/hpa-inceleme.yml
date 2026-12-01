@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm install --no-save --no-audit --no-fund sharp@0.33
-      - run: node scripts/hpa-kademe.mjs hpa/onizleme $(cat hpa/dokular-sec.txt)
+      - run: MOR=1 node scripts/hpa-kademe.mjs hpa/onizleme2 $(cat hpa/dokular-sec.txt)
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add hpa/onizleme && git commit -m "HPA önizleme" && git pull --rebase -q && git push
+          git add hpa/onizleme2 && git commit -m "HPA önizleme" && git pull --rebase -q && git push
