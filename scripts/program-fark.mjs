@@ -1,5 +1,5 @@
 // Fakülte sayfalarındaki ders programı PDF'lerinin değişip değişmediğini bulan yardımcılar.
-// Ağ ve Firebase kullanmaz; böylece ayrı ayrı test edilebilir.
+// Ağ ve sunucu kullanmaz; böylece ayrı ayrı test edilebilir.
 
 // HTML karakter kodlarını (&ouml; &#252; gibi) harfe çevirir
 const VARLIK = { nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', ouml: 'ö', Ouml: 'Ö', uuml: 'ü', Uuml: 'Ü', ccedil: 'ç', Ccedil: 'Ç', iacute: 'í', ndash: '–', mdash: '—' };

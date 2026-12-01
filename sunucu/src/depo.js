@@ -1,4 +1,4 @@
-// Belge deposu: eski Firestore düzenini D1 üzerinde taklit eder.
+// Belge deposu: kayıtları yol/belge düzeninde (koleksiyon/kimlik/…) D1 üzerinde tutar.
 import { okuIzni, yazIzni, ESITLEME_DISI } from './kurallar.js';
 
 export const kolYolu = yol => yol.split('/').slice(0, -1).join('/');

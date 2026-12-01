@@ -5,7 +5,6 @@ scripts
 node_modules
 wrangler.toml
 README.md
-firestore.rules
 .assetsignore
 .dev.vars
 *.mjs

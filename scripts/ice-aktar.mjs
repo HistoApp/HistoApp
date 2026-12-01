@@ -1,4 +1,4 @@
-// Yedek dosyasını (eski Firebase yedeği ya da yeni yedek) sunucuya yükler.
+// "Veritabanı yedeği" görevinin aldığı yedeği sunucuya yükler.
 // Kullanım: SUNUCU=https://... GOREV_ANAHTARI=... node scripts/ice-aktar.mjs yedek.json.gz [--dene]
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -11,28 +11,12 @@ let ham = readFileSync(dosya);
 if (ham[0] === 0x1f && ham[1] === 0x8b) ham = gunzipSync(ham);
 const yedek = JSON.parse(ham.toString('utf8'));
 
-// Eski sistemin artık gerekmeyen kayıtları: e-postalı giriş kayıtları, eski isim listeleri, bildirim adresleri
+// Yedekten geri yüklenmeyen kayıtlar: giriş istekleri, isim listeleri, bildirim adresleri
 const ATLA = [/^girisler\//, /^people\//, /^tokens\//, /^kodlar\/[^/]+\/kisiler\//];
-const adSade = ad => String(ad || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/i̇/g, 'i')
-  .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]+/g, ' ').trim();
 
 let belgeler = Object.entries(yedek.belgeler).filter(([yol]) => !ATLA.some(r => r.test(yol)));
 let hesaplar = yedek.hesaplar;
-// Bölüm kodu kaydı olmayan eski bir yedekte kişiler yeni sistemde giriş yapamaz (ilk girişte kod sorulur).
-// Bu durumda kişiler ve onlara bağlı kayıtlar aktarılmaz: ilk kaydolan kişi yönetici olur ve yeni bölüm kodunu belirler,
-// diğerleri o kodla yeniden kaydolur. Takvim, seminerler, duyurular ve diğer her şey aktarılır.
-const kodVar = belgeler.some(([y]) => /^kodlar\/[^/]+$/.test(y));
-if (!hesaplar && !kodVar) {
-  const KISISEL = [/^users\//, /^config\/(public|uye)$/, /^katilim\//];
-  const atlanan = belgeler.filter(([y]) => KISISEL.some(r => r.test(y))).length;
-  belgeler = belgeler.filter(([y]) => !KISISEL.some(r => r.test(y)));
-  hesaplar = [];
-  console.log(`Not: yedekte bölüm kodu kaydı yok. Kişi kayıtları (${atlanan} belge) aktarılmayacak; herkes yeni sistemde yeniden kaydolacak, ilk kaydolan yönetici olacak.`);
-}
-if (!hesaplar) {
-  // Eski yedek: PIN'ler Firebase'de kaldı. Herkes ilk girişte bölüm koduyla PIN'ini yeniden belirleyecek.
-  hesaplar = belgeler.filter(([y]) => /^users\/[^/]+$/.test(y)).map(([y, v]) => ({ uid: y.split('/')[1], ad_anahtar: adSade(v.ad), olusturma: Date.now() }));
-}
+if (!Array.isArray(hesaplar)) { console.error('Bu dosya HistoApp yedeği değil (hesaplar listesi yok).'); process.exit(1); }
 const ayniAd = hesaplar.map(h => h.ad_anahtar).filter((a, i, d) => d.indexOf(a) !== i);
 
 const say = {};

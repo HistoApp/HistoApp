@@ -1,6 +1,6 @@
 // Uygulama içi bildirim kutusu: gönderilen bildirimlerin tamamı burada kalır.
 import { $, esc, state, onState, sheet, closeSheet } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 
 let genel = [], yonetici = [], unsubG = null, unsubY = null;
 const ANAHTAR = 'hp-duyuru-son';

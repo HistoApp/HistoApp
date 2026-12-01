@@ -1,6 +1,6 @@
 import { $, $$, esc, state, onState, sheet, closeSheet, shrink, toast, trLower, konuId } from './util.js';
 import { onEvents } from './takvim.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 
 // Preparatların bağlanabileceği uygulama konuları takvimden gelir (sınıf · konu)
 export let DERS = [];

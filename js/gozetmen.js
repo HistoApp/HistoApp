@@ -2,7 +2,7 @@
 // her hocaya (genelde) 2 gözetmen verilir. Asistan boş bir gruba "Gözetmen ol" der; yönetici hoca adını,
 // gruptaki gözetmen sayısını ve kişileri düzenler.
 import { $, esc, state, onState, toast, sheet, closeSheet } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 
 export const GRUP_SAYISI = 4, VARSAYILAN_KAP = 2;
 // Sınav gruplarının sabit hocaları (programdan). Yönetici bir sınav için Düzenle'den değiştirebilir.

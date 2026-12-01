@@ -1,5 +1,5 @@
 import { $, esc, state, onState, toast } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 import { onEvents, setAnlatici } from './takvim.js';
 import { anlaticiDugmeleri, anlaticiTikla } from './anlatici.js';
 

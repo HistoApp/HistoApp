@@ -1,5 +1,5 @@
 import { $, esc, state, onState, toast, listeKimligi, KOD_MIN } from './util.js';
-import { ready, db, F, hesap } from './fb.js';
+import { ready, db, F, hesap } from './veri.js';
 import { onEvents } from './takvim.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';
 import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, oturumMetni } from './gozetmen.js';

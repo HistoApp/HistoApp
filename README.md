@@ -78,12 +78,13 @@ Katılanlar üye listesinden işaretlenir; listede olmayan adlar da eklenebilir.
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html`, `style.css`, `js/` | Uygulamanın ekranları |
-| `js/fb.js` | Sunucuyla konuşan veri katmanı: kayıtları telefona indirir, birkaç saniyede bir değişenleri alır, internetsiz de son halini gösterir |
+| `js/veri.js` | Sunucuyla konuşan veri katmanı: kayıtları telefona indirir, birkaç saniyede bir değişenleri alır, internetsiz de son halini gösterir |
 | `sunucu/src/` | Sunucu (Cloudflare Worker): giriş, kim neyi görüp değiştirebilir (`kurallar.js`), bildirimler (`push.js`), her sabahki görevler (`zamanli.js`) |
 | `sunucu/schema.sql` | Veritabanı tabloları |
 | `wrangler.toml` | Cloudflare ayarları (ad, veritabanı, sabah görevinin saati) |
 | `data/events.json` | Öğretim yılının ders programı |
 | `scripts/` | GitHub görevlerinin betikleri: yedek alma/geri yükleme, ders programı kontrolü |
+| `fonts/` | Yazı tipleri (Inter, Source Serif 4; SIL OFL lisanslı). Uygulamayla birlikte sunulur, Google'dan yüklenmez |
 | `gizlilik.html` | Gizlilik ve veri kullanımı sayfası |
 
 ---

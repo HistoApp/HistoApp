@@ -1,6 +1,5 @@
-// Veri katmanı: HistoApp sunucusuna (Cloudflare) bağlanır. Uygulamanın geri kalanı için eski
-// Firestore arayüzünün kullandığımız kısmını aynen sunar (doc, collection, onSnapshot, setDoc…),
-// böylece ekran kodları değişmeden çalışır.
+// Veri katmanı: HistoApp sunucusuna (Cloudflare) bağlanır. Ekran kodlarına küçük bir belge arayüzü sunar
+// (doc, collection, onSnapshot, setDoc…).
 //
 // Nasıl çalışır: giriş yapan kişinin görebildiği bütün kayıtlar bir kez indirilir ve telefonda tutulur.
 // Uygulama açıkken birkaç saniyede bir "son sürümden sonra ne değişti" diye sorulur, sadece değişenler gelir.
@@ -187,7 +186,7 @@ export const hesap = {
   denemeBildirimi: tur => istek('test-bildirim', { tur })
 };
 
-// ---- Firestore benzeri arayüz ----
+// ---- Belge arayüzü ----
 const yeniKimlik = () => {
   const h = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   return [...crypto.getRandomValues(new Uint8Array(20))].map(b => h[b % 62]).join('');
@@ -195,7 +194,6 @@ const yeniKimlik = () => {
 const parcalar = (a, r) => (a && a.__db ? r : [a.path, ...r]).join('/');
 
 export const F = {
-  initializeFirestore: () => db, persistentLocalCache: () => ({}),
   doc(a, ...r) {
     if (a && a.__kol && !r.length) { const id = yeniKimlik(); return { path: a.path + '/' + id, id }; }
     const path = parcalar(a, r); return { path, id: path.split('/').pop() };

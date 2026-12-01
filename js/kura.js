@@ -2,7 +2,7 @@
 // Kura tarayıcının güvenli rastgele sayı üreteciyle çekilir ve sonuç herkesin görebileceği şekilde kaydedilir;
 // kayıtlar sonradan değiştirilemez, böylece "tekrar çekildi mi" herkes görebilir.
 import { $, esc, state, onState, toast } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 
 let kisiler = [], gecmis = [], tur = 'sec', unsub = null, sonGoster = null;
 
