@@ -16,8 +16,19 @@ const ATLA = [/^girisler\//, /^people\//, /^tokens\//, /^kodlar\/[^/]+\/kisiler\
 const adSade = ad => String(ad || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/i̇/g, 'i')
   .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]+/g, ' ').trim();
 
-const belgeler = Object.entries(yedek.belgeler).filter(([yol]) => !ATLA.some(r => r.test(yol)));
+let belgeler = Object.entries(yedek.belgeler).filter(([yol]) => !ATLA.some(r => r.test(yol)));
 let hesaplar = yedek.hesaplar;
+// Bölüm kodu kaydı olmayan eski bir yedekte kişiler yeni sistemde giriş yapamaz (ilk girişte kod sorulur).
+// Bu durumda kişiler ve onlara bağlı kayıtlar aktarılmaz: ilk kaydolan kişi yönetici olur ve yeni bölüm kodunu belirler,
+// diğerleri o kodla yeniden kaydolur. Takvim, seminerler, duyurular ve diğer her şey aktarılır.
+const kodVar = belgeler.some(([y]) => /^kodlar\/[^/]+$/.test(y));
+if (!hesaplar && !kodVar) {
+  const KISISEL = [/^users\//, /^config\/(public|uye)$/, /^katilim\//];
+  const atlanan = belgeler.filter(([y]) => KISISEL.some(r => r.test(y))).length;
+  belgeler = belgeler.filter(([y]) => !KISISEL.some(r => r.test(y)));
+  hesaplar = [];
+  console.log(`Not: yedekte bölüm kodu kaydı yok. Kişi kayıtları (${atlanan} belge) aktarılmayacak; herkes yeni sistemde yeniden kaydolacak, ilk kaydolan yönetici olacak.`);
+}
 if (!hesaplar) {
   // Eski yedek: PIN'ler Firebase'de kaldı. Herkes ilk girişte bölüm koduyla PIN'ini yeniden belirleyecek.
   hesaplar = belgeler.filter(([y]) => /^users\/[^/]+$/.test(y)).map(([y, v]) => ({ uid: y.split('/')[1], ad_anahtar: adSade(v.ad), olusturma: Date.now() }));
@@ -49,5 +60,7 @@ for (const [yol, veri] of belgeler) {
   parca[yol] = veri; boyut += b; n++;
 }
 await bosalt();
-const s = await gonder({ hesaplar });
-console.log(`\nTamam. ${s.hesap} kişinin giriş kaydı oluşturuldu.${s.cakisan.length ? ' Çakışan: ' + s.cakisan.join(', ') : ''}`);
+if (hesaplar.length) {
+  const s = await gonder({ hesaplar });
+  console.log(`\nTamam. ${s.hesap} kişinin giriş kaydı oluşturuldu.${s.cakisan.length ? ' Çakışan: ' + s.cakisan.join(', ') : ''}`);
+} else console.log('\nTamam.');
