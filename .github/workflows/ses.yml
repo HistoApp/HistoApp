@@ -1,27 +1,36 @@
-# Geçici: Piper Türkçe ses modellerini indirir (sadece ses-modeli dalında)
+# Geçici: XTTS-v2 ile Türkçe seslendirme örnekleri (sadece ses-modeli dalında)
 name: Ses modeli
 on:
   push:
     branches: [ses-modeli]
-    paths: [.github/workflows/ses.yml]
+    paths: [.github/workflows/ses.yml, metin/**]
 permissions:
   contents: write
 jobs:
-  indir:
+  seslendir:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      COQUI_TOS_AGREED: "1"
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q "coqui-tts" torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Örnekler
+        run: |
+          mkdir -p cikti
+          python - <<'PY'
+          from TTS.api import TTS
+          import os, json
+          tts = TTS("tts_models/multilingual/multi-dataset/xtts_v2")
+          konusmacilar = json.load(open("metin/konusmacilar.json"))
+          for satir in open("metin/ornek.txt", encoding="utf8").read().strip().split("\n\n"):
+              ad, metin = satir.split("\n", 1)
+              for k in konusmacilar:
+                  tts.tts_to_file(text=metin, speaker=k, language="tr", file_path=f"cikti/{ad}-{k.replace(' ','_')}.wav")
+                  print("✓", ad, k)
+          PY
       - run: |
-          mkdir -p ses; H=https://huggingface.co/rhasspy/piper-voices/resolve/main
-          curl -fsSL "$H/voices.json" -o /tmp/v.json
-          python3 -c "
-          import json; v=json.load(open('/tmp/v.json'))
-          for k,x in v.items():
-              if k.startswith('tr_'):
-                  for f in x['files']: print(f)
-          " > /tmp/dosyalar.txt
-          cat /tmp/dosyalar.txt
-          while read f; do curl -fsSL "$H/$f" -o "ses/$(basename "$f")"; done < /tmp/dosyalar.txt
-          ls -la ses
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ses && git commit -m "Piper Türkçe sesler" && git push
+          git add cikti && git commit -m "Ses örnekleri" && git pull --rebase -q && git push
