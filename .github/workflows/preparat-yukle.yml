@@ -1,0 +1,28 @@
+name: Preparat listesini yükle
+
+# data/preparatlar.json'daki listeyi arşive ekler (arşivde olanlara dokunmaz) ve uygulama konularına bağlar.
+on:
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: 'Sadece ne ekleneceğini göster, hiçbir şey yazma'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  yukle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Yükle
+        run: node scripts/preparat-yukle.mjs
+        env:
+          SUNUCU: ${{ vars.SUNUCU }}
+          GOREV_ANAHTARI: ${{ secrets.GOREV_ANAHTARI }}
+          KURU: ${{ inputs.kuru }}
