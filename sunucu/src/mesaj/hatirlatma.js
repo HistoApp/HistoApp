@@ -44,3 +44,12 @@ export function gozetmenMesaj(e, grup, hoca, kac, yarinMi) {
     url: './#takvim'
   };
 }
+
+// Pazartesi herkese: bu haftanın semineri (sadece konusu yazılmışsa gönderilir)
+export function seminerDuyuruMesaj(e) {
+  const danisman = String(e.note || '').replace(/^Danışman:\s*/i, '');
+  return {
+    title: `🎤 Haftanın semineri · ${gunKisa(e.date)} ${e.t || ''}`.trim(),
+    body: [kisalt(e.topic, 100), e.who ? `Sunan: ${e.who}` : '', danisman ? `Danışman: ${danisman}` : ''].filter(Boolean).join('\n')
+  };
+}

@@ -144,11 +144,11 @@ Yıl içindeki tek tük değişiklikler için dosyaya dokunmayın: uygulamada y�
 
 ## Bildirimler ve sabah görevleri
 
-Sunucu her sabah 08:50'de (Türkiye saati) kendi kendine çalışır (`sunucu/src/zamanli.js`):
+Sunucu her sabah 09:00'da (Türkiye saati) kendi kendine çalışır (`sunucu/src/zamanli.js`):
 
 | Gün | Ne gönderilir |
 |---|---|
-| Pazartesi | Haftanın programı, herkese |
+| Pazartesi | Haftanın programı, herkese. Ayrıca konusu yazılmış seminer varsa "Haftanın semineri" (sunan kişi hariç) |
 | Pazar–Perşembe | Ertesi gün uygulama varsa herkese kendi masasıyla "Katılıyor musun?"; anlatıcıya "Yarın anlatıcısın" |
 | Pazartesi–Cuma | Kişisel hatırlatmalar: seminer (1 hafta ve 1 gün önce), anlatıcılık (1 hafta önce), sınav gözetmenliği (1 hafta önce ve bir önceki iş günü). Cuma günü pazartesinin hatırlatmaları da gider. |
 | Pazar | Eski kayıt kalıntılarının temizliği |

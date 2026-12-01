@@ -1,5 +1,5 @@
-// Her sabah çalışan işler (Türkiye saatiyle 08:50):
-//  - Pazartesi: haftanın programı (herkese)
+// Her sabah çalışan işler (Türkiye saatiyle 09:00):
+//  - Pazartesi: haftanın programı ve konusu belli olan haftanın semineri (herkese)
 //  - Pazar–Perşembe: ertesi gün uygulama varsa katılım sorusu ve anlatıcı hatırlatması
 //  - Pazartesi–Cuma: kişisel hatırlatmalar (seminer, anlatıcılık, sınav gözetmenliği)
 //  - Pazar: eski kayıt kalıntılarının temizliği
@@ -8,7 +8,7 @@ import { kisiyeGonder } from './push.js';
 import { yaz } from './depo.js';
 import { haftaBasi, gunler, mesaj as haftalikMesaj } from './mesaj/haftalik.js';
 import { yarin as yarinGunu, oturumlar, genelMesaj, anlaticiMesaj } from './mesaj/gunluk.js';
-import { gunSonra, seminerMesaj, anlaticiHaftaMesaj, gozetmenMesaj } from './mesaj/hatirlatma.js';
+import { gunSonra, bosKonu, seminerMesaj, seminerDuyuruMesaj, anlaticiHaftaMesaj, gozetmenMesaj } from './mesaj/hatirlatma.js';
 
 const VARSAYILAN_HOCALAR = ['Alpaslan Gökçimen, Gökçen Gökçe Tepeli', 'Esra Gökmen Yılmaz', 'Kemal Ergin', 'Erkan Gümüş']; // js/gozetmen.js ile aynı
 
@@ -38,6 +38,28 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
   for (const u of kisiler) n += await kisiyeGonder(env, u.id, { title: (test ? '[Test] ' : '') + title, body, url: './#takvim', tag: 'haftalik' });
   if (!test) await duyuru(env, { title, body, url: './#takvim', tur: 'haftalik' });
   return { title, body, gonderilen: n };
+}
+
+// ---- Pazartesi: haftanın semineri (herkese). Konusu yazılmamış ya da "seminer yok" denmiş hafta atlanır.
+// Sunan kişiye gönderilmez; o zaten "yarın seminerin var" hatırlatmasını alıyor.
+export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
+  const gs = gunler(haftaBasi());
+  const atla = (await tekBelge(env, 'config/seminer'))?.atla || {};
+  const sem = (await olaylar(env, gs[0], gs[4]))
+    .filter(e => e.k === 'M' && !bosKonu(e.topic) && !atla[e.date])
+    .sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')));
+  if (!sem.length) return { gonderilen: 0, not: 'konusu belli seminer yok' };
+  const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.seminer !== false));
+  let n = 0;
+  for (const e of sem) {
+    const m = seminerDuyuruMesaj(e);
+    for (const u of kisiler) {
+      if (!test && u.id === e.uid) continue;
+      n += await kisiyeGonder(env, u.id, { ...m, title: (test ? '[Test] ' : '') + m.title, url: './#seminer', tag: 'seminer-duyuru-' + e.date });
+    }
+    if (!test) await duyuru(env, { ...m, url: './#seminer', tur: 'seminer' });
+  }
+  return { seminer: sem.length, gonderilen: n };
 }
 
 // ---- Ertesi günün uygulaması: katılım sorusu ----
@@ -136,6 +158,7 @@ export async function zamanli(env) {
   await env.DB.prepare("INSERT OR IGNORE INTO gonderilenler (anahtar, t) VALUES (?, (SELECT n FROM sayac WHERE id = 1))").bind('sayac-' + bugun).run();
   const isler = [];
   if (g === 1 && await birKez(env, 'haftalik-' + bugun)) isler.push(['haftalik', haftalik]);
+  if (g === 1 && await birKez(env, 'seminer-duyuru-' + bugun)) isler.push(['seminerDuyuru', seminerDuyuru]);
   if (g >= 0 && g <= 4 && await birKez(env, 'gunluk-' + bugun)) isler.push(['gunluk', gunluk]);
   if (g >= 1 && g <= 5 && await birKez(env, 'hatirlatma-' + bugun)) isler.push(['hatirlatma', hatirlatma]);
   if (g === 0 && await birKez(env, 'temizlik-' + bugun)) isler.push(['temizlik', temizlik]);

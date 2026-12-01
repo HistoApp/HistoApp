@@ -12,6 +12,7 @@ let mode = 'giris';
 let baglantiHatasi = false, kodSor = false;
 const TERCIHLER = [
   ['haftalik', 'Haftalık program', 'Her pazartesi 09:00, haftanın dersleri'],
+  ['seminer', 'Haftanın semineri', 'Pazartesi 09:00, konusu belliyse bu haftanın semineri'],
   ['katilim', 'Uygulama katılım sorusu', 'Uygulamadan bir gün önce "katılacak mısın?" ve masan'],
   ['hatirlatma', 'Görev hatırlatmaları', 'Anlatıcılık, seminer ve sınav gözetmenliği (1 hafta ve 1 gün önce)']
 ];
@@ -168,7 +169,7 @@ function renderMe() {
       <p class="note">Bu telefona bildirim gelmesi için önce bildirimleri aç, sonra hangilerini almak istediğini seç.</p>
       <p id="b-durum"></p>
       <button class="btn" id="b-ac">Bildirimleri aç</button> <button class="btn sec hide" id="b-kapat">Kapat</button>
-      ${state.admin ? '<details class="diger" style="margin-top:8px"><summary>Deneme gönder (yönetici)</summary><div class="diger-ic"><button class="btn sec" data-deneme="">Deneme bildirimi</button><button class="btn sec" data-deneme="haftalik">Bu haftanın programı</button><button class="btn sec" data-deneme="gunluk">Yarının katılım sorusu</button></div></details>' : ''}
+      ${state.admin ? '<details class="diger" style="margin-top:8px"><summary>Deneme gönder (yönetici)</summary><div class="diger-ic"><button class="btn sec" data-deneme="">Deneme bildirimi</button><button class="btn sec" data-deneme="haftalik">Bu haftanın programı</button><button class="btn sec" data-deneme="seminer">Haftanın semineri</button><button class="btn sec" data-deneme="gunluk">Yarının katılım sorusu</button></div></details>' : ''}
       <div class="tercihler">${TERCIHLER.map(([k, ad, ac]) => `<label class="tercih"><input type="checkbox" data-tercih="${k}"${(p.bildirimTercih || {})[k] !== false ? ' checked' : ''}><span><b>${ad}</b><small>${ac}</small></span></label>`).join('')}</div>
     </div>
     <form class="card" id="f-dogum"><h3>Doğum günü</h3>${dogumFields(p.dogumGun || '', p.dogumAy || '', p.dogumGoster !== false)}
@@ -216,7 +217,7 @@ function renderMe() {
   });
   $('#b-kapat').addEventListener('click', async () => { bd(await bildirimKapat()); });
   $('#v-profil').querySelectorAll('[data-deneme]').forEach(b => b.addEventListener('click', async () => {
-    try { const j = await hesap.denemeBildirimi(b.dataset.deneme); toast(j.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : (j.not === 'uygulama yok' ? 'Yarın uygulama yok' : 'Bu hesapta bildirimi açık cihaz yok')); }
+    try { const j = await hesap.denemeBildirimi(b.dataset.deneme); toast(j.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : (j.not === 'uygulama yok' ? 'Yarın uygulama yok' : j.not === 'konusu belli seminer yok' ? 'Bu hafta konusu belli seminer yok' : 'Bu hesapta bildirimi açık cihaz yok')); }
     catch (x) { toast(x?.message || 'Gönderilemedi'); }
   }));
   $('#v-profil').querySelectorAll('[data-tercih]').forEach(c => c.addEventListener('change', async () => {

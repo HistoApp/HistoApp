@@ -15,9 +15,9 @@ binding = "DB"
 database_name = "histoapp"
 database_id = "BURAYA_VERITABANI_KIMLIGI"
 
-# Her sabah 05:50 UTC (Türkiye saatiyle 08:50): bildirimler ve hatırlatmalar
+# Her sabah 06:00 UTC (Türkiye saatiyle 09:00): bildirimler ve hatırlatmalar
 [triggers]
-crons = ["50 5 * * *"]
+crons = ["0 6 * * *"]
 
 [observability]
 enabled = true

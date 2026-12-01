@@ -4,7 +4,7 @@ import {
   adSade, kodKimligi, pinOzet, pinGecerli, esit, rastgele, oturumAc, kimdir, benOlustur, hataliDeneme,
   cerezYaz, cerezSil
 } from './kimlik.js';
-import { zamanli, haftalik, gunluk } from './zamanli.js';
+import { zamanli, haftalik, gunluk, seminerDuyuru } from './zamanli.js';
 import { kisiyeGonder } from './push.js';
 import { disaAktar } from './yedek.js';
 
@@ -160,6 +160,7 @@ const YOLLAR = {
   async 'POST /api/test-bildirim'(env, req, govde, ben) {
     if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
     if (govde.tur === 'haftalik') return json(await haftalik(env, { test: true, uid: ben.uid }));
+    if (govde.tur === 'seminer') return json(await seminerDuyuru(env, { test: true, uid: ben.uid }));
     if (govde.tur === 'gunluk') return json(await gunluk(env, { test: true, uid: ben.uid, gun: govde.gun || null }));
     const n = await kisiyeGonder(env, ben.uid, { title: '🔔 Deneme bildirimi', body: 'Bildirimler bu cihazda çalışıyor.', url: './#profil', tag: 'deneme' });
     return json({ gonderilen: n });
