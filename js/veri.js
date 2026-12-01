@@ -188,7 +188,8 @@ export const hesap = {
   aboneSil: endpoint => istek('abone-sil', { endpoint }),
   vapid: () => istek('vapid', null, 'GET'),
   denemeBildirimi: tur => istek('test-bildirim', { tur }),
-  bildirimDurumu: () => istek('bildirim-durumu', {})
+  bildirimDurumu: () => istek('bildirim-durumu', {}),
+  kisiyeDeneme: uid => istek('kisiye-deneme', { uid })
 };
 
 // ---- Belge arayüzü ----

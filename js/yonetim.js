@@ -22,6 +22,8 @@ function bildirimRozeti(uid) {
   if (!l.length) return '<span class="pill" title="Bu kişi hiçbir cihazda bildirimleri açmamış" style="color:var(--d2)">🔕 Bildirim kapalı</span>';
   return `<span class="pill" title="${esc(l.map(cihazAdi).join(', '))}">🔔 ${esc(l.map(cihazAdi).join(', '))}</span>`;
 }
+// Sonucu kalıcı bir bilgi kutusunda gösterir (toast kısa kalır)
+function alertBox(m) { const d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:50;max-width:520px;margin:0 auto;white-space:pre-line;box-shadow:0 6px 24px rgba(0,0,0,.25)'; d.innerHTML = `<p style="margin:0 0 10px">${esc(m)}</p><button class="btn sec">Tamam</button>`; d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); }
 async function aboneleriYukle(yeniden) {
   try { aboneler = (await hesap.bildirimDurumu()).aboneler || {}; } catch (e) { console.error(e); aboneler = null; }
   yeniden();
@@ -87,6 +89,7 @@ function kisilerHtml() {
         ${u.id === state.user.uid ? '' : `<details class="diger"><summary>Diğer</summary><div class="diger-ic">
           <button class="btn sec" data-rol="${u.rol === 'yonetici' ? 'asistan' : 'yonetici'}">${u.rol === 'yonetici' ? 'Yöneticilikten al' : 'Yönetici yap'}</button>
           <button class="btn sec" data-pinsifirla="${esc(u.id)}">PIN'i sıfırla</button>
+          <button class="btn sec" data-kisidene="${esc(u.id)}">🔔 Deneme bildirimi gönder</button>
           <button class="btn del" data-sil="${esc(u.id)}">Kaydı sil</button></div></details>`}
       </span></div>`).join('') || '<p class="note">Henüz onaylı kişi yok.</p>'}</div></div>
     ${kodFormu('Bölüm kodu', 'Yeni kayıt için gereken kod. Değiştirirsen yeni kodu WhatsApp grubunda paylaş. Kayıtlı kişilerin girişi bundan etkilenmez.', 'Kodu değiştir')}`;
@@ -176,6 +179,15 @@ async function onClick(e) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
       const u = users.find(x => x.id === b.dataset.sil);
       await F.deleteDoc(F.doc(db, 'users', b.dataset.sil)); toast('Kayıt silindi');
+    } else if (b.dataset.kisidene) {
+      b.disabled = true;
+      try {
+        const { sonuclar } = await hesap.kisiyeDeneme(b.dataset.kisidene);
+        const ad = users.find(u => u.id === b.dataset.kisidene)?.ad || 'Kişi';
+        if (!sonuclar.length) alertBox(`${ad} hiçbir cihazda bildirimleri açmamış. Uygulamayı açıp Profil → Bildirimler'den açması gerekiyor.`);
+        else alertBox(`${ad}:\n` + sonuclar.map(s => `• ${cihazAdi(s)}: ${s.sonuc === 'tamam' ? 'gönderildi ✓' : s.sonuc === 'gecersiz' ? 'bu cihazın kaydı artık geçersiz (silindi; bildirimi yeniden açmalı)' : `hata (${s.durum}${s.aciklama ? ': ' + s.aciklama : ''})`}`).join('\n'));
+        aboneleriYukle(() => render());
+      } finally { b.disabled = false; }
     } else if (b.dataset.pinsifirla) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
       await hesap.pinSifirla(b.dataset.pinsifirla); b.dataset.sure = ''; b.textContent = "PIN'i sıfırla";

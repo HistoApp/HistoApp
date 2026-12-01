@@ -5,7 +5,7 @@ import {
   cerezYaz, cerezSil
 } from './kimlik.js';
 import { zamanli, haftalik, gunluk, seminerDuyuru } from './zamanli.js';
-import { kisiyeGonder } from './push.js';
+import { kisiyeGonder, pushGonderAyrinti } from './push.js';
 import { disaAktar } from './yedek.js';
 
 const json = (veri, durum = 200, basliklar = {}) => new Response(JSON.stringify(veri), {
@@ -166,6 +166,20 @@ const YOLLAR = {
       (sonuc[r.uid] ||= []).push({ cihaz: r.cihaz || '', servis, t: r.t });
     }
     return json({ aboneler: sonuc });
+  },
+
+  // Yönetici bir kişinin bütün cihazlarına deneme bildirimi gönderir; her cihaz için sonucu döndürür
+  async 'POST /api/kisiye-deneme'(env, req, govde, ben) {
+    if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
+    const uid = String(govde.uid || '');
+    const q = await env.DB.prepare('SELECT endpoint, abonelik, cihaz FROM aboneler WHERE uid = ?').bind(uid).all();
+    const sonuclar = [];
+    for (const r of q.results || []) {
+      const s = await pushGonderAyrinti(env, JSON.parse(r.abonelik), { title: '🔔 Deneme bildirimi', body: 'Bildirimler bu cihazda çalışıyor.', url: './#profil', tag: 'deneme' });
+      if (s.sonuc === 'gecersiz') await env.DB.prepare('DELETE FROM aboneler WHERE endpoint = ?').bind(r.endpoint).run();
+      sonuclar.push({ cihaz: r.cihaz || '', ...s });
+    }
+    return json({ sonuclar });
   },
 
   // Yönetici kendine deneme bildirimi gönderir: düz deneme ya da bu haftanın/yarının gerçek mesajı

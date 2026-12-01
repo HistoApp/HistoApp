@@ -39,7 +39,10 @@ async function sifrele(abonelik, mesaj) {
 }
 
 // Tek bir aboneliğe gönderir. Dönüş: 'tamam' | 'gecersiz' (abonelik silinmeli) | 'hata'
-export async function pushGonder(env, abonelik, veri) {
+export async function pushGonder(env, abonelik, veri) { return (await pushGonderAyrinti(env, abonelik, veri)).sonuc; }
+
+// Aynısı, ayrıntılı: { sonuc, durum (push servisinin HTTP yanıtı), aciklama }
+export async function pushGonderAyrinti(env, abonelik, veri) {
   try {
     const govde = await sifrele(abonelik, JSON.stringify(veri));
     const r = await fetch(abonelik.endpoint, {
@@ -51,9 +54,11 @@ export async function pushGonder(env, abonelik, veri) {
       },
       body: govde
     });
-    if (r.status === 404 || r.status === 410) return 'gecersiz';
-    return r.ok ? 'tamam' : 'hata';
-  } catch (e) { console.error('push', e); return 'hata'; }
+    const aciklama = r.ok ? '' : (await r.text().catch(() => '')).slice(0, 200);
+    if (!r.ok) console.error('push', r.status, aciklama);
+    if (r.status === 404 || r.status === 410) return { sonuc: 'gecersiz', durum: r.status, aciklama };
+    return { sonuc: r.ok ? 'tamam' : 'hata', durum: r.status, aciklama };
+  } catch (e) { console.error('push', e); return { sonuc: 'hata', durum: 0, aciklama: String(e?.message || e).slice(0, 200) }; }
 }
 
 // Bir kişinin bütün cihazlarına gönderir; geçersiz abonelikleri temizler
