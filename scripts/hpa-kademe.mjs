@@ -86,7 +86,7 @@ async function rastgeleDoku(g, pencereler) {
     const oran = p => top(T, cx - p.yw, cy - p.yh, cx + p.yw, cy + p.yh) / (4 * p.yw * p.yh);
     if (oran(p3) < 0.85 || oran(p1) < 0.97) continue;
     const koyu = top(K, cx - p1.yw, cy - p1.yh, cx + p1.yw, cy + p1.yh) / (4 * p1.yw * p1.yh);
-    adaylar.push({ x: cx / w, y: cy / h, a: MOR ? koyu ** 4 : koyu * koyu });
+    adaylar.push({ x: cx / w, y: cy / h, a: MOR ? koyu ** (Number(process.env.MOR_US) || 4) : koyu * koyu });
   }
   if (!adaylar.length) throw new Error('Yeterince doku olan bölge bulunamadı');
   let r = Math.random() * adaylar.reduce((t, c) => t + c.a, 0);
