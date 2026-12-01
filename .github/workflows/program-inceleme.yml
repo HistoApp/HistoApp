@@ -1,0 +1,21 @@
+# Geçici: iki program PDF'inin metnini çıkarıp dala yazar (sadece program-inceleme dalında)
+name: Program inceleme
+on:
+  push:
+    branches: [program-inceleme]
+permissions:
+  contents: write
+jobs:
+  incele:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: |
+          mkdir -p inceleme
+          U=https://fakulte.adu.edu.tr/med/webfolders/files
+          for f in 20260904154804-RP4HA32EG3YI3DPSX7IG-KARADEVECI-195843002 20261201140030-CZ1EE353IH0HLP5UEVCP-KARADEVECI-788716228 20261120154804-O2F8Z69I3DKCL21FYBNR-KARADEVECI-19119011 20261201140003-AGSOY8DGAEEUVN1925NC-KARADEVECI-788716228; do
+            curl -fsSL -A "Mozilla/5.0 (histoloji-program-kontrol)" -o p.pdf "$U/$f.pdf" && pdftotext -layout p.pdf "inceleme/$f.txt" || echo "indirilemedi $f" > "inceleme/$f.txt"
+          done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add inceleme && git commit -m "PDF metinleri" && git push
