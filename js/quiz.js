@@ -5,13 +5,13 @@ import { sanalPreparatlar, sanalHtml } from './sanalmikroskop.js';
 
 // Tahmin kutusunun önerileri (cevap bunlardan biri olmalı; sunucu eş anlamlıları da kabul eder)
 export const ORGANLAR = [
-  'Akciğer', 'Aort', 'Appendiks', 'Beyin', 'Beyincik', 'Böbrek', 'Böbreküstü bezi', 'Dalak', 'Deri (ince)', 'Deri (kalın)', 'Kıllı deri',
+  'Akciğer', 'Aort', 'Appendiks', 'Beyin', 'Beyincik', 'Böbrek', 'Böbreküstü bezi', 'Bronş', 'Dalak', 'Deri', 'Deri (ince)', 'Deri (kalın)', 'Kıllı deri',
   'Dil', 'Dudak', 'Duodenum', 'Duktus deferens', 'Düz kas', 'Elastik kıkırdak', 'Epididimis', 'Fibröz kıkırdak', 'Gevşek bağ dokusu',
   'Hipofiz', 'Hiyalin kıkırdak', 'İleum', 'İnce bağırsak', 'Jejunum', 'Kalın bağırsak', 'Kalp', 'Karaciğer', 'Kemik', 'Kemik iliği',
   'Kan yayması', 'Larinks', 'Lenf düğümü', 'Medulla spinalis', 'Meme', 'Mesane', 'Mide', 'Ovaryum', 'Özofagus', 'Pankreas', 'Paratiroid',
   'Parotis', 'Periferik sinir', 'Plasenta', 'Prostat', 'Rektum', 'Safra kesesi', 'Serviks', 'Spinal gangliyon', 'Sublingual bez',
   'Submandibular bez', 'Tendon', 'Testis', 'Timus', 'Tiroid', 'Tonsilla palatina', 'Trakea', 'Tuba uterina', 'Umbilikal kord',
-  'Uterus', 'Üreter', 'Vajina', 'Vena cava', 'Vezikula seminalis', 'Yağ dokusu', 'Çizgili kas', 'Göz', 'Kornea', 'Retina'
+  'Tükürük bezi', 'Uterus', 'Üreter', 'Vajina', 'Vena cava', 'Vezikula seminalis', 'Yağ dokusu', 'Çizgili kas', 'Göz', 'Kornea', 'Retina'
 ];
 
 let d = null, bekliyor = false, secili = null; // secili: gösterilen kademe (0 = en yakın)

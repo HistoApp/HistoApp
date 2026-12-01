@@ -1,29 +1,574 @@
 [
  {
-  "id": "66fa293bb433",
+  "id": "32e8d476de6d",
   "gorseller": [
-   "50afe7ee8ff6a7c1.jpg",
-   "059925413af3627b.jpg",
-   "b5539fcf5bc5524e.jpg",
-   "f996edaff60089ba.jpg"
+   "6dcfaedec3ff4b78.jpg",
+   "81592b27f404b4d3.jpg",
+   "448f90e95c65a6f9.jpg",
+   "11e7e9f0b05a7436.jpg"
   ],
-  "cevap": "Böbrek",
-  "esanlam": [
-   "Ren",
-   "Kidney"
-  ],
+  "cevap": "Prostat",
+  "esanlam": [],
   "boya": "H&E",
-  "aciklama": "Böbrek korteksi: glomerüller ve kıvrıntılı tübüller.",
+  "aciklama": "Papiller kıvrımlı tübüloalveoler bezler ve fibromüsküler stroma.",
   "kaynak": {
-   "ad": "Benign kidney -- very low mag.jpg",
-   "yazar": "Nephron",
-   "lisans": "CC BY-SA 3.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Benign_kidney_--_very_low_mag.jpg"
+   "ad": "Normal prostate (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/prostate#Normal-prostate",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
   },
   "odak": {
-   "x": 0.2,
-   "y": 0.382
+   "x": 0.185,
+   "y": 0.923
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "7a96fc7b59ff",
+  "gorseller": [
+   "c4532e976008daca.jpg",
+   "5db97116210bb121.jpg",
+   "a31c2f0771d3d54d.jpg",
+   "1789e99d30a63bce.jpg"
+  ],
+  "cevap": "Deri",
+  "esanlam": [
+   "Deri (ince)",
+   "Deri (kalın)",
+   "Anal deri"
+  ],
+  "boya": "H&E",
+  "aciklama": "Çok katlı yassı keratinize epitel ve altında dermis (anal bölge derisi).",
+  "kaynak": {
+   "ad": "Normal anal skin (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/skin#Normal-anal-skin",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.568,
+   "y": 0.593
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "5d42013957cc",
+  "gorseller": [
+   "b648b8acdd16012a.jpg",
+   "1a88264a3eba9feb.jpg",
+   "0c6c14ee573c255a.jpg",
+   "84a11ab1c407b090.jpg"
+  ],
+  "cevap": "Pankreas",
+  "esanlam": [],
+  "boya": "H&E",
+  "aciklama": "Seröz asinüsler arasında açık renkli Langerhans adacıkları.",
+  "kaynak": {
+   "ad": "Normal pancreas (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/pancreas#Normal-pancreas",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.714,
+   "y": 0.333
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "b56abbdf9c85",
+  "gorseller": [
+   "086f09a9a3f74473.jpg",
+   "4fe8f874e9bca99d.jpg",
+   "dbb37010b69d5cdd.jpg",
+   "b8308f0cddcf168e.jpg"
+  ],
+  "cevap": "Çizgili kas",
+  "esanlam": [
+   "İskelet kası"
+  ],
+  "boya": "H&E",
+  "aciklama": "Periferik çekirdekli, enine çizgilenme gösteren uzun kas lifleri.",
+  "kaynak": {
+   "ad": "Normal skeletal muscle (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/skeletal+muscle#Normal-skeletal-muscle",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.907,
+   "y": 0.709
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "856445884237",
+  "gorseller": [
+   "7c10f61460735d1b.jpg",
+   "49f523d0b0f013ac.jpg",
+   "42c62c74f030014a.jpg",
+   "b38c0a42ea4e256d.jpg"
+  ],
+  "cevap": "Bronş",
+  "esanlam": [
+   "Bronkus",
+   "Bronchus"
+  ],
+  "boya": "H&E",
+  "aciklama": "Hiyalin kıkırdak plakları, seromüköz bezler ve solunum epiteli.",
+  "kaynak": {
+   "ad": "Normal bronchus (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/bronchus#Normal-bronchus",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.618,
+   "y": 0.551
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "7c5aa76ea4dc",
+  "gorseller": [
+   "6f633ad89b86a9a5.jpg",
+   "6e202f3d352abc75.jpg",
+   "34502cf74c5933ed.jpg",
+   "371c3bce52e747c6.jpg"
+  ],
+  "cevap": "Dalak",
+  "esanlam": [
+   "Lien"
+  ],
+  "boya": "H&E",
+  "aciklama": "Beyaz pulpa (santral arterli lenfoid foliküller) ve kırmızı pulpa.",
+  "kaynak": {
+   "ad": "Normal spleen (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/spleen#Normal-spleen",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.637,
+   "y": 0.246
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "aae6801e6bfb",
+  "gorseller": [
+   "3be9df0e34b8654a.jpg",
+   "f30c5d18b729a0bf.jpg",
+   "9cfdf37802a43cd0.jpg",
+   "143360df0565d197.jpg"
+  ],
+  "cevap": "Karaciğer",
+  "esanlam": [
+   "Hepar"
+  ],
+  "boya": "H&E",
+  "aciklama": "Hepatosit kordonları, sinüzoidler, santral venler ve portal alanlar.",
+  "kaynak": {
+   "ad": "Normal liver (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/liver#Normal-liver",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.466,
+   "y": 0.37
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "32a2373578e7",
+  "gorseller": [
+   "e86f703266644f08.jpg",
+   "970be3c35b950c24.jpg",
+   "0317e4cc69cf0546.jpg",
+   "dea3281f1c7b4201.jpg"
+  ],
+  "cevap": "Tonsilla palatina",
+  "esanlam": [
+   "Tonsil",
+   "Bademcik",
+   "Palatin tonsil"
+  ],
+  "boya": "H&E",
+  "aciklama": "Çok katlı yassı epitelle örtülü kriptalar ve germinal merkezli lenfoid foliküller.",
+  "kaynak": {
+   "ad": "Normal tonsil (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/tonsil#Normal-tonsil",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.196,
+   "y": 0.523
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "2c2277296e0d",
+  "gorseller": [
+   "69656f48ad407aa3.jpg",
+   "eae500fa195547eb.jpg",
+   "e3d98da010895236.jpg",
+   "51f0b52495f5679b.jpg"
+  ],
+  "cevap": "Testis",
+  "esanlam": [],
+  "boya": "H&E",
+  "aciklama": "Seminifer tübüllerde spermatogenik seri ve Sertoli hücreleri; interstisyumda Leydig hücreleri.",
+  "kaynak": {
+   "ad": "Normal testis (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/testis#Normal-testis",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.787,
+   "y": 0.448
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "b635eed6464f",
+  "gorseller": [
+   "0caf597bad18d5c5.jpg",
+   "c32892d8b5409c32.jpg",
+   "25cf780102cb0a27.jpg",
+   "dee1ea606d3394a3.jpg"
+  ],
+  "cevap": "Lenf düğümü",
+  "esanlam": [
+   "Lenf nodu",
+   "Lenf bezi"
+  ],
+  "boya": "H&E",
+  "aciklama": "Kapsül, subkapsüler sinüs, kortekste lenfoid foliküller ve medulla.",
+  "kaynak": {
+   "ad": "Normal lymph node (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/lymph+node#Normal-lymph-node",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.623,
+   "y": 0.331
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "796c5ecd132c",
+  "gorseller": [
+   "491ab2b4e4110dfa.jpg",
+   "0bcea85364f758da.jpg",
+   "fb6fbd4278bc13a5.jpg",
+   "989b5bc6e9ed9998.jpg"
+  ],
+  "cevap": "Böbreküstü bezi",
+  "esanlam": [
+   "Adrenal bez",
+   "Sürrenal"
+  ],
+  "boya": "H&E",
+  "aciklama": "Korteks (zona glomeruloza, fasikülata, retikülaris) ve medulla.",
+  "kaynak": {
+   "ad": "Normal adrenal gland (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/adrenal+gland#Normal-adrenal-gland",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.26,
+   "y": 0.66
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "177032a1bef1",
+  "gorseller": [
+   "ca0e058da4062b53.jpg",
+   "d20cd64bde370778.jpg",
+   "65d10521b14b1045.jpg",
+   "d6e095d809e40c45.jpg"
+  ],
+  "cevap": "Ovaryum",
+  "esanlam": [
+   "Over",
+   "Yumurtalık"
+  ],
+  "boya": "H&E",
+  "aciklama": "Yoğun hücreli iğsi stroma; folikül ve korpus yapıları.",
+  "kaynak": {
+   "ad": "Normal ovary (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/ovary#Normal-ovary",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.66,
+   "y": 0.745
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "45bf1c9f656f",
+  "gorseller": [
+   "17f0b5aea996119e.jpg",
+   "c014fa3e7856112e.jpg",
+   "278beb0b862b6170.jpg",
+   "94cd977f8592e6e2.jpg"
+  ],
+  "cevap": "Özofagus",
+  "esanlam": [
+   "Yemek borusu"
+  ],
+  "boya": "H&E",
+  "aciklama": "Keratinize olmayan çok katlı yassı epitel, submukoza ve kas tabakası.",
+  "kaynak": {
+   "ad": "Normal esophagus (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/esophagus#Normal-esophagus",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.619,
+   "y": 0.395
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "76ebb8251df2",
+  "gorseller": [
+   "33caba4af0364aaa.jpg",
+   "4915e4cabaeee3f7.jpg",
+   "fd76b86a59669d45.jpg",
+   "986f11b86481667d.jpg"
+  ],
+  "cevap": "Appendiks",
+  "esanlam": [
+   "Apendiks",
+   "Appendix"
+  ],
+  "boya": "H&E",
+  "aciklama": "Lamina propriada çok sayıda lenfoid folikül, villus yok, dar ve düzensiz lümen.",
+  "kaynak": {
+   "ad": "Normal appendix (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/appendix#Normal-appendix",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.78,
+   "y": 0.304
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "c45327f82e1b",
+  "gorseller": [
+   "1a0b7751c512725d.jpg",
+   "f2a635f37495b093.jpg",
+   "f43f7b06046627f1.jpg",
+   "1e38504394b77e11.jpg"
+  ],
+  "cevap": "Tuba uterina",
+  "esanlam": [
+   "Fallop tüpü",
+   "Ovidukt"
+  ],
+  "boya": "H&E",
+  "aciklama": "Dallanan mukoza kıvrımları; silyalı ve salgı hücreli tek katlı epitel.",
+  "kaynak": {
+   "ad": "Normal fallopian tube (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/fallopian+tube#Normal-fallopian-tube",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.203,
+   "y": 0.446
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "2502f3ec52f5",
+  "gorseller": [
+   "afca360434ca134a.jpg",
+   "ca4399fba5339d15.jpg",
+   "d227ec959eb995a2.jpg",
+   "d99d65e50c435ab9.jpg"
+  ],
+  "cevap": "Tiroid",
+  "esanlam": [
+   "Tiroid bezi"
+  ],
+  "boya": "H&E",
+  "aciklama": "Kolloid dolu foliküller ve tek katlı folikül epiteli.",
+  "kaynak": {
+   "ad": "Normal thyroid gland (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/thyroid+gland#Normal-thyroid-gland",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.805,
+   "y": 0.507
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "778aa121391c",
+  "gorseller": [
+   "7bc77a14033011cc.jpg",
+   "c2199757c536d819.jpg",
+   "0672febc03074e95.jpg",
+   "7da94ba1aa411595.jpg"
+  ],
+  "cevap": "Beyincik",
+  "esanlam": [
+   "Serebellum",
+   "Cerebellum"
+  ],
+  "boya": "H&E",
+  "aciklama": "Folialar: moleküler tabaka, Purkinje hücreleri ve yoğun granüler tabaka.",
+  "kaynak": {
+   "ad": "Normal cerebellum (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/cerebellum#Normal-cerebellum",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.347,
+   "y": 0.693
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "8f61d73de19e",
+  "gorseller": [
+   "e3710ef7414d1df9.jpg",
+   "52eff8520d023910.jpg",
+   "1583ebaf726c739d.jpg",
+   "1c857dfca5330923.jpg"
+  ],
+  "cevap": "Epididimis",
+  "esanlam": [
+   "Epididymis"
+  ],
+  "boya": "H&E",
+  "aciklama": "Düzgün lümenli kanallar, stereosilyalı psödostratifiye epitel; lümende sperm.",
+  "kaynak": {
+   "ad": "Normal epididymis (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/epididymis#Normal-epididymis",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.405,
+   "y": 0.265
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "2a7ac0444d79",
+  "gorseller": [
+   "3cf87e63c723308c.jpg",
+   "f427fb2f2ea6bda0.jpg",
+   "000e9c0bca8a1871.jpg",
+   "157f569e4672d1ab.jpg"
+  ],
+  "cevap": "Tükürük bezi",
+  "esanlam": [
+   "Submandibular bez",
+   "Parotis",
+   "Sublingual bez"
+  ],
+  "boya": "H&E",
+  "aciklama": "Seröz ve müköz asinüsler, çizgili ve boşaltıcı kanallar.",
+  "kaynak": {
+   "ad": "Normal salivary gland (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/salivary+gland#Normal-salivary-gland",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.432,
+   "y": 0.284
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "e9ef2e208d27",
+  "gorseller": [
+   "d41df6dc8a8366ec.jpg",
+   "2941fef153fdbc65.jpg",
+   "6c113a008331e4fe.jpg",
+   "6a7d007da621fe58.jpg"
+  ],
+  "cevap": "Meme",
+  "esanlam": [
+   "Meme bezi",
+   "Glandula mammaria"
+  ],
+  "boya": "H&E",
+  "aciklama": "Yağ ve bağ dokusu içinde terminal duktal-lobüler birimler.",
+  "kaynak": {
+   "ad": "Normal breast (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/breast#Normal-breast",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.616,
+   "y": 0.228
+  },
+  "eklendi": "2026-12-01"
+ },
+ {
+  "id": "ff77d789a783",
+  "gorseller": [
+   "b88d30b6051b5850.jpg",
+   "d5f1f943e0afe63b.jpg",
+   "316f68720de3ec2c.jpg",
+   "6ae1d11632e0ed4b.jpg"
+  ],
+  "cevap": "Plasenta",
+  "esanlam": [],
+  "boya": "H&E",
+  "aciklama": "Koryon villusları ve aralarındaki intervillöz alan.",
+  "kaynak": {
+   "ad": "Normal placenta (Human Protein Atlas sözlüğü)",
+   "url": "https://www.proteinatlas.org/learn/dictionary/normal/placenta#Normal-placenta",
+   "lisans": "CC BY-SA 4.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "yazar": "Human Protein Atlas (proteinatlas.org)"
+  },
+  "odak": {
+   "x": 0.743,
+   "y": 0.24
   },
   "eklendi": "2026-12-01"
  }
