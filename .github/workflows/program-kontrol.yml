@@ -14,6 +14,11 @@ on:
         type: boolean
         default: true
 
+# Aynı anda iki kontrol çalışmasın (ikisi de data/program-durumu.json'a yazar); ikincisi sırada bekler
+concurrency:
+  group: program-kontrol
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
