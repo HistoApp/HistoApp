@@ -17,7 +17,7 @@ async function vapidBasligi(env, endpoint) {
     kty: 'EC', crv: 'P-256', d: env.VAPID_PRIVATE, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true
   }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const bas = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-  const govde = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUB || 'https://histoapp.pages.dev' })));
+  const govde = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUB || 'https://app.histoapp.workers.dev' })));
   const imza = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, imzaAnahtari, enc.encode(bas + '.' + govde));
   return `vapid t=${bas}.${govde}.${b64u(imza)}, k=${env.VAPID_PUBLIC}`;
 }
