@@ -1,0 +1,28 @@
+# Geçici deneme: açık lisanslı bir Commons görüntüsünden quiz kademeleri üretir (sadece quiz-deneme dalında çalışır)
+name: Quiz deneme
+on:
+  push:
+    branches: [quiz-deneme]
+jobs:
+  kirp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund sharp@0.33
+      - name: Görüntüyü ve lisans bilgisini indir
+        run: |
+          DOSYA="Benign_kidney_--_very_low_mag.jpg"
+          mkdir -p cikti
+          curl -sSL -A "HistoApp-quiz-deneme/1.0 (github.com/HistoApp/HistoApp)" -o kaynak.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/$DOSYA"
+          curl -sSL -A "HistoApp-quiz-deneme/1.0" "https://commons.wikimedia.org/w/api.php?action=query&titles=File:$DOSYA&prop=imageinfo&iiprop=extmetadata|url|size&format=json" -o cikti/lisans.json
+          ls -la kaynak.jpg
+      - run: node scripts/quiz-kirp.mjs kaynak.jpg cikti
+      - run: node scripts/quiz-kirp.mjs kaynak.jpg cikti-elle 0.5 0.5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quiz-deneme
+          path: |
+            cikti
+            cikti-elle
