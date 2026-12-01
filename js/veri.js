@@ -156,7 +156,9 @@ async function baslat() {
   }
   kimlik = ben?.uid || null;
   suankiKullanici = ben ? { uid: ben.uid } : null;
-  if (kimlik && yukle(kimlik)) esitlendi = true;
+  // Telefondaki kopya varsa ekranlar hemen onunla açılır. Bekleyen ekranlara haber verilmeli: sunucuda yeni bir
+  // değişiklik yoksa yoklama hiçbir şey bildirmez ve ekranlar "Yükleniyor…"da kalır.
+  if (kimlik && yukle(kimlik)) { esitlendi = true; dinleyiciler.forEach(bildir); }
   yokla();
 }
 const benHazir = baslat();
