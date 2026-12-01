@@ -32,7 +32,7 @@ const TANITIM = `<div class="tanitim"><b>HistoApp</b>, histoloji ve embriyoloji 
 function renderGuest() {
   const el = $('#v-profil');
   if (!configLoaded) { el.innerHTML = TANITIM + '<p class="note">Yükleniyor…</p>'; return; }
-  if (baglantiHatasi) { el.innerHTML = TANITIM + '<div class="banner">Şu an sunucuya ulaşılamıyor, giriş ve kayıt geçici olarak kapalı. Ders programı takvimde görünmeye devam ediyor.</div>'; return; }
+  if (baglantiHatasi) { el.innerHTML = TANITIM + '<div class="banner">Şu an sunucuya ulaşılamıyor, giriş ve kayıt geçici olarak kapalı. Biraz sonra tekrar dene.</div>'; return; }
   const kurulum = !config;
   el.innerHTML = TANITIM + `
     <div class="chips" role="tablist">
@@ -160,7 +160,7 @@ function renderMe() {
     <div class="card">
       <h3>${esc(p.ad || 'Hesabım')}</h3>
       <p>${p.onayli ? `<span class="pill">${p.rol === 'yonetici' ? 'Yönetici' : 'Asistan'}</span>` : '<span class="pill wait">Onay bekliyor</span>'}</p>
-      ${p.onayli ? '' : '<p class="note">Bir yönetici kaydını onayladığında preparat ekleyebilir, görevlerini görebilirsin.</p>'}
+      ${p.onayli ? '' : '<p class="note">Bir yönetici kaydını onaylayınca uygulamanın tamamı açılacak. Onaylanınca bu sayfa kendiliğinden yenilenir.</p>'}
     </div>
     ${p.onayli ? gorevlerim(p) : ''}
     ${temaKarti()}
@@ -228,6 +228,7 @@ function renderMe() {
 }
 
 function render() {
+  if (!state.authReady) { $('#v-profil').innerHTML = '<p class="note">Yükleniyor…</p>'; return; }
   if (!state.user) return renderGuest();
   if (!state.profileLoaded || !configLoaded) { $('#v-profil').innerHTML = '<p class="note">Yükleniyor…</p>'; return; }
   state.profile ? renderMe() : renderComplete();

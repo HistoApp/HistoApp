@@ -170,6 +170,8 @@ export const A = {
   async signOut() {
     await istek('cikis').catch(() => { });
     try { localStorage.removeItem(DEPO); } catch (e) { }
+    // Bu cihazda önbelleğe alınmış program/arşiv dosyaları da silinir
+    try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (new URL(r.url).pathname.includes('/data/')) await c.delete(r); } } catch (e) { }
   }
 };
 
