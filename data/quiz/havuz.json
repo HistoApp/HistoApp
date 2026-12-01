@@ -1,1 +1,30 @@
-[]
+[
+ {
+  "id": "66fa293bb433",
+  "gorseller": [
+   "50afe7ee8ff6a7c1.jpg",
+   "059925413af3627b.jpg",
+   "b5539fcf5bc5524e.jpg",
+   "f996edaff60089ba.jpg"
+  ],
+  "cevap": "Böbrek",
+  "esanlam": [
+   "Ren",
+   "Kidney"
+  ],
+  "boya": "H&E",
+  "aciklama": "Böbrek korteksi: glomerüller ve kıvrıntılı tübüller.",
+  "kaynak": {
+   "ad": "Benign kidney -- very low mag.jpg",
+   "yazar": "Nephron",
+   "lisans": "CC BY-SA 3.0",
+   "lisansUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Benign_kidney_--_very_low_mag.jpg"
+  },
+  "odak": {
+   "x": 0.2,
+   "y": 0.382
+  },
+  "eklendi": "2026-12-01"
+ }
+]
