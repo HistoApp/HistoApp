@@ -303,3 +303,16 @@ div.kura-son{padding-left:0}
 body.kilit{padding-bottom:0}
 body.kilit .bnav,body.kilit .topbtns,body.kilit main section:not(#v-profil){display:none!important}
 body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
+
+/* Tema yüzeyleri: zemin, yazı ve kartlar da seçilen boyanın tonunu alır (sadece vurgu renkleri değil).
+   --kart: kartların zeminden biraz ayrışan yüzeyi; --band2: üst bandın ikinci boya rengi. */
+:root{--bg:light-dark(#f5effa,#15111f);--kart:light-dark(#ffffff,#1c1729);--band2:light-dark(#7a2a78,#4a1a52)}
+:root[data-boya=masson]{--bg:light-dark(#e9f0f8,#0e1520);--kart:light-dark(#ffffff,#152030);--ink:light-dark(#12233d,#e6eef9);--mute:light-dark(#506079,#9fb0c7);--band2:light-dark(#1f5fa8,#173a6b)}
+:root[data-boya=pas]{--bg:light-dark(#faecf5,#1a0f17);--kart:light-dark(#ffffff,#241520);--ink:light-dark(#2e0f24,#f7e8f1);--mute:light-dark(#77546b,#c2a3b6);--band2:light-dark(#b0167a,#6e0f50)}
+:root[data-boya=toluidin]{--bg:light-dark(#eaeefa,#0f1428);--kart:light-dark(#ffffff,#171d36);--ink:light-dark(#15204a,#e7ecfb);--mute:light-dark(#525c82,#a3acc9);--band2:light-dark(#6a3a9e,#3d2266)}
+:root[data-boya=gumus]{--bg:light-dark(#f8f0da,#16110a);--kart:light-dark(#fffcf4,#211a10);--ink:light-dark(#2b2118,#f3e9d6);--mute:light-dark(#6e5e48,#bba98a);--band2:light-dark(#7a531c,#3d2c12)}
+:root[data-boya=giemsa]{--bg:light-dark(#f4ebfa,#170f22);--kart:light-dark(#ffffff,#21172f);--ink:light-dark(#24133a,#efe6f8);--mute:light-dark(#685878,#b5a6c6);--band2:light-dark(#9a2f6e,#561b45)}
+.top{background:linear-gradient(120deg,var(--band) 35%,var(--band2))}
+.card,.mcal{background:var(--kart)}
+.bnav{background:color-mix(in srgb,var(--kart) 92%,var(--d1))}
+.bnav a[aria-current=page]{background:color-mix(in srgb,var(--d1) 13%,var(--kart))}
