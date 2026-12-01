@@ -28,7 +28,7 @@ const dogumFields = (g = '', a = '', goster = true) => `
   <div class="cks"><label><input type="checkbox" id="dgos"${goster ? ' checked' : ''}> Doğum günüm takvimde görünsün</label></div>`;
 
 const TANITIM = `<div class="tanitim"><b>HistoApp</b>, histoloji ve embriyoloji asistanlarının kendi aralarında kullandığı, gönüllü olarak geliştirilmiş bir planlama aracıdır (ders takvimi, uygulama masaları, seminer, preparat arşivi). <b>Resmî bir üniversite uygulaması değildir</b> ve hiçbir kurum hesabıyla bağlantılı değildir. Üniversite e-postası ya da başka bir hizmetin şifresini <b>buraya yazma</b>; burada belirlediğin 6 haneli PIN yalnızca bu uygulamada geçerlidir. <a href="gizlilik.html">Gizlilik ve veri kullanımı</a>
-  <span lang="en">Unofficial, volunteer-built scheduling tool used by a group of histology residents. It is not a sign-in page for any university, Google or other third-party account and never asks for one. Open source: <a href="https://github.com/ADU-Histoloji/AD-Histoloji" rel="noopener">github.com/ADU-Histoloji/AD-Histoloji</a></span></div>`;
+  <span lang="en">Unofficial, volunteer-built scheduling tool used by a group of histology residents. It is not a sign-in page for any university, Google or other third-party account and never asks for one. Open source: <a href="https://github.com/HistoApp/HistoApp" rel="noopener">github.com/HistoApp/HistoApp</a></span></div>`;
 function renderGuest() {
   const el = $('#v-profil');
   if (!configLoaded) { el.innerHTML = TANITIM + '<p class="note">Yükleniyor…</p>'; return; }
