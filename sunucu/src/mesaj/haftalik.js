@@ -1,5 +1,6 @@
 // Haftalık program bildiriminin metnini hazırlar. Türkiye saati sabit UTC+3'tür.
 import { AY, isaret, kisalt, sadeceGun } from './bicim.js';
+import { isaret as gunIsareti } from '../../../js/ozelgunler.js';
 
 export function haftaBasi(simdi = new Date()) {
   const tr = new Date(simdi.getTime() + 3 * 3600e3);
@@ -10,8 +11,8 @@ export function haftaBasi(simdi = new Date()) {
 const iso = d => d.toISOString().slice(0, 10);
 export const gunler = pzt => [0, 1, 2, 3, 4].map(i => iso(new Date(pzt.getTime() + i * 864e5)));
 
-// events: {date, t, s, c, k, topic, g}[]  →  {title, body}
-export function mesaj(pzt, events, notices = []) {
+// events: {date, t, s, c, k, topic, g}[], ozel: o haftanın tatil/özel günleri [{gun, ad, tur}]  →  {title, body}
+export function mesaj(pzt, events, notices = [], ozel = []) {
   const gs = gunler(pzt), cum = new Date(pzt.getTime() + 4 * 864e5);
   const aralik = pzt.getUTCMonth() === cum.getUTCMonth()
     ? `${pzt.getUTCDate()}–${cum.getUTCDate()} ${AY[cum.getUTCMonth()]}`
@@ -20,6 +21,7 @@ export function mesaj(pzt, events, notices = []) {
   let ders = 0, uyg = 0, sinav = 0, seminer = null;
   const sinavlar = new Set();
   gs.forEach(g => {
+    for (const o of ozel.filter(o => o.gun === g)) satirlar.push(`${sadeceGun(g)} ${gunIsareti(o)} ${o.ad}${o.tur === 'tatil' ? ' (tatil)' : o.tur === 'yarim' ? ' (öğleden sonra tatil)' : ''}`);
     const ev = events.filter(e => e.date === g).sort((a, b) => (a.t || '').localeCompare(b.t || ''));
     // Aynı ders/tür/konudaki grupları birleştir: "Per 08:30 🔴 Tıp D1 · Hücre … (A–D)"
     const parca = [];
@@ -47,6 +49,6 @@ export function mesaj(pzt, events, notices = []) {
   const ozet = [ders ? `${ders} ders` : '', uyg ? `${uyg} uygulama` : '', sinav ? `${sinav} sınav` : '', seminer ? 'seminer' : ''].filter(Boolean).join(' · ');
   return {
     title: `📅 Bu hafta · ${aralik}`,
-    body: satirlar.length ? [ozet, ...satirlar].join('\n') : 'Bu hafta histoloji dersi yok. İyi haftalar!'
+    body: satirlar.length ? [ozet, ...satirlar].filter(Boolean).join('\n') : 'Bu hafta histoloji dersi yok. İyi haftalar!'
   };
 }

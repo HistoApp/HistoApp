@@ -1,6 +1,7 @@
 import { $, esc, state, onState, toast, listeKimligi, KOD_MIN } from './util.js';
 import { ready, db, F, hesap } from './veri.js';
-import { onEvents } from './takvim.js';
+import { onEvents, ozelGunler, onOzelGun, gunNotu, etkinlikler } from './takvim.js';
+import { aralik as ozelAralik, diniTanimli, isaret as gunIsareti } from './ozelgunler.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';
 import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, oturumMetni } from './gozetmen.js';
 
@@ -60,7 +61,10 @@ function yapilacaklar() {
   const yeniDeg = degisiklik.filter(d => d.durum !== 'bakildi');
   const anlEksik = konular.filter(k => k.sonraki && k.sonraki <= sinir && !(anl[k.id] || {}).uid);
   const semEksik = seminerler.filter(e => e.date >= bugun && !e.uid);
-  const semCak = seminerler.filter(e => e.date >= bugun && sinavG.has(e.date));
+  const semCak = seminerler.filter(e => e.date >= bugun && (sinavG.has(e.date) || gunNotu(e.date).some(x => x.tur === 'tatil')));
+  // Önümüzdeki 60 günde tatile denk gelen dersler (fakülte programı tatili hesaba katmamış olabilir)
+  const tatilDers = [...new Set(etkinlikler().filter(e => e.k !== 'M' && e.date >= bugun && e.date <= gunEkle(bugun, 60) && gunNotu(e.date).some(x => x.tur === 'tatil')).map(e => e.date))].sort();
+  const yil = Number(gunEkle(bugun, 120).slice(0, 4)), diniEksik = !diniTanimli(yil);
   const gzEksik = sinavlar.filter(e => kanonik(e.id) === e.id && e.date >= bugun && e.date <= sinir && eksikSayisi(e.id) > 0);
   const say = {}; users.filter(u => u.onayli && u.masa).forEach(u => { say[u.masa] = (say[u.masa] || 0) + 1; });
   const tasan = Object.entries(say).filter(([m, n]) => n > MASA_KAP).map(([m]) => m);
@@ -71,10 +75,12 @@ function yapilacaklar() {
   if (yeniDeg.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Program değişikliği</h3><p>Fakülte programında ${yeniDeg.length} değişiklik bulundu.</p><button class="btn" data-git="prog">Değişikliklere bak</button></div>`);
   if (anlEksik.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Anlatıcısı olmayan uygulamalar</h3><p class="note">Önümüzdeki 3 hafta. Seçtiğin anda kaydedilir.</p><div class="list">${anlEksik.map(anlSatir).join('')}</div></div>`);
   if (gzEksik.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Gözetmeni eksik sınavlar</h3><p class="note">Önümüzdeki 3 hafta.</p><div class="list">${gzEksik.map(e => `<div class="li"><span><span class="nm">${esc(trTarih(e.date))} · ${esc(e.s)}</span><br><span class="note">${esc(oturumMetni(e.id))} · ${eksikSayisi(e.id)} gözetmen eksik</span></span><button class="btn sec" data-gzac="${esc(e.id)}">Gözetmenler</button></div>`).join('')}</div></div>`);
-  if (semCak.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Seminer çakışması</h3><p>${semCak.map(e => esc(trTarih(e.date)) + ' · ' + esc(e.who || '')).join(', ')} günü histoloji sınavı var.</p><a class="btn" href="#seminer">Seminer sırasını aç</a></div>`);
+  if (tatilDers.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Tatile denk gelen dersler</h3><p>${tatilDers.map(g => `<b>${esc(trTarih(g))}</b> (${esc(gunNotu(g).filter(x => x.tur === 'tatil').map(x => x.ad).join(', '))})`).join(', ')} günü programda ders görünüyor. Fakülte programını kontrol et; ders kaydırıldıysa takvimde düzelt.</p></div>`);
+  if (diniEksik) parcalar.push(`<div class="card" style="max-width:none"><h3>${yil} dini bayram tarihleri eksik</h3><p class="note">Ramazan ve Kurban Bayramı tarihleri her yıl değişir; ${yil} için uygulamada tanımlı değil. Diyanet takvimi açıklanınca js/ozelgunler.js dosyasına eklenmeli (ya da o günleri aşağıdan Program → Tatiller ve özel günler'e "Tatil" olarak ekle).</p></div>`);
+  if (semCak.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Seminer çakışması</h3><p>${semCak.map(e => esc(trTarih(e.date)) + ' · ' + esc(e.who || '')).join(', ')} günü histoloji sınavı ya da tatil var.</p><a class="btn" href="#seminer">Seminer sırasını aç</a></div>`);
   if (semEksik.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Eşleşmemiş seminerler</h3><p class="note">Sunan kişiyi seç; kendi konusunu yazabilsin ve hatırlatma alsın.</p><div class="list">${semEksik.map(semSatir).join('')}</div></div>`);
   if (tasan.length || masasiz.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Masalar</h3>${tasan.length ? `<p>2'den fazla kişi olan masa: <b>${tasan.join(', ')}</b></p>` : ''}${masasiz.length ? `<p>Masasını henüz seçmemiş: ${masasiz.map(u => esc(u.ad)).join(', ')}</p>` : ''}<button class="btn sec" data-git="kisi">Kişilere git</button></div>`);
-  return { html: parcalar.join('') || '<div class="card" style="max-width:none"><h3>Her şey yolunda ✓</h3><p class="note">Bekleyen onay, program değişikliği, anlatıcısız uygulama ya da eşleşmemiş seminer yok.</p></div>', sayi: (uyeKid === null ? 1 : 0) + wait.length + yeniDeg.length + anlEksik.length + semEksik.length + semCak.length + gzEksik.length + tasan.length + masasiz.length };
+  return { html: parcalar.join('') || '<div class="card" style="max-width:none"><h3>Her şey yolunda ✓</h3><p class="note">Bekleyen onay, program değişikliği, anlatıcısız uygulama ya da eşleşmemiş seminer yok.</p></div>', sayi: (uyeKid === null ? 1 : 0) + wait.length + yeniDeg.length + anlEksik.length + semEksik.length + semCak.length + tatilDers.length + (diniEksik ? 1 : 0) + gzEksik.length + tasan.length + masasiz.length };
 }
 
 function kisilerHtml() {
@@ -103,6 +109,35 @@ function uygulamalarHtml() {
     <button class="linkbtn" data-gecmis="anl">${gecmisAnl ? 'Geçmiş uygulamaları gizle' : 'Geçmiş uygulamaları da göster'}</button></div>`;
 }
 
+// Önümüzdeki bir yılın tatil ve özel günleri; yönetimin eklediklerinin yanında Sil düğmesi var
+function ozelGunKarti() {
+  const bugun = bugunISO(), liste = ozelAralik(bugun, gunEkle(bugun, 365), ozelGunler());
+  // Bayramın günleri tek satırda: "Ramazan Bayramı · 09.03.2027 – 11.03.2027"
+  const ogeler = [], goruldu = new Set();
+  for (const x of liste) {
+    const k = x.resmi ? x.gun + x.ad : 'oz-' + x.id; if (goruldu.has(k)) continue; goruldu.add(k);
+    if (!x.resmi) { ogeler.push({ ...x, ilk: x.date, son: x.bitis || x.date }); continue; }
+    const kok = x.ad.replace(/ \d+\. gün$/, ''), onceki = ogeler[ogeler.length - 1];
+    if (kok !== x.ad && onceki?.resmi && onceki.kok === kok && gunEkle(onceki.son, 1) === x.gun) { onceki.son = x.gun; continue; }
+    ogeler.push({ ...x, ad: kok, kok, ilk: x.gun, son: x.gun });
+  }
+  const satir = [];
+  for (const x of ogeler) {
+    const tarih = trTarih(x.ilk) + (x.son !== x.ilk ? ' – ' + trTarih(x.son) : '');
+    satir.push(`<div class="li"><span><span class="nm">${gunIsareti(x)} ${esc(x.ad)}</span><br><span class="note">${esc(tarih)} · ${x.tur === 'tatil' ? 'tatil' : x.tur === 'yarim' ? 'öğleden sonra tatil' : 'özel gün'}${x.resmi ? ' · resmi' : ''}</span></span>${x.resmi ? '' : `<button class="btn del" data-ozsil="${esc(x.id)}">Sil</button>`}</div>`);
+  }
+  return `<div class="card" style="max-width:none" id="c-ozelgun"><h3>Tatiller ve özel günler</h3>
+    <p class="note">Resmi tatiller kendiliğinden gelir. Yarıyıl tatili, kongre, fakülte etkinliği gibi günleri buradan ekle. "Tatil" olan günlerde katılım sorusu gitmez, seminer o Salıyı atlar; "Özel gün" sadece takvimde görünür.</p>
+    <form class="f-ozelgun" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));align-items:end;margin:8px 0 12px">
+      <label>Başlangıç<input type="date" name="date" required></label>
+      <label>Bitiş (isteğe bağlı)<input type="date" name="bitis"></label>
+      <label style="grid-column:span 2">Ad<input name="ad" maxlength="80" required placeholder="Yarıyıl tatili, kongre…"></label>
+      <label>Tür<select name="tur"><option value="tatil">Tatil (ders yok)</option><option value="ozel">Özel gün</option></select></label>
+      <button class="btn">Ekle</button>
+    </form>
+    <div class="list">${satir.join('') || '<p class="note">Önümüzdeki bir yılda tatil ya da özel gün yok.</p>'}</div></div>`;
+}
+
 function programHtml() {
   const bugun = bugunISO();
   const degListe = degisiklik.filter(d => eskileriGoster || d.durum !== 'bakildi');
@@ -123,6 +158,7 @@ function programHtml() {
       <div class="list">${semListe.map(semSatir).join('') || '<p class="note">Yaklaşan seminer yok.</p>'}</div>
       <a class="btn sec" href="#seminer" style="margin-top:8px">Seminer sırasını aç (kaydır, yer değiştir, ekle)</a>
       <button class="linkbtn" data-gecmis="sem">${gecmisSem ? 'Geçmiş seminerleri gizle' : 'Geçmiş seminerleri de göster'}</button></div>
+    ${ozelGunKarti()}
     <div class="card" style="max-width:none"><h3>Uygulama sınavı kâğıtları</h3><p class="note">Soru, puan, cevap ve mikroskoba konacak preparatlar; öğrenci kâğıdı ve cevap anahtarı Word olarak iner.</p><a class="btn sec" href="#kagit">Sınav kâğıtlarını aç</a></div>
     <details class="card" style="max-width:none"><summary><b>Ders programını yükle</b> <span class="note">· veritabanında ${eventCount ?? '…'} ders</span></summary>
       <p class="note"><b>Yeni dersleri ekle:</b> Uygulamayla gelen programda olup takvimde olmayan dersleri ekler; elle yaptığın düzeltmelere dokunmaz.<br><b>Tümünü değiştir:</b> Takvimi silip baştan yazar; sadece yeni öğretim yılı başında kullan.</p>
@@ -194,6 +230,9 @@ async function onClick(e) {
       toast('PIN sıfırlandı. Kişi bir sonraki girişte bölüm koduyla yeni PIN belirleyecek.');
     } else if (b.dataset.rol) {
       await F.updateDoc(F.doc(db, 'users', b.closest('[data-u]').dataset.u), { rol: b.dataset.rol }); toast('Kaydedildi');
+    } else if (b.dataset.ozsil) {
+      if (!confirm('Bu günü silmek istiyor musun?')) return;
+      await F.deleteDoc(F.doc(db, 'ozelgunler', b.dataset.ozsil)); toast('Silindi');
     } else if (b.dataset.bak) {
       await F.updateDoc(F.doc(db, 'degisiklikler', b.dataset.bak), { durum: 'bakildi' });
     } else if ('eski' in b.dataset) { eskileriGoster = !eskileriGoster; render();
@@ -276,9 +315,20 @@ export function initYonetim() {
     if (degisti && !yaziyor()) render();
   });
   $('#v-yonetim').addEventListener('click', onClick);
+  onOzelGun(() => { if (!yaziyor()) render(); });
   onGozetmenDegis(() => { if (!yaziyor()) render(); });
   $('#v-yonetim').addEventListener('change', onChange);
   $('#v-yonetim').addEventListener('submit', async e => {
+    if (e.target.classList.contains('f-ozelgun')) {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(e.target)), ad = String(v.ad || '').trim();
+      if (!v.date || !ad) return;
+      if (v.bitis && v.bitis < v.date) { toast('Bitiş tarihi başlangıçtan önce olamaz'); return; }
+      const kayit = { date: v.date, ad, tur: v.tur === 'ozel' ? 'ozel' : 'tatil', ...(v.bitis && v.bitis !== v.date ? { bitis: v.bitis } : {}) };
+      try { await F.addDoc(F.collection(db, 'ozelgunler'), kayit); e.target.reset(); toast('Eklendi'); }
+      catch (x) { console.error(x); toast('Eklenemedi'); }
+      return;
+    }
     if (!e.target.classList.contains('f-kod')) return; e.preventDefault();
     const k = e.target.querySelector('.y-kod').value.trim();
     if (k.length < KOD_MIN) { toast(`Kod en az ${KOD_MIN} karakter olmalı`); return; }

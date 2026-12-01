@@ -1,8 +1,8 @@
 // Uygulamanın internet zayıfken de açılması için dosyaları önbellekte tutar.
 // Her zaman önce ağdan güncel sürümü dener (tarayıcı önbelleğini atlayarak), olmazsa önbellektekini gösterir.
-const CACHE = 'histoapp-v47';
+const CACHE = 'histoapp-v48';
 const FILES = ['./', 'index.html', 'style.css', 'fonts/fonts.css', 'manifest.webmanifest',
-  'js/app.js', 'js/veri.js', 'js/util.js', 'js/takvim.js', 'js/arsiv.js', 'js/hesap.js', 'js/yonetim.js', 'js/bildirim.js', 'js/uygulamalar.js', 'js/duyurular.js',
+  'js/app.js', 'js/veri.js', 'js/util.js', 'js/takvim.js', 'js/ozelgunler.js', 'js/arsiv.js', 'js/hesap.js', 'js/yonetim.js', 'js/bildirim.js', 'js/uygulamalar.js', 'js/duyurular.js',
   'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

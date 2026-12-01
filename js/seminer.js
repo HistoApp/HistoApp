@@ -3,7 +3,7 @@
 // sonraki seminerler bir sonraki uygun Salıya kendiliğinden kayar.
 import { $, esc, state, onState, toast, sheet, closeSheet } from './util.js';
 import { ready, db, F } from './veri.js';
-import { onEvents, konuFormu, bosKonu } from './takvim.js';
+import { onEvents, konuFormu, bosKonu, gunNotu, onOzelGun } from './takvim.js';
 
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const pad = n => String(n).padStart(2, '0');
@@ -22,7 +22,9 @@ let seminerler = [], sinavGunleri = new Map(), atla = {}, kayan = {}, users = []
 let degistir = null, gecmisAcik = false, unsub = null;
 
 const sinavMi = g => sinavGunleri.has(g);
-const uygun = g => !sinavMi(g) && !atla[g];
+// Tatile denk gelen Salı (ör. bayramın 1. günü) da sınav günü gibi atlanır
+const tatil = g => gunNotu(g).find(x => x.tur === 'tatil');
+const uygun = g => !sinavMi(g) && !atla[g] && !tatil(g);
 
 // fromDate'ten (dahil) başlayarak uygun Salıları sırayla verir
 function uygunSalilar(fromDate, adet) {
@@ -69,8 +71,9 @@ function satirlar() {
   const out = [];
   for (let g = bas; g <= son; g = gunEkle(g, 7)) {
     const sem = seminerler.filter(e => e.date === g);
-    if (sem.length) sem.forEach(e => out.push({ g, tur: 'sem', e, cakisma: sinavMi(g) ? 'Bu Salı histoloji sınavı var' : atla[g] ? `Bu Salı seminer yok olarak işaretli${atla[g] !== true ? ' (' + atla[g] + ')' : ''}` : '' }));
+    if (sem.length) sem.forEach(e => out.push({ g, tur: 'sem', e, cakisma: sinavMi(g) ? 'Bu Salı histoloji sınavı var' : tatil(g) ? `Bu Salı tatil (${tatil(g).ad})` : atla[g] ? `Bu Salı seminer yok olarak işaretli${atla[g] !== true ? ' (' + atla[g] + ')' : ''}` : '' }));
     else if (sinavMi(g)) out.push({ g, tur: 'sinav', neden: sinavGunleri.get(g) });
+    else if (tatil(g)) out.push({ g, tur: 'tatil', neden: tatil(g).ad });
     else if (atla[g]) out.push({ g, tur: 'atla', neden: atla[g] === true ? '' : atla[g] });
     else out.push({ g, tur: 'bos' });
   }
@@ -105,11 +108,11 @@ function render() {
   const el = $('#v-seminer'); if (!el) return;
   const s = satirlar(), gecmis = seminerler.filter(e => e.date < buSali()).reverse();
   el.innerHTML = `
-    <p class="note" style="margin:4px 0 12px">Seminerler her Salı 09:30'da. Histoloji sınavı olan ya da "seminer yok" denen Salılar atlanır, sonraki seminerler gerektiği kadar kayar; arada boş Salı varsa kayma orada durur.${state.admin ? '' : ' Değişiklik için yöneticiye yaz.'}</p>
+    <p class="note" style="margin:4px 0 12px">Seminerler her Salı 09:30'da. Histoloji sınavı olan, tatile denk gelen ya da "seminer yok" denen Salılar atlanır, sonraki seminerler gerektiği kadar kayar; arada boş Salı varsa kayma orada durur.${state.admin ? '' : ' Değişiklik için yöneticiye yaz.'}</p>
     ${degistir ? '<div class="banner">Yer değiştireceğin seminere dokun.</div>' : ''}
     <div class="sem-liste">${s.map(r => r.tur === 'sem' ? semKart(r)
       : `<div class="sem-k bosluk"><div class="sem-t"><b>${esc(kisa(r.g))}</b><span>Salı</span></div>
-          <div class="sem-ic">${r.tur === 'sinav' ? `📝 Histoloji sınavı · seminer yok` : r.tur === 'atla' ? `Seminer yok${r.neden ? ' · ' + esc(r.neden) : ''}` : 'Boş'}</div>
+          <div class="sem-ic">${r.tur === 'sinav' ? `📝 Histoloji sınavı · seminer yok` : r.tur === 'tatil' ? `🗓️ ${esc(r.neden)} · seminer yok` : r.tur === 'atla' ? `Seminer yok${r.neden ? ' · ' + esc(r.neden) : ''}` : 'Boş'}</div>
           <div class="sem-a">${state.admin && r.g >= bugun() && !degistir ? (r.tur === 'atla' ? `<button class="linkbtn" data-sx="geri" data-g="${esc(r.g)}">Geri al</button>` : r.tur === 'bos' ? `<button class="linkbtn" data-sx="cek" data-g="${esc(r.g)}">Sonrakileri buraya çek</button>` : '') : ''}</div></div>`).join('') || '<p class="note">Yaklaşan seminer yok.</p>'}</div>
     ${state.admin && !degistir ? '<button class="btn" data-sx="ekle" style="margin-top:12px">+ Sıranın sonuna ekle</button>' : ''}
     ${gecmis.length ? `<button class="linkbtn" data-sx="gecmis" style="display:block;margin-top:8px">${gecmisAcik ? 'Geçmiş seminerleri gizle' : `Geçmiş seminerler (${gecmis.length})`}</button>
@@ -209,6 +212,7 @@ async function onClick(ev) {
 }
 
 export function initSeminer() {
+  onOzelGun(() => render());
   onEvents(ev => {
     seminerler = ev.filter(e => e.k === 'M').sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')));
     sinavGunleri = new Map(ev.filter(e => e.k === 'S').map(e => [e.date, e.topic]));

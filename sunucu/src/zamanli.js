@@ -8,6 +8,7 @@ import { kisiyeGonder } from './push.js';
 import { yaz } from './depo.js';
 import { haftaBasi, gunler, mesaj as haftalikMesaj } from './mesaj/haftalik.js';
 import { yarin as yarinGunu, oturumlar, genelMesaj, anlaticiMesaj } from './mesaj/gunluk.js';
+import { tatilMi, aralik as ozelAralik } from '../../js/ozelgunler.js';
 import { gunSonra, bosKonu, seminerMesaj, seminerDuyuruMesaj, anlaticiHaftaMesaj, gozetmenMesaj } from './mesaj/hatirlatma.js';
 
 const VARSAYILAN_HOCALAR = ['Alpaslan Gökçimen, Gökçen Gökçe Tepeli', 'Esra Gökmen Yılmaz', 'Kemal Ergin', 'Erkan Gümüş']; // js/gozetmen.js ile aynı
@@ -18,6 +19,7 @@ async function liste(env, grup, kosul = '', ...degerler) {
   return q.results.map(r => ({ id: r.yol.split('/').pop(), ...JSON.parse(r.veri) }));
 }
 const olaylar = (env, ilk, son) => liste(env, 'events', "AND json_extract(veri, '$.date') BETWEEN ? AND ?", ilk, son);
+const ozelGunler = env => liste(env, 'ozelgunler');
 const tekBelge = async (env, yol) => { const r = await env.DB.prepare('SELECT veri FROM belgeler WHERE yol = ? AND silindi = 0').bind(yol).first(); return r ? JSON.parse(r.veri) : null; };
 
 async function birKez(env, anahtar) {
@@ -32,7 +34,7 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
   const pzt = haftaBasi(), gs = gunler(pzt);
   const ev = await olaylar(env, gs[0], gs[4]);
   const notlar = await liste(env, 'notices', "AND json_extract(veri, '$.week') = ?", gs[0]);
-  const { title, body } = haftalikMesaj(pzt, ev, notlar);
+  const { title, body } = haftalikMesaj(pzt, ev, notlar, ozelAralik(gs[0], gs[4], await ozelGunler(env)));
   const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.haftalik !== false));
   let n = 0;
   for (const u of kisiler) n += await kisiyeGonder(env, u.id, { title: (test ? '[Test] ' : '') + title, body, url: './#takvim', tag: 'haftalik' });
@@ -44,9 +46,9 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
 // Sunan kişiye gönderilmez; o zaten "yarın seminerin var" hatırlatmasını alıyor.
 export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
   const gs = gunler(haftaBasi());
-  const atla = (await tekBelge(env, 'config/seminer'))?.atla || {};
+  const atla = (await tekBelge(env, 'config/seminer'))?.atla || {}, oz = await ozelGunler(env);
   const sem = (await olaylar(env, gs[0], gs[4]))
-    .filter(e => e.k === 'M' && !bosKonu(e.topic) && !atla[e.date])
+    .filter(e => e.k === 'M' && !bosKonu(e.topic) && !atla[e.date] && !tatilMi(e.date, oz))
     .sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')));
   if (!sem.length) return { gonderilen: 0, not: 'konusu belli seminer yok' };
   const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.seminer !== false));
@@ -65,6 +67,7 @@ export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
 // ---- Ertesi günün uygulaması: katılım sorusu ----
 export async function gunluk(env, { test = false, uid = null, gun = null } = {}) {
   gun ||= yarinGunu();
+  if (tatilMi(gun, await ozelGunler(env))) return { gun, gonderilen: 0, not: 'tatil' };
   const ots = oturumlar(gun, await olaylar(env, gun, gun));
   if (!ots.length) return { gun, gonderilen: 0, not: 'uygulama yok' };
   const adlar = {}, anl = new Map();

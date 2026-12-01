@@ -4,6 +4,7 @@ import { sinavKagidiAc } from './sinavkagidi.js';
 import { anlaticiDugmeleri, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi } from './anlatici.js';
 import { konuId } from './util.js';
 import { ready, db, F } from './veri.js';
+import { gunBilgisi, isaret } from './ozelgunler.js';
 
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
@@ -17,7 +18,13 @@ const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDat
 const now = new Date(), todayIso = iso(now);
 let thisWeek = monday(now); if (now.getDay() === 6 || now.getDay() === 0) thisWeek = addD(thisWeek, 7);
 let wk = thisWeek, mon = new Date(wk.getFullYear(), wk.getMonth(), 1);
-let EV = [], NO = [], loaded = false;
+let EV = [], NO = [], OZ = [], loaded = false;
+// Bir günün resmi tatil / özel gün bilgileri (yönetimin eklediği günler dahil)
+export const gunNotu = tarih => gunBilgisi(tarih, OZ);
+export const ozelGunler = () => OZ;
+const ozSubs = new Set();
+export const onOzelGun = fn => { ozSubs.add(fn); fn(OZ); };
+const gunEtiketi = x => `<span class="gnot gnot-${x.tur}">${isaret(x)} ${esc(x.tur === 'yarim' ? x.ad + ' · öğleden sonra tatil' : x.ad)}</span>`;
 let f = 'all';
 try { f = localStorage.getItem('hp-filter') || 'all'; } catch (e) { }
 
@@ -52,8 +59,9 @@ function renderMonth() {
     h += `<div class="mrow${iso(ws) === wkIso ? ' sel' : ''}">`;
     for (let c = 0; c < 7; c++) {
       const d = addD(ws, c), di = iso(d), evs = EV.filter(e => e.date === di && show(e));
-      const kinds = [...new Set(evs.map(kcls))];
-      h += `<button class="mday${d.getMonth() !== mon.getMonth() ? ' out' : ''}${di === todayIso ? ' tdy' : ''}" data-day="${di}" aria-label="${d.getDate()} ${AY[d.getMonth()]}, ${evs.length} ders"><span>${d.getDate()}</span><span class="dots">${kinds.map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
+      const kinds = [...new Set(evs.map(kcls))], gn = gunNotu(di);
+      const gc = gn.some(x => x.tur === 'tatil') ? ' tatil' : gn.some(x => x.tur === 'yarim') ? ' yarim' : gn.length ? ' ozel' : '';
+      h += `<button class="mday${d.getMonth() !== mon.getMonth() ? ' out' : ''}${di === todayIso ? ' tdy' : ''}${gc}" data-day="${di}" title="${esc(gn.map(x => x.ad).join(', '))}" aria-label="${d.getDate()} ${AY[d.getMonth()]}, ${evs.length} ders${gn.length ? ', ' + esc(gn.map(x => x.ad).join(', ')) : ''}"><span>${d.getDate()}</span><span class="dots">${kinds.map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
     }
     h += '</div>';
   }
@@ -74,8 +82,11 @@ function renderWeek() {
   const seen = new Set();
   $('#week').innerHTML = days.map(d => {
     const ev = d.ev.filter(show), today = d.di === todayIso, nU = d.ev.filter(e => e.k === 'U').length;
+    const gn = gunNotu(d.di), tatil = gn.some(x => x.tur === 'tatil');
     return `<div class="day${today ? ' is-today' : ''}">
       <div class="dh"><h2>${d.g}</h2><span class="date">${d.d.getDate()} ${AY[d.d.getMonth()]}</span>${today ? '<span class="tag">Bugün</span>' : ''}${nU >= 4 ? '<span class="tag" style="background:var(--d1)">Yoğun gün</span>' : ''}${duzenle() ? `<button class="linkbtn" data-ekle="${d.di}" style="margin-left:auto">+ Ders</button>` : ''}</div>
+      ${gn.length ? `<div class="gnotlar">${gn.map(gunEtiketi).join('')}</div>` : ''}
+      ${tatil && d.ev.length ? '<div class="warn">⚠️ Bu gün tatil ama programda ders görünüyor; fakülte programını kontrol et.</div>' : ''}
       ${ev.length ? ev.map(e => {
         // Arşivdeki preparatlar uygulama konusuna bağlanır; bir haftada her konu için bir kez gösterilir
         const lk = e.k === 'U' && fromDb ? konuId(e.s, e.topic) : null, first = lk && !seen.has(lk); if (lk) seen.add(lk);
@@ -94,7 +105,7 @@ function renderWeek() {
           ${duzenle() && e.id ? `<button class="linkbtn" data-duzenle="${esc(e.id)}">Düzenle</button>` : ''}
           ${!state.admin && fromDb && e.k === 'M' && e.id && e.uid && e.uid === state.user?.uid ? `<button class="linkbtn" data-konu="${esc(e.id)}">${bosKonu(e.topic) ? 'Konunu yaz' : 'Konunu düzenle'}</button>` : ''}
         </div></div>`;
-      }).join('') : `<p class="empty">${d.ev.length ? (f === 'ben' ? 'Bu gün görevin yok.' : 'Bu filtrede ders yok.') : 'Histoloji dersi yok.'}</p>`}
+      }).join('') : `<p class="empty">${d.ev.length ? (f === 'ben' ? 'Bu gün görevin yok.' : 'Bu filtrede ders yok.') : tatil ? 'Tatil, ders yok.' : 'Histoloji dersi yok.'}</p>`}
     </div>`;
   }).join('');
 }
@@ -200,6 +211,7 @@ export function initTakvim() {
     const done = () => { if (!(gotE && gotN)) return; if (!EV.length) loadStatic(); else { loaded = true; fromDb = true; render(); } };
     F.onSnapshot(F.collection(db, 'events'), s => { EV = s.docs.map(d => ({ id: d.id, ...d.data() })); gotE = true; done(); },
       () => loadStatic());
+    F.onSnapshot(F.collection(db, 'ozelgunler'), s => { OZ = s.docs.map(d => ({ id: d.id, ...d.data() })); ozSubs.forEach(fn => fn(OZ)); render(); }, () => { });
     F.onSnapshot(F.collection(db, 'notices'), s => { NO = s.docs.map(d => ({ id: d.id, ...d.data() })); gotN = true; done(); },
       () => { gotN = true; done(); });
   } else loadStatic();

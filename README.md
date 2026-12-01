@@ -153,6 +153,10 @@ Sunucu her sabah 09:00'da (Türkiye saati) kendi kendine çalışır (`sunucu/sr
 | Pazartesi–Cuma | Kişisel hatırlatmalar: seminer (1 hafta ve 1 gün önce), anlatıcılık (1 hafta önce), sınav gözetmenliği (1 hafta önce ve bir önceki iş günü). Cuma günü pazartesinin hatırlatmaları da gider. |
 | Pazar | Eski kayıt kalıntılarının temizliği |
 
+Tatil olan günler için katılım sorusu gitmez; tatile denk gelen seminer duyurusu da gönderilmez. Haftalık programda o haftanın tatil ve özel günleri de yazar.
+
+**Tatiller ve özel günler:** Resmi tatiller `js/ozelgunler.js` dosyasında tanımlı (uygulama ve sunucu aynı dosyayı kullanır). Sabit tarihli olanlar her yıl kendiliğinden gelir; **Ramazan ve Kurban Bayramı her yıl değiştiği için yeni yılın tarihleri Diyanet takvimine göre `DINI` listesine eklenmeli** (eksikse Yönetim → Yapılacak'ta uyarı çıkar). Yarıyıl tatili, kongre gibi günleri yönetici Yönetim → Program → "Tatiller ve özel günler"den ekler.
+
 Aynı gün iki kez çalışsa bile bildirim tekrar gitmez. Gönderilen genel bildirimler uygulamada 🔔 kutusunda da saklanır.
 
 - **Kullanıcı tarafı:** Profil → **Bildirimleri aç**. iPhone'da önce uygulama ana ekrana eklenmeli ve oradan açılmalı (iOS 16.4 ve sonrası). Hangi bildirimlerin alınacağı aynı karttan seçilir.

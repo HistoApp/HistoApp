@@ -41,7 +41,7 @@ export function okuIzni(ben, yol, veri, tek = false) {
   if ((m = eslesir(yol, 'tokens/*'))) return false;
   if ((m = eslesir(yol, 'degisiklikler/*')) || (m = eslesir(yol, 'yoneticiDuyurulari/*'))) return y();
   for (const k of ['events/*', 'notices/*', 'anlaticilar/*', 'gozetmenler/*', 'sinavGruplari/*', 'sinavKagitlari/*',
-    'kuralar/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*']) if (eslesir(yol, k)) return g();
+    'kuralar/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*', 'ozelgunler/*']) if (eslesir(yol, k)) return g();
   return false;
 }
 
@@ -88,6 +88,14 @@ export function yazIzni(ben, yol, once, sonra) {
   }
   if (eslesir(yol, 'notices/*') || ['config/masalar', 'config/seminer'].includes(yol) || eslesir(yol, 'sinavGruplari/*')) return yonetici;
   if (eslesir(yol, 'tokens/*')) return false; // bildirim abonelikleri ayrı tabloda
+  // Yönetimin eklediği tatil/özel günler: { date, bitis?, ad, tur: 'tatil' | 'ozel' }
+  if (eslesir(yol, 'ozelgunler/*')) {
+    if (!yonetici) return false;
+    if (!sonra) return true;
+    const tarih = v => metin(v) && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    return sadece(sonra, ['date', 'bitis', 'ad', 'tur']) && tarih(sonra.date) && (sonra.bitis === undefined || (tarih(sonra.bitis) && sonra.bitis >= sonra.date))
+      && metin(sonra.ad) && sonra.ad.trim().length > 0 && sonra.ad.length <= 80 && ['tatil', 'ozel'].includes(sonra.tur);
+  }
 
   if ((m = eslesir(yol, 'anlaticilar/*'))) {
     if (yonetici) return true;

@@ -217,7 +217,7 @@ function renderMe() {
   });
   $('#b-kapat').addEventListener('click', async () => { bd(await bildirimKapat()); });
   $('#v-profil').querySelectorAll('[data-deneme]').forEach(b => b.addEventListener('click', async () => {
-    try { const j = await hesap.denemeBildirimi(b.dataset.deneme); toast(j.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : (j.not === 'uygulama yok' ? 'Yarın uygulama yok' : j.not === 'konusu belli seminer yok' ? 'Bu hafta konusu belli seminer yok' : 'Bu hesapta bildirimi açık cihaz yok')); }
+    try { const j = await hesap.denemeBildirimi(b.dataset.deneme); toast(j.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : (j.not === 'uygulama yok' ? 'Yarın uygulama yok' : j.not === 'tatil' ? 'Yarın tatil, katılım sorusu gitmez' : j.not === 'konusu belli seminer yok' ? 'Bu hafta konusu belli seminer yok' : 'Bu hesapta bildirimi açık cihaz yok')); }
     catch (x) { toast(x?.message || 'Gönderilemedi'); }
   }));
   $('#v-profil').querySelectorAll('[data-tercih]').forEach(c => c.addEventListener('change', async () => {
