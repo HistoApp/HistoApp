@@ -20,13 +20,18 @@ const VIEWS = ['takvim', 'uygulama', 'arsiv', 'araclar', 'seminer', 'profil', 'y
 // Bu ekranlar Araçlar'ın altındadır; alt menüde Araçlar seçili görünür
 const ARAC = ['araclar', 'seminer', 'kura', 'kagit'];
 const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', profil: 'Hesabım', yonetim: 'Yönetim' };
+// Giriş yapmamış ya da kaydı henüz onaylanmamış kişi uygulamanın hiçbir bölümünü göremez, sadece giriş ekranını görür
+const acik = () => !!(state.user && state.profileLoaded && state.approved);
 function route() {
   let v = location.hash.slice(1);
   if (!VIEWS.includes(v) || (v === 'yonetim' && !state.admin)) v = 'takvim';
+  const kilit = !acik();
+  document.body.classList.toggle('kilit', kilit);
+  if (kilit) v = 'profil';
   VIEWS.forEach(x => $('#v-' + x).classList.toggle('hide', x !== v));
   const nv = ARAC.includes(v) ? 'araclar' : v;
   $$('.bnav a').forEach(a => a.dataset.v === nv ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('#title').textContent = TITLES[v];
+  $('#title').textContent = kilit ? 'HistoApp' : TITLES[v];
   scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -53,8 +58,8 @@ if (ready) {
   let unsubMe = null;
   A.onAuthStateChanged(auth, user => {
     if (unsubMe) { unsubMe(); unsubMe = null; }
-    if (!user) { setState({ user: null, profile: null, profileLoaded: false, approved: false, admin: false }); $('#nav-yonetim').classList.add('hide'); route(); return; }
-    setState({ user, profileLoaded: false });
+    if (!user) { setState({ authReady: true, user: null, profile: null, profileLoaded: false, approved: false, admin: false }); $('#nav-yonetim').classList.add('hide'); route(); return; }
+    setState({ authReady: true, user, profileLoaded: false });
     aboneligiTazele();
     unsubMe = F.onSnapshot(F.doc(db, 'users', user.uid), s => {
       const p = s.exists() ? s.data() : null;

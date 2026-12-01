@@ -1,7 +1,7 @@
 // Uygulamanın internet zayıfken de açılması için dosyaları önbellekte tutar.
 // Her zaman önce ağdan güncel sürümü dener (tarayıcı önbelleğini atlayarak), olmazsa önbellektekini gösterir.
-const CACHE = 'histoapp-v41';
-const FILES = ['./', 'index.html', 'style.css', 'fonts/fonts.css', 'manifest.webmanifest', 'data/events.json',
+const CACHE = 'histoapp-v42';
+const FILES = ['./', 'index.html', 'style.css', 'fonts/fonts.css', 'manifest.webmanifest',
   'js/app.js', 'js/veri.js', 'js/util.js', 'js/takvim.js', 'js/arsiv.js', 'js/hesap.js', 'js/yonetim.js', 'js/bildirim.js', 'js/uygulamalar.js', 'js/duyurular.js',
   'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -9,7 +9,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request)));
 });
 
 // Bildirim geldiğinde gösterir (pazartesi programı, katılım sorusu vb.)

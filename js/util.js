@@ -3,7 +3,7 @@ export const $$ = s => [...document.querySelectorAll(s)];
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Ortak durum: giriş yapan kişi ve profili
-export const state = { user: null, profile: null, approved: false, admin: false };
+export const state = { authReady: false, user: null, profile: null, approved: false, admin: false };
 const subs = new Set();
 export const onState = fn => { subs.add(fn); fn(state); };
 export const setState = patch => { Object.assign(state, patch); subs.forEach(fn => fn(state)); };

@@ -298,3 +298,8 @@ div.kura-son{padding-left:0}
 .bg-soru .acts{margin:0;gap:6px}
 .tanitim{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.5}
 .tanitim span{display:block;margin-top:6px;color:var(--mute);font-size:13px}
+
+/* Giriş ekranı: giriş yapmamış ya da onay bekleyen kişi sadece hesap ekranını görür */
+body.kilit{padding-bottom:0}
+body.kilit .bnav,body.kilit .topbtns,body.kilit main section:not(#v-profil){display:none!important}
+body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}

@@ -191,6 +191,15 @@ const YOLLAR = {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // Program ve preparat dosyaları sadece giriş yapmış, onaylı üyelere
+    if (url.pathname.startsWith('/data/')) {
+      const ben = await kimdir(env, req);
+      if (!ben?.onayli) return json({ hata: 'Giriş yapmalısın.' }, 401);
+      const r = await env.ASSETS.fetch(req);
+      const yanit = new Response(r.body, r);
+      yanit.headers.set('Cache-Control', 'private, no-cache');
+      return yanit;
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const yol = YOLLAR[`${req.method} ${url.pathname}`];
     if (!yol) return json({ hata: 'Bulunamadı' }, 404);
