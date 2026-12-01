@@ -1,0 +1,4 @@
+learn/dictionary/normal/kidney 200 https://www.proteinatlas.org/learn/dictionary/normal/kidney
+dictionary/normal/kidney 200 https://www.proteinatlas.org/learn/dictionary/normal/kidney
+learn/dictionary/normal 200 https://www.proteinatlas.org/learn/dictionary/normal
+dictionary/normal 200 https://www.proteinatlas.org/learn/dictionary/normal
