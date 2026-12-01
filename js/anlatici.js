@@ -1,7 +1,7 @@
 // Uygulama anlatıcısı seçimi: asistan boş bir konuya "Anlatıcı ol" der ya da kendi konusunu bırakır;
 // yönetici herhangi bir konuya anlatıcı atar ya da değiştirir. Takvim ve Masalar ekranı ortak kullanır.
 import { esc, state, onState, toast, sheet, closeSheet, konuId, $ } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 
 let kayit = {}, kisiler = [], unsubU = null;
 const dinleyiciler = new Set();

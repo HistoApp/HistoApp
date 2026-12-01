@@ -3,7 +3,7 @@ import { gozetmenKarti, gozetmenFormu, onGozetmenDegis, atananlar } from './goze
 import { sinavKagidiAc } from './sinavkagidi.js';
 import { anlaticiDugmeleri, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi } from './anlatici.js';
 import { konuId } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
@@ -205,7 +205,7 @@ export function initTakvim() {
   } else loadStatic();
 }
 
-// Firestore boşsa ya da ayarlanmamışsa, programı uygulamayla gelen dosyadan gösterir
+// Sunucudaki takvim boşsa ya da ayarlanmamışsa, programı uygulamayla gelen dosyadan gösterir
 function loadStatic() {
   fetch('data/events.json').then(r => r.json()).then(j => { EV = j.events || []; NO = j.notices || []; loaded = true; render(); })
     .catch(() => { $('#week').innerHTML = '<p class="note">Program yüklenemedi. Sayfayı yenileyin.</p>'; });

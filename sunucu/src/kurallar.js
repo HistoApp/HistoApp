@@ -1,4 +1,4 @@
-// Kim neyi okuyup yazabilir. Eski firestore.rules dosyasının birebir karşılığıdır.
+// Kim neyi okuyup yazabilir.
 // ben = { uid, profil, onayli, yonetici, kurucu } ya da giriş yapılmamışsa null.
 
 const anahtarlar = v => Object.keys(v || {});

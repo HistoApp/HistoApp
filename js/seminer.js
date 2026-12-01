@@ -2,7 +2,7 @@
 // yönetici bir haftayı boş geçince, birini sıradan çıkarınca ya da araya boşluk kapatınca
 // sonraki seminerler bir sonraki uygun Salıya kendiliğinden kayar.
 import { $, esc, state, onState, toast, sheet, closeSheet } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 import { onEvents, konuFormu, bosKonu } from './takvim.js';
 
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];

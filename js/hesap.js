@@ -1,6 +1,6 @@
 import { temaKarti } from './tema.js';
 import { $, esc, state, onState, toast, KOD_MIN } from './util.js';
-import { ready, auth, db, A, F, hesap } from './fb.js';
+import { ready, auth, db, A, F, hesap } from './veri.js';
 import { durum, bildirimAc, bildirimKapat, DURUM_METNI } from './bildirim.js';
 import { onEvents, etkinlikler, konuFormu, bosKonu } from './takvim.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';

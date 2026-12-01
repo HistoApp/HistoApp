@@ -1,7 +1,7 @@
 // "Bugün" kartı: takvimin en üstünde kişinin bugünkü ve bir sonraki iş günündeki işleri.
 // Anlatıcılık, sınav gözetmenliği, seminer (1 hafta içinde) ve uygulama katılım sorusu tek yerde.
 import { $, esc, state, onState, toast, konuId } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 import { anlaticiKaydi, onAnlaticiDegis } from './anlatici.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, onGozetmenDegis, oturumMetni, gozetmenFormu } from './gozetmen.js';
 import { konuFormu, bosKonu } from './takvim.js';

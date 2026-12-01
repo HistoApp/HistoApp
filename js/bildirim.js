@@ -1,5 +1,5 @@
 import { state } from './util.js';
-import { ready, hesap } from './fb.js';
+import { ready, hesap } from './veri.js';
 
 // Sunucunun herkese açık bildirim anahtarı (ilk ihtiyaçta sorulur)
 let vapid = null;

@@ -4,7 +4,7 @@
 //   - numaralı bölgeler: öncül cümlesinin altında "1 --- …MİNE…  (2 PUAN)"
 // Takvimdeki uygulama sınavlarının yanında takvimde olmayan sınavlar (ör. Diş bütünleme) için de kâğıt açılabilir.
 import { $, esc, state, onState, toast } from './util.js';
-import { ready, db, F } from './fb.js';
+import { ready, db, F } from './veri.js';
 import { gozetmenliSinav, kanonik, oturumlar } from './gozetmen.js';
 import { preparatlar } from './arsiv.js';
 import { docx, indir } from './docx.js';
