@@ -1,0 +1,27 @@
+# Geçici: Piper Türkçe ses modellerini indirir (sadece ses-modeli dalında)
+name: Ses modeli
+on:
+  push:
+    branches: [ses-modeli]
+    paths: [.github/workflows/ses.yml]
+permissions:
+  contents: write
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p ses; H=https://huggingface.co/rhasspy/piper-voices/resolve/main
+          curl -fsSL "$H/voices.json" -o /tmp/v.json
+          python3 -c "
+          import json; v=json.load(open('/tmp/v.json'))
+          for k,x in v.items():
+              if k.startswith('tr_'):
+                  for f in x['files']: print(f)
+          " > /tmp/dosyalar.txt
+          cat /tmp/dosyalar.txt
+          while read f; do curl -fsSL "$H/$f" -o "ses/$(basename "$f")"; done < /tmp/dosyalar.txt
+          ls -la ses
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ses && git commit -m "Piper Türkçe sesler" && git push
