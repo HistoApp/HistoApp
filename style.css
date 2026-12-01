@@ -325,3 +325,4 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .mday.tatil>span:first-child{color:light-dark(#c62828,#ff8a80);font-weight:700}
 .mday.yarim>span:first-child{color:light-dark(#c62828,#ff8a80)}
 .mday.ozel>span:first-child{text-decoration:underline dotted;text-underline-offset:3px}
+.sanal a{color:var(--d1);font-weight:500;text-decoration:none}.sanal a:hover{text-decoration:underline}

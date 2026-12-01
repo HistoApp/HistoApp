@@ -84,6 +84,7 @@ Katılanlar üye listesinden işaretlenir; listede olmayan adlar da eklenebilir.
 | `wrangler.toml` | Cloudflare ayarları (ad, veritabanı, sabah görevinin saati) |
 | `data/events.json` | Öğretim yılının ders programı |
 | `scripts/` | GitHub görevlerinin betikleri: yedek alma/geri yükleme, ders programı kontrolü |
+| `js/sanalmikroskop.js` | Arşivdeki organ adlarını Histology Guide (histologyguide.com) sanal preparatlarına bağlar; sadece bağlantı verir, görüntü kopyalanmaz. Yeni organ eklenirse buradaki listeye kural eklenir |
 | `fonts/` | Yazı tipleri (Inter, Source Serif 4; SIL OFL lisanslı). Uygulamayla birlikte sunulur, Google'dan yüklenmez |
 | `gizlilik.html` | Gizlilik ve veri kullanımı sayfası |
 

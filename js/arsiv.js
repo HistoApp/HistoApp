@@ -1,6 +1,7 @@
 import { $, $$, esc, state, onState, sheet, closeSheet, shrink, toast, trLower, konuId } from './util.js';
 import { onEvents } from './takvim.js';
 import { ready, db, F } from './veri.js';
+import { sanalPreparatlar, sanalHtml } from './sanalmikroskop.js';
 
 // Preparatların bağlanabileceği uygulama konuları takvimden gelir (sınıf · konu)
 export let DERS = [];
@@ -28,7 +29,20 @@ export function linkedHtml(k) {
   const g = new Map();
   ps.forEach(p => { const x = g.get(p.kutu) || { kod: p.kutu, organ: p.organ, n: 0, bad: 0 }; x.n++; if (bad(p)) x.bad++; g.set(p.kutu, x); });
   const liste = [...g.values()].sort((a, b) => (a.kod === '?') - (b.kod === '?') || String(a.kod).localeCompare(String(b.kod), 'tr', { numeric: true }));
-  return `<div class="linked"><span class="note">Preparatlar:</span>${liste.map(x => `<button class="lk" data-arsivkod="${esc(x.kod === '?' ? x.organ : x.kod)}">${x.kod === '?' ? '' : esc(x.kod) + ' '}${esc(x.organ)} · ${x.n}</button>`).join('')}</div>`;
+  const sanal = ps.some(p => sanalPreparatlar(p.organ, p.boya).length);
+  return `<div class="linked"><span class="note">Preparatlar:</span>${liste.map(x => `<button class="lk" data-arsivkod="${esc(x.kod === '?' ? x.organ : x.kod)}">${x.kod === '?' ? '' : esc(x.kod) + ' '}${esc(x.organ)} · ${x.n}</button>`).join('')}${sanal ? `<button class="lk" data-sanal="${esc(k)}">🔬 Sanal mikroskop</button>` : ''}</div>`;
+}
+
+// Bir uygulamanın preparatlarına karşılık gelen Histology Guide sanal preparatları (organ başına)
+export function sanalSayfasi(k) {
+  const ps = PREPS.filter(p => (p.dersler || []).includes(k));
+  const organlar = new Map();
+  for (const p of ps) { const l = sanalPreparatlar(p.organ, p.boya); if (!l.length) continue; const ad = p.organ.trim(); if (!organlar.has(ad)) organlar.set(ad, l); }
+  const tum = [...organlar.entries()].sort((a, b) => a[0].localeCompare(b[0], 'tr'));
+  sheet(`<div class="sh"><div><div class="date">Sanal mikroskop</div><h3>${esc(dersL(k))}</h3></div><button class="x" aria-label="Kapat">×</button></div>
+    ${tum.map(([ad, l], i) => `<h4 style="margin:12px 0 4px">${esc(ad)}</h4>${sanalHtml(l, esc).replace(/<p class="note"[\s\S]*$/, '')}`).join('')}
+    <p class="note" style="margin-top:12px">Bağlantılar Histology Guide (Sorenson &amp; Brelje, University of Minnesota) sanal mikroskobunda yeni sekmede açılır. Arşivdeki preparatın aynısı değil, aynı organın örnek preparatıdır.</p>
+    <div class="acts"><button class="btn sec" data-close>Kapat</button></div>`);
 }
 
 function boyaFiltresi() {
@@ -75,6 +89,7 @@ async function openDetail(id) {
    ${p.yapilar ? `<h4 style="margin:10px 0 4px">Görülecek yapılar</h4><ul class="plain">${String(p.yapilar).split(/\n|;/).filter(s => s.trim()).map(s => `<li>${esc(s.trim())}</li>`).join('')}</ul>` : ''}
    <dl class="kv"><dt>Boya</dt><dd>${esc(p.boya || '?')}</dd><dt>Adet</dt><dd>${esc(p.adet ?? '?')}</dd><dt>Kalite</dt><dd>${esc(p.durum || '—')}</dd>${p.kirik ? `<dt>Kırık</dt><dd>${esc(p.kirik)}</dd>` : ''}${p.notlar ? `<dt>Not</dt><dd>${esc(p.notlar)}</dd>` : ''}</dl>
    <div class="dtags">${(p.dersler || []).map(d => `<span class="dt">${esc(dersL(d))}</span>`).join('')}</div>
+   ${sanalPreparatlar(p.organ, p.boya).length ? `<h4 style="margin:12px 0 4px">Sanal mikroskopta benzer preparatlar</h4>${sanalHtml(sanalPreparatlar(p.organ, p.boya), esc)}` : ''}
    <div class="acts">${state.approved ? '<button class="btn" id="ed">Düzenle</button>' : ''}<button class="btn sec" data-close>Kapat</button></div>`);
   if (state.approved) $('#ed').addEventListener('click', () => openForm(p));
   try {
@@ -186,6 +201,7 @@ export function initArsiv() {
   ['#q', '#fd', '#fb', '#fs'].forEach(s => $(s).addEventListener('input', render));
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-open]'); if (b) return openDetail(b.dataset.open);
+    const sv = e.target.closest('[data-sanal]'); if (sv) { sanalSayfasi(sv.dataset.sanal); return; }
     const a = e.target.closest('[data-arsivkod]'); if (a) { $('#q').value = a.dataset.arsivkod; $('#fd').value = ''; $('#fb').value = ''; $('#fs').value = ''; location.hash = 'arsiv'; render(); }
   });
   $('#add').addEventListener('click', () => {
