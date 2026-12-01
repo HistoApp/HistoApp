@@ -3,6 +3,8 @@ name: Quiz deneme
 on:
   push:
     branches: [quiz-deneme]
+permissions:
+  contents: write
 jobs:
   kirp:
     runs-on: ubuntu-latest
@@ -20,9 +22,8 @@ jobs:
           ls -la kaynak.jpg
       - run: node scripts/quiz-kirp.mjs kaynak.jpg cikti
       - run: node scripts/quiz-kirp.mjs kaynak.jpg cikti-elle 0.5 0.5
-      - uses: actions/upload-artifact@v4
-        with:
-          name: quiz-deneme
-          path: |
-            cikti
-            cikti-elle
+      - name: Sonuçları dala yaz
+        run: |
+          mkdir -p quiz-deneme-sonuc && cp -r cikti cikti-elle quiz-deneme-sonuc/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quiz-deneme-sonuc && git commit -m "Quiz deneme sonuçları" && git push
