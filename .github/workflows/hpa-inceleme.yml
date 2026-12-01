@@ -1,22 +1,20 @@
-# Geçici: Human Protein Atlas sözlük sayfalarının ham HTML'ini dala yazar (sadece hpa-inceleme dalında)
+# Geçici: Human Protein Atlas önizleme kademeleri (sadece hpa-inceleme dalında)
 name: HPA inceleme
 on:
   push:
     branches: [hpa-inceleme]
+    paths: [scripts/hpa-kademe.mjs, .github/workflows/hpa-inceleme.yml, hpa/dokular-sec.txt]
 permissions:
   contents: write
 jobs:
-  incele:
+  onizle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund sharp@0.33
+      - run: node scripts/hpa-kademe.mjs hpa/onizleme $(cat hpa/dokular-sec.txt)
       - run: |
-          mkdir -p hpa; UA="HistoApp-quiz/1.0 (https://github.com/HistoApp/HistoApp)"
-          for u in "learn/dictionary/normal/kidney" "dictionary/normal/kidney" "learn/dictionary/normal" "dictionary/normal"; do
-            f=$(echo "$u" | tr '/' '_'); curl -sSL -A "$UA" -o "hpa/$f.html" -w "$u %{http_code} %{url_effective}\n" "https://www.proteinatlas.org/$u" >> hpa/durum.txt || true
-          done
-          # sayfalarda geçen js dosyalarını da al
-          grep -ohE 'src="[^"]+\.js[^"]*"' hpa/*.html | sort -u | sed 's/src="//;s/"$//' | head -20 > hpa/js.txt
-          i=0; while read j; do i=$((i+1)); case "$j" in http*) u="$j";; /*) u="https://www.proteinatlas.org$j";; *) u="https://www.proteinatlas.org/$j";; esac; curl -sSL -A "$UA" -o "hpa/js_$i.js" "$u"; echo "$i $u" >> hpa/js-adres.txt; done < hpa/js.txt
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add hpa && git commit -m "HPA sayfaları" && git push
+          git add hpa/onizleme && git commit -m "HPA önizleme" && git pull --rebase -q && git push
