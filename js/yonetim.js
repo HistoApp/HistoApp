@@ -7,6 +7,25 @@ import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, 
 const trAd = a => String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
 const DTUR = { yeni: 'Yeni program eklendi', guncel: 'Güncellenmiş program yüklendi', icerik: 'Dosyanın içeriği değişti', kaldirildi: 'Program sayfadan kaldırıldı' };
 let users = [], unsub = null, eventCount = null;
+let aboneler = null; // uid → [{ cihaz, servis, t }]; null: henüz yüklenmedi
+
+// Kullanıcı ajanından kısa cihaz adı: "iPhone · Safari", "Android · Chrome"…
+function cihazAdi(a) {
+  const ua = a.cihaz || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const tr = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA?\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return [os, tr].filter(Boolean).join(' · ') || a.servis || 'cihaz';
+}
+function bildirimRozeti(uid) {
+  if (aboneler === null) return '';
+  const l = aboneler[uid] || [];
+  if (!l.length) return '<span class="pill" title="Bu kişi hiçbir cihazda bildirimleri açmamış" style="color:var(--d2)">🔕 Bildirim kapalı</span>';
+  return `<span class="pill" title="${esc(l.map(cihazAdi).join(', '))}">🔔 ${esc(l.map(cihazAdi).join(', '))}</span>`;
+}
+async function aboneleriYukle(yeniden) {
+  try { aboneler = (await hesap.bildirimDurumu()).aboneler || {}; } catch (e) { console.error(e); aboneler = null; }
+  yeniden();
+}
 let sinavlar = [], uyeKid = undefined, sinavG = new Set(), anl = {}, konular = [], seminerler = [], degisiklik = [], eskileriGoster = false;
 
 const bugunISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -60,8 +79,9 @@ function kisilerHtml() {
   const ok = users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   return `<div class="card" style="max-width:none"><h3>Kişiler</h3>
     <p class="note">Herkes masasını Profil'den kendisi seçer; gerekirse buradan değiştirebilirsin. PIN'ini unutan kişi için Diğer → "PIN'i sıfırla"; kişi bir sonraki girişte bölüm koduyla yeni PIN belirler.</p>
+    <p class="note">🔔 kişinin bildirimleri açtığı cihazları gösterir. "🔕 Bildirim kapalı" olan kişi uygulamayı açıp Profil → Bildirimler'den açmalı; iPhone'da önce Paylaş → "Ana Ekrana Ekle" ile eklenmiş olmalı.</p>
     <div class="list">${ok.map(u => `<div class="li" data-u="${esc(u.id)}">
-      <span class="nm" style="flex:1 1 10em">${esc(u.ad)} ${u.rol === 'yonetici' ? '<span class="pill">Yönetici</span>' : ''}</span>
+      <span class="nm" style="flex:1 1 10em">${esc(u.ad)} ${u.rol === 'yonetici' ? '<span class="pill">Yönetici</span>' : ''} ${bildirimRozeti(u.id)}</span>
       <span style="display:flex;gap:8px;align-items:center">
         <select data-oto="masa" aria-label="Masa" style="width:auto"><option value="">Masa yok</option>${Array.from({ length: MASA_SAYISI }, (_, i) => `<option value="${i + 1}"${Number(u.masa) === i + 1 ? ' selected' : ''}>Masa ${i + 1}</option>`).join('')}</select>
         ${u.id === state.user.uid ? '' : `<details class="diger"><summary>Diğer</summary><div class="diger-ic">
@@ -260,6 +280,8 @@ export function initYonetim() {
   onState(s => {
     if (s.admin && !unsub) {
       unsub = F.onSnapshot(F.collection(db, 'users'), q => { users = q.docs.map(d => ({ id: d.id, ...d.data() })); otoEslestir(); yeniden(); });
+      aboneleriYukle(yeniden);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.admin) aboneleriYukle(yeniden); });
       F.onSnapshot(F.collection(db, 'events'), q => { eventCount = q.size; yeniden(); });
       F.onSnapshot(F.query(F.collection(db, 'degisiklikler'), F.orderBy('t', 'desc'), F.limit(60)), q => { degisiklik = q.docs.map(d => ({ id: d.id, ...d.data() })); yeniden(); }, () => { });
       F.onSnapshot(F.doc(db, 'config', 'uye'), q => {

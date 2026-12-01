@@ -156,6 +156,18 @@ const YOLLAR = {
     return json({ belge: belgeler.length, hesap, cakisan });
   },
 
+  // Yönetici için: kimin hangi cihazda bildirimi açık (abonelik adresleri ve anahtarları gönderilmez)
+  async 'POST /api/bildirim-durumu'(env, req, govde, ben) {
+    if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
+    const q = await env.DB.prepare('SELECT uid, endpoint, cihaz, t FROM aboneler ORDER BY t DESC').all();
+    const sonuc = {};
+    for (const r of q.results || []) {
+      let servis = ''; try { servis = new URL(r.endpoint).hostname; } catch (e) { }
+      (sonuc[r.uid] ||= []).push({ cihaz: r.cihaz || '', servis, t: r.t });
+    }
+    return json({ aboneler: sonuc });
+  },
+
   // Yönetici kendine deneme bildirimi gönderir: düz deneme ya da bu haftanın/yarının gerçek mesajı
   async 'POST /api/test-bildirim'(env, req, govde, ben) {
     if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
