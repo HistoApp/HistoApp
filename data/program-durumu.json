@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-01T02:45:58.940Z",
+ "kontrol": "2026-12-01T12:28:29.815Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -717,12 +717,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261120154804-O2F8Z69I3DKCL21FYBNR-KARADEVECI-19119011.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261201140003-AGSOY8DGAEEUVN1925NC-KARADEVECI-788716228.pdf": {
    "sayfa": "Tıp Dönem I",
    "etiket": "HÜCRE DERS KURULU",
    "link": "Hücre Ders Programı",
    "kurul": "HÜCRE DERS KURULU",
-   "hash": "85da6cb0487bbbf055d0",
+   "hash": "52d06688ff98838c0748",
    "satirlar": [
     "Histolojinin Tanımı ve Kullandığı",
     "17.11.2026 Salı 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Alpaslan GÖKÇİMEN",
@@ -762,7 +762,7 @@
      "sonra": "2026-11-26"
     },
     {
-     "metin": "09:30 5i Ortak Dersler Sınavı",
+     "metin": "5i Ortak Dersler Sınavı",
      "once": "2026-11-27",
      "sonra": "2026-11-27"
     },
@@ -770,6 +770,11 @@
      "metin": "Sınavı Amfi",
      "once": "2026-12-04",
      "sonra": "2026-12-04"
+    },
+    {
+     "metin": "5i Ortak Dersler Sınavı",
+     "once": "2026-12-28",
+     "sonra": "2026-12-28"
     },
     {
      "metin": "Sınava Hazırlık Çalışması",
@@ -2212,12 +2217,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20260904154804-RP4HA32EG3YI3DPSX7IG-KARADEVECI-195843002.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261201140030-CZ1EE353IH0HLP5UEVCP-KARADEVECI-788716228.pdf": {
    "sayfa": "Tıp Dönem II",
    "etiket": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
    "link": "Sindirim, Endokrin ve Metabolizma Ders Programı",
    "kurul": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
-   "hash": "829c1ec34c2c955d6f2a",
+   "hash": "e95a93d5b0bea4bd83c6",
    "satirlar": [
     "07.12.2026 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Esra GÖKMEN YILMAZ",
     "08.12.2026 Salı 13:30 - 14:15 Anatomi D / Histoloji ve Embriyoloji",
@@ -2236,7 +2241,7 @@
     "21.12.2026 Pazartesi 08:30 - 09:15 Histoloji ve Embriyoloji Yağ Dokusu ve Obezite Gökçen Gökçe TEPELİ",
     "22.12.2026 Salı 13:30 - 14:15 Anatomi B / Histoloji ve Embriyoloji",
     "Uygulama ve Kalın Barsakların Histolojik Yapısı / Sindirim enzimlerini",
-    "22.12.2026 Salı 15:30 - 16:15 Anatomi C / Histoloji ve Embriyoloji tanımlama deneyi YIMAZ",
+    "Anatomi C / Histoloji ve Embriyoloji tanımlama deneyi",
     "23.12.2026 Çarşamba 08:30 - 09:15 Anatomi D / Histoloji ve Embriyoloji",
     "23.12.2026 Çarşamba 10:30 - 11:15 Anatomi A / Histoloji ve Embriyoloji tanımlama deneyi YILMAZ",
     "24.12.2026 Perşembe 08:30 - 09:15 Teorik Histoloji ve Embriyoloji Karaciğer, Safra Kanalları, Safra Kesesinin Histolojisi Esra GÖKMEN YILMAZ",
@@ -2250,6 +2255,11 @@
     "Histoloji Uygulama Sınavı, C ve D Grubu, Saat: 13:30"
    ],
    "sinavlar": [
+    {
+     "metin": "5i Ortak Dersler Sınavı",
+     "once": "2026-12-28",
+     "sonra": "2026-12-28"
+    },
     {
      "metin": "Anatomi Uygulama Sınavı, A ve B Grubu, Saat: 9:30",
      "once": "2027-01-04",
