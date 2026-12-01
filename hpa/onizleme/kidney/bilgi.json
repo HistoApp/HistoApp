@@ -1,0 +1,17 @@
+{
+ "doku": "kidney",
+ "ad": "Normal kidney",
+ "id": "2182",
+ "sayfa": "https://www.proteinatlas.org/learn/dictionary/normal/kidney#Normal-kidney",
+ "W": 43824,
+ "H": 42925,
+ "odak": {
+  "x": 0.3416666666666667,
+  "y": 0.7908163265306123
+ },
+ "genislik": [
+  1200,
+  4800,
+  12000
+ ]
+}
