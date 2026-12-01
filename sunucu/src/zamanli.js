@@ -26,7 +26,7 @@ async function birKez(env, anahtar) {
   const r = await env.DB.prepare('INSERT OR IGNORE INTO gonderilenler (anahtar, t) VALUES (?, ?)').bind(anahtar, Date.now()).run();
   return r.meta.changes > 0;
 }
-const duyuru = (env, veri) => yaz(env, null, [{ t: 'set', yol: 'duyurular/' + crypto.randomUUID().replace(/-/g, ''), veri: { ...veri, t: { __s: 'zaman' } } }], { kuralsiz: true });
+export const duyuru = (env, veri) => yaz(env, null, [{ t: 'set', yol: 'duyurular/' + crypto.randomUUID().replace(/-/g, ''), veri: { ...veri, t: { __s: 'zaman' } } }], { kuralsiz: true });
 const trGun = (simdi = new Date()) => new Date(simdi.getTime() + 3 * 3600e3).getUTCDay(); // 0 = pazar
 
 // ---- Pazartesi: haftalık program. test: sadece uid'ye "[Test]" başlıkla gönderir ----
@@ -62,6 +62,16 @@ export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
     if (!test) await duyuru(env, { ...m, url: './#seminer', tur: 'seminer' });
   }
   return { seminer: sem.length, gonderilen: n };
+}
+
+// ---- Yöneticinin elle gönderdiği duyuru: onaylı herkese (gönderen dahil) ve 🔔 kutusuna ----
+export async function herkeseDuyuru(env, { title, body }) {
+  const kisiler = (await liste(env, 'users')).filter(u => u.onayli);
+  let n = 0, ulasan = 0;
+  const tag = 'duyuru-' + Date.now();
+  for (const u of kisiler) { const k = await kisiyeGonder(env, u.id, { title, body, url: './#takvim', tag }); n += k; if (k) ulasan++; }
+  await duyuru(env, { title, body, url: './#takvim', tur: 'duyuru' });
+  return { kisi: kisiler.length, ulasan, cihaz: n };
 }
 
 // ---- Ertesi günün uygulaması: katılım sorusu ----

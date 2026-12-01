@@ -38,7 +38,7 @@ const SEKMELER = [['yap', 'Yapılacak'], ['kisi', 'Kişiler'], ['uyg', 'Uygulama
 let sekme = 'yap', gecmisAnl = false, gecmisSem = false;
 const otoEslesen = new Set();
 // Kullanıcı bir alana yazı yazarken ekranı yeniden çizme
-const yaziyor = () => !!document.activeElement?.matches?.('#v-yonetim input, #v-yonetim textarea');
+const yaziyor = () => !!document.activeElement?.matches?.('#v-yonetim input, #v-yonetim textarea') || !!document.querySelector('#c-duyuru[open] textarea')?.value;
 
 const kisiSecici = (tip, secili, bos, ek = '') => `<select data-oto="${tip}" ${ek} style="width:auto;max-width:15em"><option value="">${bos}</option>${users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}"${u.id === secili ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select>`;
 
@@ -83,9 +83,19 @@ function yapilacaklar() {
   return { html: parcalar.join('') || '<div class="card" style="max-width:none"><h3>Her şey yolunda ✓</h3><p class="note">Bekleyen onay, program değişikliği, anlatıcısız uygulama ya da eşleşmemiş seminer yok.</p></div>', sayi: (uyeKid === null ? 1 : 0) + wait.length + yeniDeg.length + anlEksik.length + semEksik.length + semCak.length + tatilDers.length + (diniEksik ? 1 : 0) + gzEksik.length + tasan.length + masasiz.length };
 }
 
+function duyuruKarti() {
+  return `<details class="card" style="max-width:none" id="c-duyuru"><summary><b>📣 Herkese duyuru gönder</b></summary>
+    <p class="note">Onaylı herkese bildirim olarak gider ve uygulamadaki 🔔 kutusunda kalır. Yeni özellik, değişiklik ya da önemli haber için.</p>
+    <form class="f-duyuru" style="display:grid;gap:8px">
+      <label>Başlık<input name="title" maxlength="80" required placeholder="✨ HistoApp'te yenilikler"></label>
+      <label>Metin<textarea name="body" maxlength="600" rows="6" placeholder="Kısa ve net; her satır bir madde olabilir."></textarea></label>
+      <button class="btn">Herkese gönder</button>
+    </form></details>`;
+}
+
 function kisilerHtml() {
   const ok = users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  return `<div class="card" style="max-width:none"><h3>Kişiler</h3>
+  return duyuruKarti() + `<div class="card" style="max-width:none"><h3>Kişiler</h3>
     <p class="note">Herkes masasını Profil'den kendisi seçer; gerekirse buradan değiştirebilirsin. PIN'ini unutan kişi için Diğer → "PIN'i sıfırla"; kişi bir sonraki girişte bölüm koduyla yeni PIN belirler.</p>
     <p class="note">🔔 kişinin bildirimleri açtığı cihazları gösterir. "🔕 Bildirim kapalı" olan kişi uygulamayı açıp Profil → Bildirimler'den açmalı; iPhone'da önce Paylaş → "Ana Ekrana Ekle" ile eklenmiş olmalı.</p>
     <div class="list">${ok.map(u => `<div class="li" data-u="${esc(u.id)}">
@@ -319,6 +329,21 @@ export function initYonetim() {
   onGozetmenDegis(() => { if (!yaziyor()) render(); });
   $('#v-yonetim').addEventListener('change', onChange);
   $('#v-yonetim').addEventListener('submit', async e => {
+    if (e.target.classList.contains('f-duyuru')) {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(e.target)), title = String(v.title || '').trim(), body = String(v.body || '').trim();
+      if (!title) return;
+      const kac = users.filter(u => u.onayli).length;
+      if (!confirm(`Bu duyuru ${kac} kişiye bildirim olarak gidecek:\n\n${title}\n${body}\n\nGönderilsin mi?`)) return;
+      const btn = e.target.querySelector('button'); btn.disabled = true;
+      try {
+        const j = await hesap.herkeseDuyuru(title, body);
+        e.target.reset();
+        alertBox(`Duyuru gönderildi: ${j.kisi} kişiden ${j.ulasan} kişiye bildirim ulaştı (${j.cihaz} cihaz).${j.ulasan < j.kisi ? ' Diğerleri bildirimleri açmamış; duyuruyu uygulamadaki 🔔 kutusunda görecekler.' : ''}`);
+      } catch (x) { console.error(x); toast(x.message || 'Gönderilemedi'); }
+      btn.disabled = false;
+      return;
+    }
     if (e.target.classList.contains('f-ozelgun')) {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(e.target)), ad = String(v.ad || '').trim();

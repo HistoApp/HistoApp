@@ -4,7 +4,7 @@ import {
   adSade, kodKimligi, pinOzet, pinGecerli, esit, rastgele, oturumAc, kimdir, benOlustur, hataliDeneme,
   cerezYaz, cerezSil
 } from './kimlik.js';
-import { zamanli, haftalik, gunluk, seminerDuyuru } from './zamanli.js';
+import { zamanli, haftalik, gunluk, seminerDuyuru, herkeseDuyuru } from './zamanli.js';
 import { kisiyeGonder, pushGonderAyrinti } from './push.js';
 import { disaAktar } from './yedek.js';
 
@@ -166,6 +166,15 @@ const YOLLAR = {
       (sonuc[r.uid] ||= []).push({ cihaz: r.cihaz || '', servis, t: r.t });
     }
     return json({ aboneler: sonuc });
+  },
+
+  // Yönetici herkese duyuru gönderir (bildirim + 🔔 kutusu)
+  async 'POST /api/duyuru-gonder'(env, req, govde, ben) {
+    if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
+    const title = String(govde.title || '').trim(), body = String(govde.body || '').trim();
+    if (!title || title.length > 80) throw new HataIstek(400, 'Başlık 1–80 karakter olmalı.');
+    if (body.length > 600) throw new HataIstek(400, 'Metin en fazla 600 karakter olabilir.');
+    return json(await herkeseDuyuru(env, { title, body }));
   },
 
   // Yönetici bir kişinin bütün cihazlarına deneme bildirimi gönderir; her cihaz için sonucu döndürür

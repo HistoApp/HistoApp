@@ -189,7 +189,8 @@ export const hesap = {
   vapid: () => istek('vapid', null, 'GET'),
   denemeBildirimi: tur => istek('test-bildirim', { tur }),
   bildirimDurumu: () => istek('bildirim-durumu', {}),
-  kisiyeDeneme: uid => istek('kisiye-deneme', { uid })
+  kisiyeDeneme: uid => istek('kisiye-deneme', { uid }),
+  herkeseDuyuru: (title, body) => istek('duyuru-gonder', { title, body })
 };
 
 // ---- Belge arayüzü ----
