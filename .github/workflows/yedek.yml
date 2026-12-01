@@ -20,8 +20,8 @@ jobs:
         run: |
           if [ ${#YEDEK_SIFRE} -lt 16 ]; then echo "::error::YEDEK_SIFRE gizli değeri tanımlı değil ya da 16 karakterden kısa."; exit 1; fi
           if [ -z "$SUNUCU" ]; then echo "::error::SUNUCU değişkeni (Settings → Variables) tanımlı değil."; exit 1; fi
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Veriyi indir
