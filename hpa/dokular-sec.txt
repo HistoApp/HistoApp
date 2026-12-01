@@ -1,1 +1,1 @@
-kidney liver lymph+node
+adipose+tissue adrenal+gland appendix bone+marrow breast bronchus caudate cerebellum cerebral+cortex cervix colon duodenum endometrium epididymis esophagus fallopian+tube gallbladder heart+muscle hippocampus kidney liver lung lymph+node nasopharynx oral+mucosa ovary pancreas parathyroid+gland placenta prostate rectum salivary+gland seminal+vesicle skeletal+muscle skin small+intestine smooth+muscle spleen stomach testis thyroid+gland tonsil urinary+bladder vagina 

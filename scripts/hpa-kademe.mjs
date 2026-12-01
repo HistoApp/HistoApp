@@ -59,19 +59,32 @@ async function bolge(g, x, y, w, h, hedefW) {
   return sharp(tuval).extract({ left: ofsX, top: ofsY, width: Math.min(lw, lW - lx), height: Math.min(lh, lH - ly) });
 }
 
-// Doku olan rastgele nokta: genel görünümde koyu ve ayrıntılı (boş cam değil) bir hücre seçilir
-async function rastgeleDoku(g, kenarPay) {
-  const genel = await (await bolge(g, 0, 0, g.W, g.H, 600)).resize(600).greyscale().raw().toBuffer({ resolveWithObject: true });
-  const { data, info } = genel, w = info.width, h = info.height, r = 4, adaylar = [];
-  const px = Math.ceil(kenarPay.x * w) + r, py = Math.ceil(kenarPay.y * h) + r;
-  for (let cy = py; cy <= h - py; cy += 2) for (let cx = px; cx <= w - px; cx += 2) {
-    let t = 0, k = 0, n = 0;
-    for (let yy = cy - r; yy < cy + r; yy++) for (let xx = cx - r; xx < cx + r; xx++) { const v = data[yy * w + xx]; t += v; k += v * v; n++; }
-    const o = t / n, sd = Math.sqrt(Math.max(0, k / n - o * o));
-    if (o < 205 && sd > 12) adaylar.push({ x: cx / w, y: cy / h });
+// Doku içinde rastgele nokta: genel görünümde doku maskesi çıkarılır. Aday nokta, en uzak yakın kademenin
+// penceresi büyük ölçüde (≥%85), en yakın kademenin penceresi neredeyse tamamen (≥%97) doku olacak şekilde seçilir;
+// boş cam ve kesit kenarı dışarıda kalır. Yoğun boyanan bölgeler (parankim) daha olasıdır (koyuluğa göre ağırlık).
+async function rastgeleDoku(g, pencereler) {
+  const GW = 800, { data, info } = await (await bolge(g, 0, 0, g.W, g.H, GW)).resize(GW).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const w = info.width, h = info.height, olcek = w / g.W;
+  // Toplam tabloları (integral): doku pikseli sayısı ve koyuluk
+  const T = new Float64Array((w + 1) * (h + 1)), K = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = data[y * w + x], i = (y + 1) * (w + 1) + x + 1;
+    T[i] = (v < 215 ? 1 : 0) + T[i - 1] + T[i - w - 1] - T[i - w - 2];
+    K[i] = (255 - v) + K[i - 1] + K[i - w - 1] - K[i - w - 2];
   }
-  if (!adaylar.length) throw new Error('Doku bulunamadı');
-  return adaylar[Math.floor(Math.random() * adaylar.length)];
+  const top = (A, x0, y0, x1, y1) => A[y1 * (w + 1) + x1] - A[y0 * (w + 1) + x1] - A[y1 * (w + 1) + x0] + A[y0 * (w + 1) + x0];
+  const pen = pencereler.map(pw => ({ yw: Math.max(1, Math.round(pw * olcek / 2)), yh: Math.max(1, Math.round(pw * 2 / 3 * olcek / 2)) }));
+  const [p1, , p3] = pen, adaylar = [];
+  for (let cy = p3.yh; cy < h - p3.yh; cy += 2) for (let cx = p3.yw; cx < w - p3.yw; cx += 2) {
+    const oran = p => top(T, cx - p.yw, cy - p.yh, cx + p.yw, cy + p.yh) / (4 * p.yw * p.yh);
+    if (oran(p3) < 0.85 || oran(p1) < 0.97) continue;
+    const koyu = top(K, cx - p1.yw, cy - p1.yh, cx + p1.yw, cy + p1.yh) / (4 * p1.yw * p1.yh);
+    adaylar.push({ x: cx / w, y: cy / h, a: koyu * koyu });
+  }
+  if (!adaylar.length) throw new Error('Yeterince doku olan bölge bulunamadı');
+  let r = Math.random() * adaylar.reduce((t, c) => t + c.a, 0);
+  for (const c of adaylar) if ((r -= c.a) <= 0) return { x: c.x, y: c.y };
+  return adaylar.at(-1);
 }
 
 const [, , cikti, ...dokular] = process.argv;
@@ -82,8 +95,7 @@ for (const doku of dokular) {
     // Kademe genişlikleri (tam çözünürlük pikseli): ~40x alanı, ~10x, ~4x, tüm kesit
     const genislik = [1200, 4800, 12000].filter(v => v < g.W * 0.6);
     while (genislik.length < 3) genislik.push(Math.round((genislik.at(-1) || 1200) * 2.5));
-    const enGenis = genislik[2];
-    const odak = await rastgeleDoku(g, { x: enGenis / 2 / g.W, y: enGenis / 3 / g.H });
+    const odak = await rastgeleDoku(g, genislik);
     const klasor = `${cikti}/${doku}`; mkdirSync(klasor, { recursive: true });
     for (let i = 0; i < 3; i++) {
       const w = Math.min(genislik[i], g.W), h = Math.min(Math.round(w * 2 / 3), g.H);
