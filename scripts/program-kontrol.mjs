@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pdfLinkleri, histolojiSatirlari, kurulAdi, farklar, sinavlar } from './program-fark.mjs';
+import { pdfLinkleri, histolojiSatirlari, kurulAdi, farklar, sinavlar, SATIR_SURUMU } from './program-fark.mjs';
 import { kurulKisa, satirSade } from './bicim.mjs';
 
 const kok = new URL('../', import.meta.url);
@@ -47,12 +47,12 @@ for (const s of sayfalar) {
         // Dosya değişmediyse metni yeniden çıkarmaya gerek yok
         const eski = once?.dosyalar?.[l.url];
         let satirlar = eski?.satirlar || [], kurul = eski?.kurul || '', sinav = eski?.sinavlar;
-        if (!eski || eski.hash !== hash || !sinav) {
+        if (!eski || eski.hash !== hash || !sinav || eski.surum !== SATIR_SURUMU) {
           const yol = join(tmpdir(), 'p.pdf'); writeFileSync(yol, buf);
           const metin = execFileSync('pdftotext', ['-layout', yol, '-'], { maxBuffer: 64 << 20 }).toString();
           satirlar = histolojiSatirlari(metin); kurul = kurulAdi(metin); sinav = sinavlar(metin);
         }
-        simdi[l.url] = { sayfa: s.ad, etiket: kurul || l.etiket, link: l.etiket, kurul, hash, satirlar, sinavlar: sinav };
+        simdi[l.url] = { sayfa: s.ad, etiket: kurul || l.etiket, link: l.etiket, kurul, hash, surum: SATIR_SURUMU, satirlar, sinavlar: sinav };
       } catch (e) { console.warn('PDF okunamadı:', l.url, e.message); }
     }
   } catch (e) { hatalar.push(e.message); console.error(e.message); }
@@ -69,10 +69,12 @@ else {
   // Bir sayfa okunamadıysa o sayfadaki dosyaları "kaldırıldı" sayma
   const okunamayan = new Set(sayfalar.filter(s => !Object.values(simdi).some(d => d.sayfa === s.ad)).map(s => s.ad));
   const onceFilt = Object.fromEntries(Object.entries(once.dosyalar || {}).filter(([, d]) => !okunamayan.has(d.sayfa)));
-  // Histolojiyle ilgisi olmayan PDF'lerdeki (grup listesi, rehber vb.) değişiklikleri bildirme
+  // Sadece histoloji derslerini etkileyen değişiklikler bildirilir: güncellenen bir PDF'te histoloji dersleri aynı
+  // kaldıysa (ör. sadece başka bölümün dersi ya da ortak sınav değiştiyse) bildirim gitmez.
+  // Eski kayıt önceki çıkarma biçimindeyse (surum farklı) satırlar karşılaştırılamaz; o geçişte bildirim yapılmaz.
   degisen = farklar(onceFilt, simdi).filter(f =>
     f.eklenen.length || f.cikan.length ||
-    (f.tur !== 'kaldirildi' && (simdi[f.url]?.satirlar || []).length) ||
+    (f.tur === 'yeni' && (simdi[f.url]?.satirlar || []).length) ||
     (f.tur === 'kaldirildi' && (onceFilt[f.url]?.satirlar || []).length));
   if (degisen.length) await gorev({ islemler: degisen.map(f => ({ t: 'set', yol: 'degisiklikler/' + yeniId(),
     veri: { ...f, eklenen: f.eklenen.slice(0, 40), cikan: f.cikan.slice(0, 40), durum: 'yeni', t: zaman } })) });
