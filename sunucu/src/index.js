@@ -7,6 +7,7 @@ import {
 import { zamanli, haftalik, gunluk, seminerDuyuru, herkeseDuyuru } from './zamanli.js';
 import { kisiyeGonder, pushGonderAyrinti } from './push.js';
 import { disaAktar } from './yedek.js';
+import { quizDurumu, quizTahmin } from './quiz.js';
 
 const json = (veri, durum = 200, basliklar = {}) => new Response(JSON.stringify(veri), {
   status: durum, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...basliklar }
@@ -166,6 +167,16 @@ const YOLLAR = {
       (sonuc[r.uid] ||= []).push({ cihaz: r.cihaz || '', servis, t: r.t });
     }
     return json({ aboneler: sonuc });
+  },
+
+  // Günün preparatı
+  async 'POST /api/quiz'(env, req, govde, ben) {
+    if (!ben?.onayli) throw new HataIstek(403, 'Giriş yapmalısın.');
+    return json(await quizDurumu(env, ben));
+  },
+  async 'POST /api/quiz-tahmin'(env, req, govde, ben) {
+    if (!ben?.onayli) throw new HataIstek(403, 'Giriş yapmalısın.');
+    return json(await quizTahmin(env, ben, govde.tahmin));
   },
 
   // Yönetici herkese duyuru gönderir (bildirim + 🔔 kutusu)

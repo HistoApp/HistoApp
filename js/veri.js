@@ -190,7 +190,9 @@ export const hesap = {
   denemeBildirimi: tur => istek('test-bildirim', { tur }),
   bildirimDurumu: () => istek('bildirim-durumu', {}),
   kisiyeDeneme: uid => istek('kisiye-deneme', { uid }),
-  herkeseDuyuru: (title, body) => istek('duyuru-gonder', { title, body })
+  herkeseDuyuru: (title, body) => istek('duyuru-gonder', { title, body }),
+  quiz: () => istek('quiz', {}),
+  quizTahmin: tahmin => istek('quiz-tahmin', { tahmin })
 };
 
 // ---- Belge arayüzü ----

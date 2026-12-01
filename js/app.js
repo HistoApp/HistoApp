@@ -11,15 +11,16 @@ import { initAnlatici } from './anlatici.js';
 import { initGozetmen } from './gozetmen.js';
 import { initKura } from './kura.js';
 import { initAraclar } from './araclar.js';
+import { initQuiz } from './quiz.js';
 import { initBugun } from './bugun.js';
 import { initTema } from './tema.js';
 import { initSinavKagidi } from './sinavkagidi.js';
 import { aboneligiTazele } from './bildirim.js';
 
-const VIEWS = ['takvim', 'uygulama', 'arsiv', 'araclar', 'seminer', 'profil', 'yonetim', 'kura', 'kagit'];
+const VIEWS = ['takvim', 'uygulama', 'arsiv', 'araclar', 'seminer', 'profil', 'yonetim', 'kura', 'kagit', 'quiz'];
 // Bu ekranlar Araçlar'ın altındadır; alt menüde Araçlar seçili görünür
-const ARAC = ['araclar', 'seminer', 'kura', 'kagit'];
-const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', profil: 'Hesabım', yonetim: 'Yönetim' };
+const ARAC = ['araclar', 'seminer', 'kura', 'kagit', 'quiz'];
+const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', quiz: 'Günün preparatı', profil: 'Hesabım', yonetim: 'Yönetim' };
 // Giriş yapmamış ya da kaydı henüz onaylanmamış kişi uygulamanın hiçbir bölümünü göremez, sadece giriş ekranını görür
 const acik = () => !!(state.user && state.profileLoaded && state.approved);
 function route() {
@@ -51,6 +52,7 @@ initSeminer();
 initKura();
 initSinavKagidi(onEvents);
 initAraclar(onEvents);
+initQuiz();
 initBugun(onEvents);
 route();
 
