@@ -14,6 +14,14 @@ const json = (veri, durum = 200, basliklar = {}) => new Response(JSON.stringify(
 });
 const zaman = () => ({ __s: 'zaman' });
 
+// Yeni kayıt onay bekliyor: yöneticilerin telefonuna bildirim. Hata olursa kayıt yine de tamamlanır.
+async function yoneticilereHaber(env, ad) {
+  try {
+    const q = await env.DB.prepare("SELECT yol FROM belgeler WHERE grup = 'users' AND silindi = 0 AND json_extract(veri, '$.rol') = 'yonetici' AND json_extract(veri, '$.onayli') = 1").all();
+    for (const r of q.results) await kisiyeGonder(env, r.yol.split('/').pop(), { title: '👤 Yeni kayıt: ' + ad, body: 'Onayını bekliyor. Yönetim > Yapılacak sekmesinden onaylayabilirsin.', url: './#yonetim', tag: 'yeni-kayit-' + ad });
+  } catch (e) { console.error('yeni kayıt bildirimi', e); }
+}
+
 const YOLLAR = {
   async 'GET /api/ben'(env, req) {
     const ben = await kimdir(env, req);
@@ -51,6 +59,7 @@ const YOLLAR = {
       { t: 'set', yol: 'config/uye', veri: { kid } });
     try { await yaz(env, null, islemler, { kuralsiz: true }); }
     catch (e) { await env.DB.prepare('DELETE FROM hesaplar WHERE uid = ?').bind(uid).run(); throw e; }
+    if (kurulu) await yoneticilereHaber(env, ad);
     const belirtec = await oturumAc(env, uid);
     return json({ uid }, 200, { 'Set-Cookie': cerezYaz(belirtec) });
   },
