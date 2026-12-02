@@ -41,7 +41,7 @@ export function okuIzni(ben, yol, veri, tek = false) {
   if ((m = eslesir(yol, 'tokens/*'))) return false;
   if ((m = eslesir(yol, 'degisiklikler/*')) || (m = eslesir(yol, 'yoneticiDuyurulari/*'))) return y();
   for (const k of ['events/*', 'notices/*', 'anlaticilar/*', 'gozetmenler/*', 'sinavGruplari/*', 'sinavKagitlari/*',
-    'kuralar/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*', 'ozelgunler/*']) if (eslesir(yol, k)) return g();
+    'kuralar/*', 'labSorumlu/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*', 'ozelgunler/*']) if (eslesir(yol, k)) return g();
   return false;
 }
 
@@ -97,6 +97,16 @@ export function yazIzni(ben, yol, once, sonra) {
       && metin(sonra.ad) && sonra.ad.trim().length > 0 && sonra.ad.length <= 80 && ['tatil', 'ozel'].includes(sonra.tur);
   }
 
+  // Laboratuvar sorumluları: labSorumlu/<pazartesi> = { kisiler: [{ ad, uid|null }], not? }
+  if ((m = eslesir(yol, 'labSorumlu/*'))) {
+    if (!yonetici) return false;
+    if (!sonra) return true;
+    const pzt = /^\d{4}-\d{2}-\d{2}$/.test(m[0]) && new Date(m[0] + 'T00:00:00Z').getUTCDay() === 1;
+    const kisiOk = k => nesne(k) && sadece(k, ['ad', 'uid']) && metin(k.ad) && k.ad.trim().length > 0 && k.ad.length <= 60
+      && (k.uid == null || (metin(k.uid) && k.uid.length <= 40));
+    return pzt && sadece(sonra, ['kisiler', 'not']) && Array.isArray(sonra.kisiler) && sonra.kisiler.length >= 1 && sonra.kisiler.length <= 4
+      && sonra.kisiler.every(kisiOk) && (sonra.not === undefined || (metin(sonra.not) && sonra.not.length <= 120));
+  }
   if ((m = eslesir(yol, 'anlaticilar/*'))) {
     if (yonetici) return true;
     if (olustur) return onayli && sadece(sonra, ['s', 'topic', 'ad', 'uid']) && sonra.uid === ben.uid && sonra.ad === ben.profil?.ad;

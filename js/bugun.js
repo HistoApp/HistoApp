@@ -5,6 +5,8 @@ import { ready, db, F } from './veri.js';
 import { anlaticiKaydi, onAnlaticiDegis } from './anlatici.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, onGozetmenDegis, oturumMetni, gozetmenFormu } from './gozetmen.js';
 import { konuFormu, bosKonu } from './takvim.js';
+import { labHaftasi, benVarim, ortaklar, adlar, haftaMetni, onLabDegis } from './lab.js';
+import { pazartesi, gunEkle } from './labortak.js';
 
 const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -51,6 +53,11 @@ function render() {
   EV.filter(e => e.k === 'M' && e.uid === ben && e.date >= bg && e.date <= hafta).forEach(e => {
     satir.push({ g: e.date, t: e.t, html: `🎤 <b>${gunAdi(e.date)} ${esc(e.t)}</b> seminerin var${bosKonu(e.topic) ? ' · <span class="warn">konunu henüz yazmadın</span>' : ' · ' + esc(e.topic)} <button class="linkbtn" data-bkonu="${esc(e.id)}">${bosKonu(e.topic) ? 'Konunu yaz' : 'Düzenle'}</button>` });
   });
+  // Laboratuvar sorumluluğu: bu hafta; perşembe ve cumadan itibaren gelecek hafta da
+  const buPzt = pazartesi(bg), labBu = labHaftasi(buPzt), labSonra = labHaftasi(gunEkle(buPzt, 7));
+  const ortak = h => { const o = ortaklar(h); return o.length ? ' · ortağın ' + o.map(esc).join(', ') : ''; };
+  if (benVarim(labBu)) satir.push({ g: bg, t: '00:00', html: `🧪 <b>Bu hafta</b> laboratuvar sorumlususun${ortak(labBu)}` });
+  if (new Date().getDay() >= 4 && benVarim(labSonra)) satir.push({ g: sg, t: '00:00', html: `🧪 <b>Gelecek hafta</b> (${esc(haftaMetni(labSonra.id))}) laboratuvar sorumlususun${ortak(labSonra)}` });
   satir.sort((a, b) => (a.g + a.t).localeCompare(b.g + b.t));
   // Uygulama katılım sorusu: bir sonraki iş gününde uygulama varsa
   const uyg = EV.filter(e => e.k === 'U' && e.date === sg);
@@ -67,6 +74,7 @@ function render() {
     <div class="bg-bas"><h3>${GUN[new Date().getDay()]}, ${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</h3>${state.profile?.masa ? `<span class="pill">Masa ${esc(state.profile.masa)}</span>` : '<a class="pill wait" href="#profil">Masanı seç</a>'}</div>
     ${satir.length ? `<ul>${satir.map(s => `<li>${s.html}</li>`).join('')}</ul>` : `<p class="note" style="margin:4px 0">${GUN[parse(sg).getDay()]} gününe kadar sana ait bir görev yok.</p>`}
     ${soru}
+    ${labBu && !benVarim(labBu) ? `<p class="note" style="margin:6px 0 0">🧪 Bu hafta laboratuvar: ${esc(adlar(labBu))}</p>` : ''}
     ${sem ? `<p class="note" style="margin:6px 0 0">🎤 ${gunAdi(sem.date)} ${esc(sem.t)} seminer: ${esc(sem.who || '')}${bosKonu(sem.topic) ? '' : ' · ' + esc(sem.topic)}</p>` : ''}
   </div>`;
 }
@@ -74,7 +82,7 @@ function render() {
 export function initBugun(onEventsFn) {
   const el = $('#bugun'); if (!el) return;
   onEventsFn(ev => { EV = ev; render(); });
-  onAnlaticiDegis(render); onGozetmenDegis(render); onState(render);
+  onAnlaticiDegis(render); onGozetmenDegis(render); onLabDegis(render); onState(render);
   el.addEventListener('click', async e => {
     const gz = e.target.closest('[data-bgz]'); if (gz) return gozetmenFormu(gz.dataset.bgz);
     const kn = e.target.closest('[data-bkonu]'); if (kn) { const ev = EV.find(x => x.id === kn.dataset.bkonu); if (ev) konuFormu(ev); return; }

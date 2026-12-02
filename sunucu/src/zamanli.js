@@ -9,6 +9,7 @@ import { yaz } from './depo.js';
 import { haftaBasi, gunler, mesaj as haftalikMesaj } from './mesaj/haftalik.js';
 import { yarin as yarinGunu, oturumlar, genelMesaj, anlaticiMesaj } from './mesaj/gunluk.js';
 import { tatilMi, aralik as ozelAralik } from '../../js/ozelgunler.js';
+import { kisiUid } from '../../js/labortak.js';
 import { gunSonra, bosKonu, seminerMesaj, seminerDuyuruMesaj, anlaticiHaftaMesaj, gozetmenMesaj } from './mesaj/hatirlatma.js';
 
 const VARSAYILAN_HOCALAR = ['Alpaslan Gökçimen, Gökçen Gökçe Tepeli', 'Esra Gökmen Yılmaz', 'Kemal Ergin', 'Erkan Gümüş']; // js/gozetmen.js ile aynı
@@ -34,7 +35,9 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
   const pzt = haftaBasi(), gs = gunler(pzt);
   const ev = await olaylar(env, gs[0], gs[4]);
   const notlar = await liste(env, 'notices', "AND json_extract(veri, '$.week') = ?", gs[0]);
-  const { title, body } = haftalikMesaj(pzt, ev, notlar, ozelAralik(gs[0], gs[4], await ozelGunler(env)));
+  const { title, body: govde } = haftalikMesaj(pzt, ev, notlar, ozelAralik(gs[0], gs[4], await ozelGunler(env)));
+  const lab = await tekBelge(env, 'labSorumlu/' + gs[0]);
+  const body = lab?.kisiler?.length ? govde + '\n🧪 Laboratuvar: ' + lab.kisiler.map(k => k.ad).join(' ve ') : govde;
   const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.haftalik !== false));
   let n = 0;
   for (const u of kisiler) n += await kisiyeGonder(env, u.id, { title: (test ? '[Test] ' : '') + title, body, url: './#takvim', tag: 'haftalik' });
@@ -147,6 +150,31 @@ export async function hatirlatma(env) {
   return { gonderilen: n };
 }
 
+// ---- Laboratuvar sorumluları: pazartesi "bu hafta", cuma "pazartesi başlıyor" ----
+export async function labHatirlatma(env, { test = false, uid = null } = {}) {
+  const g = trGun(), bugun = gunSonra(0);
+  const pzt = g === 1 ? bugun : g === 5 ? gunSonra(3) : null;
+  if (!pzt && !test) return { gonderilen: 0 };
+  const hafta = pzt || gunSonra((8 - g) % 7 || 7);
+  const lab = await tekBelge(env, 'labSorumlu/' + hafta);
+  if (!lab?.kisiler?.length) return { hafta, gonderilen: 0, not: 'liste yok' };
+  const uyeler = (await liste(env, 'users')).filter(u => u.onayli);
+  const kim = lab.kisiler.map(k => ({ ad: k.ad, uid: kisiUid(k, uyeler) }));
+  const cuma = g === 5;
+  let n = 0;
+  for (const k of kim) {
+    if (!k.uid || (test && k.uid !== uid)) continue;
+    const u = uyeler.find(x => x.id === k.uid);
+    if (!test && u?.bildirimTercih?.hatirlatma === false) continue;
+    const ortak = kim.filter(x => x !== k).map(x => x.ad).join(', ');
+    n += await kisiyeGonder(env, k.uid, {
+      title: (test ? '[Test] ' : '') + (cuma ? '🧪 Pazartesi laboratuvar haftan başlıyor' : '🧪 Bu hafta laboratuvar sorumlususun'),
+      body: (ortak ? 'Ortağın: ' + ortak + '. ' : '') + (lab.not ? lab.not + '. ' : '') + 'Kolay gelsin!', url: './#lab', tag: 'lab-' + hafta
+    });
+  }
+  return { hafta, gonderilen: n };
+}
+
 // ---- Temizlik ----
 // Silinen kayıtların izi, açık telefonlar silindiğini öğrensin diye tutulur; 30 günden eskileri atılır.
 // Her gün sayacın değeri not edilir ("sayac-GÜN"), 30 gün önceki değerden eski izler silinir.
@@ -174,6 +202,7 @@ export async function zamanli(env) {
   if (g === 1 && await birKez(env, 'seminer-duyuru-' + bugun)) isler.push(['seminerDuyuru', seminerDuyuru]);
   if (g >= 0 && g <= 4 && await birKez(env, 'gunluk-' + bugun)) isler.push(['gunluk', gunluk]);
   if (g >= 1 && g <= 5 && await birKez(env, 'hatirlatma-' + bugun)) isler.push(['hatirlatma', hatirlatma]);
+  if ((g === 1 || g === 5) && await birKez(env, 'lab-' + bugun)) isler.push(['labHatirlatma', labHatirlatma]);
   if (g === 0 && await birKez(env, 'temizlik-' + bugun)) isler.push(['temizlik', temizlik]);
   for (const [ad, is] of isler) {
     try { console.log(ad, JSON.stringify(await is(env))); }

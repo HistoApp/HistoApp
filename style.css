@@ -361,3 +361,7 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .skor-tablo tr.ben td{background:color-mix(in srgb,var(--band) 10%,var(--kart));font-weight:600}
 .quiz-kaynak{margin-top:12px;font-size:12px}
 .quiz-kaynak a{color:inherit}
+
+.lab-s.ben{background:color-mix(in srgb,var(--d2) 9%,var(--kart));border-radius:10px;padding-left:10px;padding-right:10px}
+.lab-s.bu .nm{font-weight:700}
+.lab-s .acts{display:flex;gap:10px}
