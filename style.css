@@ -339,10 +339,25 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .qk.kapali{cursor:default;opacity:.6}
 .quiz-form{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .quiz-form input{flex:1 1 12em}
-.quiz-tahmin{margin:4px 0 8px}
-.quiz-tahmin li{padding:3px 0}
+.quiz-tahmin{margin:4px 0 8px;list-style:none;padding:0}
+
 .quiz-sonuc{border-radius:10px;padding:12px;background:color-mix(in srgb,#d32f2f 8%,var(--kart));border:1px solid var(--line)}
 .quiz-sonuc.iyi{background:color-mix(in srgb,#2e7d32 10%,var(--kart))}
 .quiz-sira{margin:0;padding-left:1.4em}
+.quiz-sira .kareler{letter-spacing:1px;margin-left:6px;font-size:13px}
+.quiz-tahmin li{border-radius:8px;padding:3px 8px;margin:2px 0}
+.quiz-tahmin li.qt-sistem{background:color-mix(in srgb,#f5b800 22%,var(--kart))}
+.quiz-tahmin li.qt-dogru{background:color-mix(in srgb,#2e7d32 14%,var(--kart))}
+.quiz-form input.sari{background:color-mix(in srgb,#f5b800 22%,var(--kart));border-color:#e0a800;box-shadow:0 0 0 2px color-mix(in srgb,#f5b800 45%,transparent)}
+.skor{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.skor-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.skor-bas h4{margin:0}
+.skor .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.skor .seg button{border:0;background:transparent;color:inherit;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.skor .seg button.on{background:var(--band);color:#fff}
+.skor-tablo{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.skor-tablo th,.skor-tablo td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.skor-tablo th:nth-child(n+3),.skor-tablo td:nth-child(n+3){text-align:right}
+.skor-tablo tr.ben td{background:color-mix(in srgb,var(--band) 10%,var(--kart));font-weight:600}
 .quiz-kaynak{margin-top:12px;font-size:12px}
 .quiz-kaynak a{color:inherit}

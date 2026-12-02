@@ -14,7 +14,7 @@ export const ORGANLAR = [
   'Tükürük bezi', 'Uterus', 'Üreter', 'Vajina', 'Vena cava', 'Vezikula seminalis', 'Yağ dokusu', 'Çizgili kas', 'Göz', 'Kornea', 'Retina'
 ];
 
-let d = null, bekliyor = false, secili = null; // secili: gösterilen kademe (0 = en yakın)
+let d = null, bekliyor = false, secili = null, donem = 'hafta'; // secili: gösterilen kademe (0 = en yakın)
 const KADEME_AD = ['En yakın', 'Yakın', 'Orta', 'Tüm kesit'];
 
 async function yukle() {
@@ -23,14 +23,16 @@ async function yukle() {
   catch (e) { console.error(e); $('#v-quiz').innerHTML = '<p class="note">Günün preparatı yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>'; }
 }
 
-const kareler = x => x.tahminler.map(t => t.d ? '🟩' : '🟥').join('') + '⬜'.repeat(Math.max(0, x.kademe - x.tahminler.length));
+const kare = t => t.d ? '🟩' : t.s ? '🟨' : '🟥';
+const kareler = x => x.tahminler.map(kare).join('') + '⬜'.repeat(Math.max(0, x.kademe - x.tahminler.length));
 
 function render() {
   const el = $('#v-quiz'); if (!el) return;
   if (!d) { el.innerHTML = '<p class="note">Yükleniyor…</p>'; return; }
   if (d.yok) { el.innerHTML = '<div class="card"><h3>🔬 Günün preparatı</h3><p class="note">Henüz soru eklenmemiş.</p></div>'; return; }
   const i = secili ?? d.gorseller.length - 1, st = d.istatistik || {};
-  const tahminler = d.tahminler.map((t, k) => `<li>${t.d ? '✅' : '❌'} <b>${esc(t.t || 'Pas')}</b> <span class="note">${k + 1}. kademe</span></li>`).join('');
+  const tahminler = d.tahminler.map((t, k) => `<li class="${t.d ? 'qt-dogru' : t.s ? 'qt-sistem' : ''}">${t.d ? '✅' : t.s ? '🟨' : '❌'} <b>${esc(t.t || 'Pas')}</b> <span class="note">${k + 1}. kademe${t.s ? ' · sistem doğru!' : ''}</span></li>`).join('');
+  const sari = !d.bitti && d.tahminler.some(t => t.s);
   const sanal = d.bitti ? sanalPreparatlar(d.cevap, d.boya) : [];
   el.innerHTML = `<div class="card quiz" style="max-width:640px">
     <div class="quiz-bas"><h3>🔬 Günün preparatı #${d.no}</h3><span class="note">${st.seri ? `🔥 ${st.seri} gün seri` : ''}</span></div>
@@ -46,18 +48,29 @@ function render() {
         <p style="margin:10px 0 0;font-size:20px;letter-spacing:2px">${kareler(d)}</p>
         <button class="btn sec" id="q-paylas" style="margin-top:8px">Sonucu kopyala</button>
       </div>
-      ${d.siralama?.length ? `<h4 style="margin:14px 0 6px">Bugün</h4><ol class="quiz-sira">${d.siralama.map(s => `<li>${esc(s.ad)} <span class="note">${s.dogru ? `✅ ${s.kademe}. kademe` : '❌'}</span></li>`).join('')}</ol>` : ''}
+      ${d.siralama?.length ? `<h4 style="margin:14px 0 6px">Bugün</h4><ol class="quiz-sira">${d.siralama.map(s => `<li>${esc(s.ad)} <span class="kareler">${s.kareler ? s.kareler.replace(/y/g, '🟩').replace(/s/g, '🟨').replace(/k/g, '🟥') : (s.dogru ? '✅' : '❌')}</span></li>`).join('')}</ol>` : ''}
       ${sanal.length ? `<h4 style="margin:14px 0 4px">Sanal mikroskopta incele</h4>${sanalHtml(sanal, esc)}` : ''}
       <p class="note" style="margin-top:12px">${st.oynanan ? `${st.oynanan} oyun · ${st.bilinen} doğru · ` : ''}Yeni preparat yarın.</p>`
     : `<form id="q-form" class="quiz-form" autocomplete="off">
-        <input id="q-in" list="q-liste" placeholder="Hangi organ / doku?" aria-label="Tahminin" ${bekliyor ? 'disabled' : ''}>
+        <input id="q-in" list="q-liste" class="${sari ? 'sari' : ''}" placeholder="${sari ? 'Sistem doğru! Başka organ?' : 'Hangi organ / doku?'}" aria-label="Tahminin" ${bekliyor ? 'disabled' : ''}>
         <datalist id="q-liste">${ORGANLAR.map(o => `<option value="${esc(o)}">`).join('')}</datalist>
         <button class="btn" ${bekliyor ? 'disabled' : ''}>Tahmin et</button>
         <button type="button" class="btn sec" id="q-pas" ${bekliyor ? 'disabled' : ''}>Bilmiyorum, uzaklaştır</button>
       </form>
       <p class="note">${d.kademe - d.tahminler.length} hakkın kaldı. Her yanlış tahminde görüntü bir kademe uzaklaşır.</p>`}
+    ${skorHtml()}
     ${d.bitti && d.kaynak ? `<p class="note quiz-kaynak">Görüntü: <a href="${esc(d.kaynak.url)}" target="_blank" rel="noopener noreferrer">${esc(d.kaynak.ad)}</a>${d.kaynak.yazar ? ', ' + esc(d.kaynak.yazar) : ''} · ${d.kaynak.lisansUrl ? `<a href="${esc(d.kaynak.lisansUrl)}" target="_blank" rel="noopener noreferrer">${esc(d.kaynak.lisans)}</a>` : esc(d.kaynak.lisans || '')} · kırpılarak kullanıldı</p>` : ''}
   </div>`;
+}
+
+const DONEM = { hafta: 'Bu hafta', ay: 'Bu ay', genel: 'Genel' };
+function skorHtml() {
+  const sk = d.skor; if (!sk) return '';
+  const l = sk[donem] || [];
+  return `<div class="skor"><div class="skor-bas"><h4>🏆 Skor tablosu</h4><div class="seg">${Object.entries(DONEM).map(([k, a]) => `<button class="${k === donem ? 'on' : ''}" data-donem="${k}">${a}</button>`).join('')}</div></div>
+    ${l.length ? `<table class="skor-tablo"><thead><tr><th>#</th><th>Ad</th><th title="Bilinen / oynanan">Doğru</th><th>Puan</th></tr></thead><tbody>${l.map((x, i) => `<tr class="${x.ben ? 'ben' : ''}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td>${esc(x.ad)}</td><td>${x.bilinen}/${x.oyun}</td><td><b>${x.puan}</b></td></tr>`).join('')}</tbody></table>`
+      : '<p class="note">Bu dönemde henüz biten oyun yok.</p>'}
+    <p class="note" style="margin:6px 0 0">1. kademede bilen 4, 2.’de 3, 3.’te 2, 4.’te 1 puan alır.</p></div>`;
 }
 
 async function gonder(tahmin) {
@@ -75,6 +88,7 @@ export function initQuiz() {
   const el = $('#v-quiz'); if (!el) return;
   el.addEventListener('submit', e => { if (e.target.id !== 'q-form') return; e.preventDefault(); const v = $('#q-in').value.trim(); if (v) gonder(v); });
   el.addEventListener('click', async e => {
+    const dn = e.target.closest('[data-donem]'); if (dn) { donem = dn.dataset.donem; render(); return; }
     const k = e.target.closest('[data-qk]'); if (k) { secili = Number(k.dataset.qk); render(); return; }
     if (e.target.closest('#q-pas')) { gonder(''); return; }
     if (e.target.closest('#q-paylas')) {
