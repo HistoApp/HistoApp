@@ -183,6 +183,7 @@ export const hesap = {
   async giris(ad, pin, kod) { const j = await istek('giris', { ad, pin, kod }); kopyayiSil(); return j; },
   async kayit(bilgi) { const j = await istek('kayit', bilgi); kopyayiSil(); return j; },
   pinDegistir: (eski, yeni) => istek('pin', { eski, yeni }),
+  hesapSil: (uid, pin) => istek('hesap-sil', { uid, pin }),
   pinSifirla: uid => istek('pin-sifirla', { uid }),
   abone: (abonelik, cihaz) => istek('abone', { abonelik, cihaz }),
   aboneSil: endpoint => istek('abone-sil', { endpoint }),

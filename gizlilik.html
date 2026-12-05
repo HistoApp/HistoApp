@@ -6,34 +6,36 @@
 <title>HistoApp · Gizlilik ve veri kullanımı</title>
 <link rel="icon" href="icons/favicon-64.png">
 <link rel="stylesheet" href="style.css">
-<style>main{max-width:720px;margin:0 auto;padding:20px 16px 48px;line-height:1.55}h1{font-size:1.4rem}h2{font-size:1.05rem;margin-top:1.4em}li{margin:.3em 0}</style>
+<style>main{max-width:720px;margin:0 auto;padding:20px 16px 48px;line-height:1.55}h1{font-size:1.4rem}h2{font-size:1.05rem;margin-top:1.4em}li{margin:.3em 0}table.gz{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:15px}table.gz th,table.gz td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line,#ddd)}table.gz th{font-size:13px;color:var(--mute,#666)}table.gz td:first-child{width:38%}</style>
 </head>
 <body>
 <main>
 <h1>Gizlilik ve veri kullanımı</h1>
 <p><b>HistoApp</b>, histoloji ve embriyoloji asistanlarının ders takvimi, uygulama masaları, seminer sırası ve preparat arşivi gibi bölüm içi işleri planlamak için gönüllü olarak geliştirdiği, ücretsiz ve reklamsız bir araçtır. Resmî bir üniversite uygulaması değildir ve herhangi bir kurum hesabıyla bağlantılı değildir. Kaynak kodu herkese açıktır: <a href="https://github.com/HistoApp/HistoApp" rel="noopener">github.com/HistoApp/HistoApp</a>.</p>
 
-<h2>Hangi bilgiler tutuluyor?</h2>
-<ul>
-<li>Kayıt olurken yazdığın <b>ad soyad</b> ve kendi belirlediğin <b>6 haneli PIN</b>. PIN açık metin olarak saklanmaz.</li>
-<li>İstersen <b>doğum günün</b> (gün ve ay).</li>
-<li>Uygulamada kendi seçtiğin veya sana atanan görevler: masa, seminer, anlatıcılık, sınav gözetmenliği, katılım yanıtları.</li>
-<li>Bildirimlere izin verirsen, bildirimin cihazına ulaşması için gereken <b>bildirim kimliği</b> ve bildirim tercihlerin.</li>
-</ul>
-<p>Üniversite e-postası, telefon numarası, T.C. kimlik numarası, konum ya da başka bir hizmetin şifresi <b>istenmez ve tutulmaz</b>. Uygulamada reklam, izleme ya da analiz aracı yoktur.</p>
-
-<h2>Kimler görebilir?</h2>
-<ul>
-<li>Bu bilgileri yalnızca bölüm kodu ile kayıt olmuş ve bir yönetici tarafından onaylanmış kullanıcılar görebilir.</li>
-<li>Giriş yapmamış ziyaretçiler yalnızca genel ders programını görür; isimler gösterilmez.</li>
-<li>Bilgiler hiçbir kişi ya da kurumla paylaşılmaz ve satılmaz.</li>
-</ul>
+<h2>Hangi bilgi var, kim görüyor?</h2>
+<p>Giriş yapmamış biri uygulamada <b>hiçbir şey</b> göremez: ne ders programını ne isimleri. "Üyeler" aşağıda bölüm koduyla kayıt olup bir yönetici tarafından onaylanmış asistanlar demektir.</p>
+<table class="gz">
+<thead><tr><th>Bilgi</th><th>Kim görür</th></tr></thead>
+<tbody>
+<tr><td><b>Ad soyad</b></td><td>Üyeler</td></tr>
+<tr><td><b>PIN</b> (6 hane)</td><td><b>Kimse.</b> Açık hali hiçbir yerde tutulmaz; sunucu yalnızca geri çevrilemeyen bir özetini saklar. Art arda yanlış denemede giriş giderek uzayan sürelerle kilitlenir.</td></tr>
+<tr><td><b>Doğum günü</b> (gün ve ay, isteğe bağlı)</td><td>"Takvimde görünsün" dersen üyeler. Görünmesin dersen <b>sadece sen</b>: başka hiçbir üyenin telefonuna gitmez, yöneticiler de görmez.</td></tr>
+<tr><td><b>Görevler</b>: masa, seminer sırası ve konusu, anlatıcılık, sınav gözetmenliği, laboratuvar haftası</td><td>Üyeler (planlamanın amacı herkesin bunu görmesi)</td></tr>
+<tr><td><b>Uygulama katılım yanıtın</b> (katılıyorum / katılamıyorum)</td><td>Üyeler</td></tr>
+<tr><td><b>Günün preparatı</b> tahminlerin</td><td>Kimse; skor tablosunda yalnızca adın, puanın ve kaç kez bildiğin görünür</td></tr>
+<tr><td><b>Bildirim kaydı</b>: telefonuna bildirim ulaştırmak için gereken adres ve anahtar</td><td>Kimse. Yöneticiler yalnızca bildirimin açık olup olmadığını ve cihaz türünü ("iPhone · Safari" gibi) görür.</td></tr>
+<tr><td><b>Bildirim tercihlerin</b></td><td>Üyeler</td></tr>
+<tr><td><b>Oturum</b>: giriş yaptığını hatırlayan çerez</td><td>Kimse; yalnızca senin tarayıcında durur, 180 gün kullanılmazsa silinir</td></tr>
+</tbody>
+</table>
+<p><b>İstenmeyen ve tutulmayan:</b> üniversite e-postası ya da şifresi, telefon numarası, T.C. kimlik numarası, konum, fotoğraf, rehber. Uygulamada reklam, izleme ya da analiz aracı yoktur; bilgiler kimseyle paylaşılmaz ve satılmaz.</p>
 
 <h2>Nerede saklanıyor?</h2>
-<p>Veriler uygulamanın bulut veritabanı hizmetinde saklanır. Kaybolmalarına karşı haftalık, şifrelenmiş bir yedek alınır ve 90 gün sonra kendiliğinden silinir.</p>
+<p>Veriler Cloudflare'in veritabanı hizmetinde, bağlantılar şifreli (HTTPS) olarak tutulur. Kaybolmalarına karşı haftada bir yedek alınır; yedek güçlü bir parolayla (AES-256) şifrelenir ve 90 gün sonra kendiliğinden silinir. Kaynak kodu herkese açık olduğundan kimin neyi görebildiğini belirleyen kurallar da açıkça incelenebilir.</p>
 
 <h2>Hesabımı silmek istersem?</h2>
-<p>Bölümdeki yöneticilerden birine haber vermen yeterli; hesabın ve sana ait kayıtlar silinir. Bildirimleri istediğin zaman Profil sekmesinden ya da telefonunun ayarlarından kapatabilirsin.</p>
+<p>Profil sayfasının en altındaki <b>"Hesabımı sil"</b> ile PIN'ini yazarak kendin silebilirsin; ya da bir yöneticiye haber ver. Silinince giriş bilgin, oturumların, bildirim kaydın, profilin, doğum günün, katılım yanıtların ve quiz oyunların kalıcı olarak silinir. Takvimde adının geçtiği eski görevler (anlatıcılık, seminer) planlama geçmişi olarak kalır. Bildirimleri istediğin zaman Profil sekmesinden ya da telefonunun ayarlarından kapatabilirsin.</p>
 
 <h2>İletişim</h2>
 <p>Soruların için bölümdeki uygulama yöneticilerine ya da GitHub sayfasındaki <a href="https://github.com/HistoApp/HistoApp/issues" rel="noopener">Issues</a> bölümüne yazabilirsin.</p>

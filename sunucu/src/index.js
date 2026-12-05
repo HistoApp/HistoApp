@@ -14,6 +14,43 @@ const json = (veri, durum = 200, basliklar = {}) => new Response(JSON.stringify(
 });
 const zaman = () => ({ __s: 'zaman' });
 
+// Cihazdan sadece "iPhone · Safari" gibi kısa bir etiket saklanır; tarayıcı bilgisinin tamamı tutulmaz
+const ETIKET = /^(iPhone|iPad|Android|Windows|Mac|Linux)?( · )?(Samsung Internet|Edge|Opera|Firefox|Chrome|Safari)?$/;
+export function cihazEtiketi(ua) {
+  ua = String(ua || '').slice(0, 300);
+  if (ETIKET.test(ua)) return ua;
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const tr = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA?\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return [os, tr].filter(Boolean).join(' · ');
+}
+
+// Bir kerelik gizlilik temizliği: gizli doğum günlerini kullanıcı belgesinden ayır, cihaz bilgisini kısalt
+let gocBitti = false;
+async function gizlilikGocu(env) {
+  if (gocBitti) return;
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO gonderilenler (anahtar, t) VALUES (?, ?)').bind('goc-gizlilik-v1', Date.now()).run();
+  gocBitti = true;
+  if (!r.meta.changes) return;
+  try {
+    const q = await env.DB.prepare("SELECT yol, veri FROM belgeler WHERE grup = 'users' AND silindi = 0").all();
+    const islemler = [];
+    for (const row of q.results) {
+      const u = JSON.parse(row.veri), uid = row.yol.split('/').pop();
+      if (u.dogumGoster === false && (u.dogumGun != null || u.dogumAy != null)) {
+        const { dogumGun, dogumAy, ...kalan } = u;
+        islemler.push({ t: 'set', yol: row.yol, veri: kalan });
+        if (Number.isInteger(dogumGun) && Number.isInteger(dogumAy)) islemler.push({ t: 'set', yol: 'gizli/' + uid, veri: { dogumGun, dogumAy } });
+      }
+    }
+    if (islemler.length) await yaz(env, null, islemler, { kuralsiz: true });
+    const ab = await env.DB.prepare('SELECT endpoint, cihaz FROM aboneler').all();
+    for (const a of ab.results) { const e = cihazEtiketi(a.cihaz); if (e !== a.cihaz) await env.DB.prepare('UPDATE aboneler SET cihaz = ? WHERE endpoint = ?').bind(e, a.endpoint).run(); }
+  } catch (e) {
+    console.error('gizlilik göçü', e);
+    await env.DB.prepare('DELETE FROM gonderilenler WHERE anahtar = ?').bind('goc-gizlilik-v1').run(); gocBitti = false;
+  }
+}
+
 // Yeni kayıt onay bekliyor: yöneticilerin telefonuna bildirim. Hata olursa kayıt yine de tamamlanır.
 async function yoneticilereHaber(env, ad) {
   try {
@@ -50,9 +87,11 @@ const YOLLAR = {
     }
     const dogum = {};
     const dg = Number(govde.dogumGun), da = Number(govde.dogumAy);
-    if (Number.isInteger(dg) && Number.isInteger(da) && dg >= 1 && dg <= 31 && da >= 1 && da <= 12) Object.assign(dogum, { dogumGun: dg, dogumAy: da, dogumGoster: govde.dogumGoster !== false });
+    const dogumVar = Number.isInteger(dg) && Number.isInteger(da) && dg >= 1 && dg <= 31 && da >= 1 && da <= 12, goster = govde.dogumGoster !== false;
+    if (dogumVar) Object.assign(dogum, goster ? { dogumGun: dg, dogumAy: da, dogumGoster: true } : { dogumGoster: false });
     const profil = { ad, rol: kurulu ? 'asistan' : 'yonetici', onayli: !kurulu, masa: null, seminerSira: null, kayit: zaman(), ...dogum };
     const islemler = [{ t: 'create', yol: 'users/' + uid, veri: profil }];
+    if (dogumVar && !goster) islemler.push({ t: 'set', yol: 'gizli/' + uid, veri: { dogumGun: dg, dogumAy: da } });
     if (!kurulu) islemler.push(
       { t: 'create', yol: 'config/public', veri: { kurucu: uid } },
       { t: 'set', yol: 'kodlar/' + kid, veri: { t: zaman() } },
@@ -104,6 +143,32 @@ const YOLLAR = {
     return json({ tamam: true });
   },
 
+  // Hesabı tamamen siler: giriş bilgisi, oturumlar, bildirim abonelikleri, profil, gizli doğum günü,
+  // katılım yanıtları ve quiz oyunları. Kişi kendi hesabını PIN'iyle, yönetici başkasınınkini siler.
+  async 'POST /api/hesap-sil'(env, req, govde, ben) {
+    if (!ben) throw new HataIstek(401, 'Giriş yapmalısın.');
+    const uid = String(govde.uid || ben.uid), kendi = uid === ben.uid;
+    if (!kendi && !ben.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
+    if (kendi) {
+      const h = await env.DB.prepare('SELECT * FROM hesaplar WHERE uid = ?').bind(uid).first();
+      if (!h || !h.pin_ozet || !esit(await pinOzet(env, String(govde.pin || ''), h.tuz), h.pin_ozet)) { if (h) await hataliDeneme(env, h); throw new HataIstek(403, 'PIN yanlış.'); }
+      if (ben.yonetici) {
+        const y = await env.DB.prepare("SELECT COUNT(*) AS n FROM belgeler WHERE grup = 'users' AND silindi = 0 AND json_extract(veri, '$.rol') = 'yonetici'").first();
+        if ((y?.n || 0) <= 1) throw new HataIstek(409, 'Tek yönetici sensin. Önce başka birini yönetici yap.');
+      }
+    }
+    const q = await env.DB.prepare(`SELECT yol FROM belgeler WHERE silindi = 0 AND (yol IN (?, ?)
+      OR (yol LIKE 'quizOyun/%' AND substr(yol, -length(?)) = ?) OR (yol LIKE 'katilim/%/kisiler/%' AND substr(yol, -length(?)) = ?))`)
+      .bind('users/' + uid, 'gizli/' + uid, '_' + uid, '_' + uid, '/' + uid, '/' + uid).all();
+    if (q.results.length) await yaz(env, null, q.results.map(r => ({ t: 'delete', yol: r.yol })), { kuralsiz: true });
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM hesaplar WHERE uid = ?').bind(uid),
+      env.DB.prepare('DELETE FROM oturumlar WHERE uid = ?').bind(uid),
+      env.DB.prepare('DELETE FROM aboneler WHERE uid = ?').bind(uid)
+    ]);
+    return json({ tamam: true, silinen: q.results.length }, 200, kendi ? { 'Set-Cookie': cerezSil() } : {});
+  },
+
   // Yönetici, PIN'ini unutan kişinin PIN'ini sıfırlar; kişi bir sonraki girişte bölüm koduyla yenisini belirler
   async 'POST /api/pin-sifirla'(env, req, govde, ben) {
     if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
@@ -139,7 +204,7 @@ const YOLLAR = {
     if (!a?.endpoint || !/^https:\/\//.test(a.endpoint) || !a.keys?.p256dh || !a.keys?.auth) throw new HataIstek(400, 'Geçersiz abonelik');
     await env.DB.prepare(`INSERT INTO aboneler (endpoint, uid, abonelik, cihaz, t) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(endpoint) DO UPDATE SET uid = excluded.uid, abonelik = excluded.abonelik, cihaz = excluded.cihaz, t = excluded.t`)
-      .bind(a.endpoint, ben.uid, JSON.stringify({ endpoint: a.endpoint, keys: a.keys }), String(govde.cihaz || '').slice(0, 150), Date.now()).run();
+      .bind(a.endpoint, ben.uid, JSON.stringify({ endpoint: a.endpoint, keys: a.keys }), cihazEtiketi(govde.cihaz), Date.now()).run();
     return json({ tamam: true });
   },
   async 'POST /api/abone-sil'(env, req, govde, ben) {
@@ -257,6 +322,7 @@ export default {
       return yanit;
     }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (!gocBitti) await gizlilikGocu(env);
     const yol = YOLLAR[`${req.method} ${url.pathname}`];
     if (!yol) return json({ hata: 'Bulunamadı' }, 404);
     try {
@@ -279,6 +345,6 @@ export default {
     }
   },
   async scheduled(olay, env, ctx) {
-    ctx.waitUntil(zamanli(env, olay));
+    ctx.waitUntil(gizlilikGocu(env).then(() => zamanli(env, olay)));
   }
 };

@@ -38,6 +38,8 @@ export function okuIzni(ben, yol, veri, tek = false) {
   if ((m = eslesir(yol, 'girisler/*'))) return tek;
   if ((m = eslesir(yol, 'people/*'))) return y();
   if ((m = eslesir(yol, 'users/*'))) return g() || (!!ben && ben.uid === m[0]);
+  // Gizli doğum günü: sadece sahibi görür (yönetici dahil başka kimse eşitlemez)
+  if ((m = eslesir(yol, 'gizli/*'))) return !!ben && ben.uid === m[0];
   if ((m = eslesir(yol, 'tokens/*'))) return false;
   if ((m = eslesir(yol, 'degisiklikler/*')) || (m = eslesir(yol, 'yoneticiDuyurulari/*'))) return y();
   for (const k of ['events/*', 'notices/*', 'anlaticilar/*', 'gozetmenler/*', 'sinavGruplari/*', 'sinavKagitlari/*',
@@ -64,8 +66,16 @@ export function yazIzni(ben, yol, once, sonra) {
   if ((m = eslesir(yol, 'girisler/*'))) return (guncelle || sil) && yonetici;
   if ((m = eslesir(yol, 'people/*'))) return sil && yonetici;
 
+  if ((m = eslesir(yol, 'gizli/*'))) {
+    if (ben.uid !== m[0]) return false;
+    if (!sonra) return true;
+    return sadece(sonra, ['dogumGun', 'dogumAy']) && tamsayi(sonra.dogumGun) && sonra.dogumGun >= 1 && sonra.dogumGun <= 31
+      && tamsayi(sonra.dogumAy) && sonra.dogumAy >= 1 && sonra.dogumAy <= 12;
+  }
   if ((m = eslesir(yol, 'users/*'))) {
     const kendi = ben.uid === m[0];
+    // Doğum günü gizliyse kullanıcı belgesinde (herkese eşitlenen) gün/ay durmaz
+    if (sonra && sonra.dogumGoster === false && ('dogumGun' in sonra || 'dogumAy' in sonra) && !yonetici) return false;
     if (olustur) return kendi
       && sadece(sonra, ['ad', 'rol', 'onayli', 'dogumGun', 'dogumAy', 'dogumGoster', 'masa', 'seminerSira', 'kayit'])
       && ((sonra.onayli === false && sonra.rol === 'asistan' && sonra.masa == null && sonra.seminerSira == null) || kurucu);

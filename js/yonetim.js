@@ -224,7 +224,7 @@ async function onClick(e) {
     } else if (b.dataset.sil) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
       const u = users.find(x => x.id === b.dataset.sil);
-      await F.deleteDoc(F.doc(db, 'users', b.dataset.sil)); toast('Kayıt silindi');
+      await hesap.hesapSil(b.dataset.sil); toast('Kayıt ve ona ait bütün veriler silindi');
     } else if (b.dataset.kisidene) {
       b.disabled = true;
       try {

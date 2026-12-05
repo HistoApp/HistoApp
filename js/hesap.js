@@ -9,6 +9,8 @@ import { benimGozetmenliklerim, gruplar as gzGruplar, gozetmenFormu, onGozetmenD
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const pinOk = p => /^\d{6}$/.test(p);
 let mode = 'giris';
+// Gizli doğum günü ayrı kayıtta (gizli/<uid>) durur; onu sadece kişinin kendisi görür
+let gizliDogum = null, gizliUid = null;
 let baglantiHatasi = false, kodSor = false;
 const TERCIHLER = [
   ['haftalik', 'Haftalık program', 'Her pazartesi 09:00, haftanın dersleri'],
@@ -157,6 +159,11 @@ function gorevlerim(p) {
 
 function renderMe() {
   const p = state.profile || {}, el = $('#v-profil');
+  if (state.user && gizliUid !== state.user.uid) {
+    gizliUid = state.user.uid; gizliDogum = null;
+    F.getDoc(F.doc(db, 'gizli', state.user.uid)).then(s => { gizliDogum = s.exists() ? s.data() : null; if (gizliDogum) render(); }).catch(() => { });
+  }
+  const dGun = p.dogumGun || gizliDogum?.dogumGun || '', dAy = p.dogumAy || gizliDogum?.dogumAy || '';
   el.innerHTML = `
     <div class="card">
       <h3>${esc(p.ad || 'Hesabım')}</h3>
@@ -172,13 +179,20 @@ function renderMe() {
       ${state.admin ? '<details class="diger" style="margin-top:8px"><summary>Deneme gönder (yönetici)</summary><div class="diger-ic"><button class="btn sec" data-deneme="">Deneme bildirimi</button><button class="btn sec" data-deneme="haftalik">Bu haftanın programı</button><button class="btn sec" data-deneme="seminer">Haftanın semineri</button><button class="btn sec" data-deneme="gunluk">Yarının katılım sorusu</button></div></details>' : ''}
       <div class="tercihler">${TERCIHLER.map(([k, ad, ac]) => `<label class="tercih"><input type="checkbox" data-tercih="${k}"${(p.bildirimTercih || {})[k] !== false ? ' checked' : ''}><span><b>${ad}</b><small>${ac}</small></span></label>`).join('')}</div>
     </div>
-    <form class="card" id="f-dogum"><h3>Doğum günü</h3>${dogumFields(p.dogumGun || '', p.dogumAy || '', p.dogumGoster !== false)}
+    <form class="card" id="f-dogum"><h3>Doğum günü</h3>${dogumFields(dGun, dAy, p.dogumGoster !== false)}
+      <p class="note" style="margin:0 0 8px">Görünmesin dersen doğum günün sadece sende kalır; diğer üyelerin telefonuna hiç gitmez.</p>
       <button class="btn sec" type="submit">Kaydet</button><p class="err" id="d-err"></p></form>
     <form class="card" id="f-pin"><h3>PIN değiştir</h3>
       <div class="field"><label for="p-old">Şu anki PIN</label><input id="p-old" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required></div>
       <div class="field"><label for="p-new">Yeni PIN</label><input id="p-new" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></div>
       <button class="btn sec" type="submit">PIN'i değiştir</button><p class="err" id="p-err"></p></form>
-    <button class="btn del" id="cikis">Çıkış yap</button>`;
+    <button class="btn del" id="cikis">Çıkış yap</button>
+    <details class="card diger" style="margin-top:16px"><summary>Hesabımı sil</summary>
+      <form id="f-hsil" class="diger-ic" style="display:block">
+        <p class="note">Hesabın ve sana ait bütün kayıtlar (profil, doğum günü, katılım yanıtların, quiz oyunların, bildirim kaydın) kalıcı olarak silinir. Takvimde adının geçtiği görevler (anlatıcılık, seminer) yöneticide kalır.</p>
+        <div class="field"><label for="hs-pin">PIN'in</label><input id="hs-pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required></div>
+        <button class="btn del" type="submit">Hesabımı kalıcı olarak sil</button><p class="err" id="hs-err"></p>
+      </form></details>`;
   $('#v-profil').querySelectorAll('[data-gzac]').forEach(b => b.addEventListener('click', () => gozetmenFormu(b.dataset.gzac)));
   $('#v-profil').querySelector('[data-masadegis]')?.addEventListener('click', () => { masaDegis = true; render(); });
   $('#v-profil').querySelector('[data-masavazgec]')?.addEventListener('click', () => { masaDegis = false; render(); });
@@ -192,8 +206,23 @@ function renderMe() {
     e.preventDefault();
     const dg = +$('#dg').value || null, da = +$('#da').value || null;
     if ((dg && !da) || (!dg && da)) { $('#d-err').textContent = 'Gün ve ayı birlikte seç.'; return; }
-    try { await F.updateDoc(F.doc(db, 'users', state.user.uid), { dogumGun: dg, dogumAy: da, dogumGoster: $('#dgos').checked }); toast('Kaydedildi'); }
+    const goster = $('#dgos').checked, uid = state.user.uid, b = F.writeBatch();
+    if (goster || !dg) {
+      b.update(F.doc(db, 'users', uid), { dogumGun: dg, dogumAy: da, dogumGoster: goster });
+      if (gizliDogum) b.delete(F.doc(db, 'gizli', uid));
+    } else {
+      b.update(F.doc(db, 'users', uid), { dogumGun: F.deleteField(), dogumAy: F.deleteField(), dogumGoster: false });
+      b.set(F.doc(db, 'gizli', uid), { dogumGun: dg, dogumAy: da });
+    }
+    try { await b.commit(); gizliDogum = goster || !dg ? null : { dogumGun: dg, dogumAy: da }; toast('Kaydedildi'); }
     catch (x) { $('#d-err').textContent = 'Kaydedilemedi.'; }
+  });
+  $('#f-hsil').addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = e.target.querySelector('button');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin? Geri alınamaz'; return; }
+    try { await hesap.hesapSil(null, $('#hs-pin').value.trim()); toast('Hesabın silindi'); await A.signOut(auth).catch(() => { }); location.hash = '#profil'; location.reload(); }
+    catch (x) { $('#hs-err').textContent = x.message || 'Silinemedi.'; b.dataset.sure = ''; b.textContent = 'Hesabımı kalıcı olarak sil'; }
   });
   $('#f-pin').addEventListener('submit', async e => {
     e.preventDefault();

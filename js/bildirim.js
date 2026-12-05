@@ -9,6 +9,13 @@ const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob(
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
+// Sunucuya tarayıcı bilgisinin tamamı değil, sadece "iPhone · Safari" gibi kısa bir etiket gider
+function cihazEtiketi(ua = navigator.userAgent) {
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+  const tr = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA?\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return [os, tr].filter(Boolean).join(' · ');
+}
+
 // Bu cihazda bildirimlerin durumu: 'acik', 'kapali', 'engelli', 'ios-ana-ekran', 'desteklenmiyor', 'ayar-yok'
 export function durum() {
   if (!ready) return 'ayar-yok';
@@ -30,7 +37,7 @@ export async function bildirimAc() {
   const reg = await navigator.serviceWorker.ready;
   let ab = await reg.pushManager.getSubscription();
   if (!ab) ab = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(anahtar) });
-  await hesap.abone(ab.toJSON(), navigator.userAgent.slice(0, 150));
+  await hesap.abone(ab.toJSON(), cihazEtiketi());
   try { localStorage.setItem('hp-push-adres', ab.endpoint); } catch (e) { }
   return 'acik';
 }
@@ -49,7 +56,7 @@ export async function aboneligiTazele() {
   if (durum() !== 'acik') return;
   try {
     const ab = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
-    if (ab) await hesap.abone(ab.toJSON(), navigator.userAgent.slice(0, 150));
+    if (ab) await hesap.abone(ab.toJSON(), cihazEtiketi());
     else localStorage.removeItem('hp-push-adres');
   } catch (e) { }
 }
