@@ -139,7 +139,9 @@ export function yazIzni(ben, yol, once, sonra) {
   if ((m = eslesir(yol, 'katilim/*/kisiler/*'))) {
     const kim = ben.uid === m[1] || yonetici;
     if (sil) return onayli && kim;
-    return onayli && kim && sadece(sonra, ['durum', 'masa', 't']) && ['evet', 'hayir'].includes(sonra.durum);
+    const ots = sonra.oturumlar;
+    return onayli && kim && sadece(sonra, ['durum', 'oturumlar', 'masa', 't']) && (['evet', 'hayir'].includes(sonra.durum) || (sonra.durum === null && ots !== undefined))
+      && (ots === undefined || (nesne(ots) && Object.keys(ots).length <= 10 && Object.entries(ots).every(([k, v]) => k.length <= 200 && ['evet', 'hayir'].includes(v))));
   }
   if (eslesir(yol, 'degisiklikler/*')) {
     if (guncelle) return yonetici && d().every(k => k === 'durum');

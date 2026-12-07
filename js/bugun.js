@@ -1,6 +1,6 @@
 // "Bugün" kartı: takvimin en üstünde kişinin bugünkü ve bir sonraki iş günündeki işleri.
 // Anlatıcılık, sınav gözetmenliği, seminer (1 hafta içinde) ve uygulama katılım sorusu tek yerde.
-import { $, esc, state, onState, toast, konuId } from './util.js';
+import { $, esc, state, onState, toast, konuId, oturumDurumu, oturumCevabi } from './util.js';
 import { ready, db, F } from './veri.js';
 import { anlaticiKaydi, onAnlaticiDegis } from './anlatici.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, onGozetmenDegis, oturumMetni, gozetmenFormu } from './gozetmen.js';
@@ -19,7 +19,7 @@ function gunler() {
 }
 const gunAdi = g => { const [b, s] = gunler(); if (g === b) return 'Bugün'; const d = parse(g); const yarin = new Date(); yarin.setDate(yarin.getDate() + 1); return g === iso(yarin) ? 'Yarın' : GUN[d.getDay()]; };
 
-let EV = [], katilim = null, katGun = null, unsubK = null;
+let EV = [], katilim = null, katGun = null, unsubK = null, bgOturumlar = [];
 
 function katilimDinle(gun) {
   if (gun === katGun) return;
@@ -63,7 +63,12 @@ function render() {
   const uyg = EV.filter(e => e.k === 'U' && e.date === sg);
   katilimDinle(uyg.length ? sg : null);
   let soru = '';
-  if (uyg.length && state.profile?.masa) {
+  const otl = [...new Map(uyg.map(e => [konuId(e.s, e.topic), { k: konuId(e.s, e.topic), s: e.s, topic: e.topic }])).values()];
+  bgOturumlar = otl.map(o => o.k);
+  if (otl.length > 1 && state.profile?.masa) {
+    soru = `<div class="bg-soru" style="display:block"><span>🔬 <b>${gunAdi(sg)}</b> ${otl.length} uygulama var. Hangilerine katılacaksın? <span class="note">Masa ${esc(katilim?.masa ?? state.profile.masa)}</span></span>
+      ${otl.map(o => { const d = oturumDurumu(katilim, o.k); return `<div class="bg-ot"><span><b>${esc(o.s)}</b> · ${esc(o.topic)}</span><span class="acts"><button class="btn${d === 'evet' ? '' : ' sec'} kucuk" data-bkat="evet" data-bot="${esc(o.k)}">${d === 'evet' ? '✓ ' : ''}Katılacağım</button><button class="btn${d === 'hayir' ? '' : ' sec'} kucuk" data-bkat="hayir" data-bot="${esc(o.k)}">${d === 'hayir' ? '✓ ' : ''}Katılmayacağım</button></span></div>`; }).join('')}</div>`;
+  } else if (uyg.length && state.profile?.masa) {
     const d = katilim?.durum;
     soru = `<div class="bg-soru"><span>🔬 <b>${gunAdi(sg)}</b> uygulama var (${[...new Set(uyg.map(e => e.s))].map(esc).join(', ')}). Katılacak mısın? <span class="note">Masa ${esc(katilim?.masa ?? state.profile.masa)}</span></span>
       <span class="acts"><button class="btn${d === 'evet' ? '' : ' sec'} kucuk" data-bkat="evet">${d === 'evet' ? '✓ ' : ''}Katılacağım</button><button class="btn${d === 'hayir' ? '' : ' sec'} kucuk" data-bkat="hayir">${d === 'hayir' ? '✓ ' : ''}Katılmayacağım</button></span></div>`;
@@ -88,7 +93,9 @@ export function initBugun(onEventsFn) {
     const kn = e.target.closest('[data-bkonu]'); if (kn) { const ev = EV.find(x => x.id === kn.dataset.bkonu); if (ev) konuFormu(ev); return; }
     const kt = e.target.closest('[data-bkat]'); if (!kt || !katGun) return;
     try {
-      await F.setDoc(F.doc(db, 'katilim', katGun, 'kisiler', state.user.uid), { durum: kt.dataset.bkat, masa: kt.dataset.bkat === 'hayir' ? null : (katilim?.masa ?? null), t: F.serverTimestamp() });
+      const veri = kt.dataset.bot ? oturumCevabi(katilim, kt.dataset.bot, kt.dataset.bkat, bgOturumlar)
+        : { durum: kt.dataset.bkat, masa: kt.dataset.bkat === 'hayir' ? null : (katilim?.masa ?? null) };
+      await F.setDoc(F.doc(db, 'katilim', katGun, 'kisiler', state.user.uid), { ...veri, t: F.serverTimestamp() });
       toast(kt.dataset.bkat === 'evet' ? 'Katılacağın kaydedildi' : 'Katılmayacağın kaydedildi');
     } catch (x) { console.error(x); toast('Kaydedilemedi'); }
   });

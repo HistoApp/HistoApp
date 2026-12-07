@@ -50,3 +50,18 @@ export const KOD_MIN = 6;
 export const adSade = ad => String(ad || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/i̇/g, 'i')
   .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]+/g, ' ').trim();
 export const girisKimligi = async ad => sha256('giris:' + adSade(ad));
+
+// Katılım: katilim/<gün>/kisiler/<uid> = { durum, oturumlar?: { <konuId>: 'evet'|'hayir' }, masa }
+// oturumlar yoksa durum o günün bütün uygulamaları için geçerlidir. Varsa her uygulamanın cevabı oradadır
+// (olmayan = cevapsız); durum da özet olur: birine katılıyorsa 'evet', hepsine hayırsa 'hayir', yoksa null.
+export const oturumDurumu = (k, konu) => k?.oturumlar ? (k.oturumlar[konu] ?? null) : (k?.durum ?? null);
+export function oturumCevabi(eski, konu, durum, konular) {
+  const oturumlar = {};
+  for (const k of konular) { const d = oturumDurumu(eski, k); if (d) oturumlar[k] = d; }
+  oturumlar[konu] = durum;
+  const hepsi = konular.map(k => oturumlar[k] ?? null);
+  const genel = hepsi.includes('evet') ? 'evet' : hepsi.every(d => d === 'hayir') ? 'hayir' : null;
+  // Hepsine aynı cevap verildiyse ayrı cevaplara gerek yok
+  const tek = genel && hepsi.every(d => d === genel);
+  return { durum: genel, ...(tek ? {} : { oturumlar }), masa: genel === 'hayir' ? null : (eski?.masa ?? null) };
+}

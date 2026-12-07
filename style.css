@@ -387,3 +387,6 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .sem-k.kaynak{opacity:.35}
 .sem-k.hedef{outline:3px dashed var(--sem);outline-offset:2px}
 .sem-k.hayalet{position:fixed;z-index:50;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25);transform:rotate(1.5deg);opacity:.95;margin:0}
+
+.ot-kat{margin:8px 0 0;align-items:center;gap:6px}
+.bg-ot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}

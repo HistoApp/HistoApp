@@ -1,4 +1,4 @@
-import { $, esc, state, onState, toast } from './util.js';
+import { $, esc, state, onState, toast, oturumDurumu, oturumCevabi } from './util.js';
 import { ready, db, F } from './veri.js';
 import { onEvents, setAnlatici } from './takvim.js';
 import { anlaticiDugmeleri, anlaticiTikla } from './anlatici.js';
@@ -58,7 +58,9 @@ function masaHtml(n) {
   const kisi = u => {
     const d = katilim[u.id]?.durum;
     const tasindi = katilim[u.id]?.masa != null && Number(u.masa) !== n;
-    return `<div class="${d === 'evet' ? 'ok' : 'mute'}">${esc(kisaAd(u.ad))}${d ? '' : ' · cevap yok'}${tasindi ? ' · bugün buraya geçti' : ''}</div>`;
+    const ots = oturumlar(), kismi = ots.length > 1 && d === 'evet' ? ots.filter(o => oturumDurumu(katilim[u.id], o.id) === 'evet') : null;
+    const sadece = kismi && kismi.length < ots.length ? ' · sadece ' + kismi.map(o => esc(o.s)).join(', ') : '';
+    return `<div class="${d === 'evet' ? 'ok' : 'mute'}">${esc(kisaAd(u.ad))}${d ? '' : ' · cevap yok'}${sadece}${tasindi ? ' · bugün buraya geçti' : ''}</div>`;
   };
   const cls = burada.some(u => katilim[u.id]?.durum === 'evet') ? 'dolu' : burada.length ? 'bekliyor' : 'bos';
   return `<div class="masa ${cls}">
@@ -83,13 +85,18 @@ function render() {
   h += ots.map(o => {
     const a = anlatici[o.id];
     const aAd = (a?.uid && ad(a.uid)) || a?.ad || '';
-    const aDurum = a?.uid && state.approved ? katilim[a.uid]?.durum : null;
+    const aDurum = a?.uid && state.approved ? oturumDurumu(katilim[a.uid], o.id) : null;
+    const benim = state.approved ? oturumDurumu(katilim[state.user?.uid], o.id) : null;
+    const ayri = state.approved && ots.length > 1 ? `<div class="acts ot-kat"><span class="note">Bu uygulamaya:</span>
+      <button class="btn kucuk${benim === 'evet' ? '' : ' sec'}" data-odurum="evet" data-ot="${esc(o.id)}">${benim === 'evet' ? '✓ ' : ''}Katılıyorum</button>
+      <button class="btn kucuk${benim === 'hayir' ? ' del' : ' sec'}" data-odurum="hayir" data-ot="${esc(o.id)}">${benim === 'hayir' ? '✓ ' : ''}Katılamıyorum</button></div>` : '';
     return `<div class="ev ${o.c === 'dis' ? 'kDU' : 'kU'}" style="grid-template-columns:minmax(0,1fr)">
       <div><div class="meta"><span class="c">${esc(o.s)}</span><span class="kind">Uygulama</span></div>
       <div class="topic">${esc(o.topic)}</div>
       <div class="who">${o.saatler.map(esc).join(' · ')}${o.who ? ' · Öğretim üyesi: ' + esc(o.who) : ''}</div>
       <div class="anl">${aAd ? `Anlatıcı: <b>${esc(aAd)}</b>${aDurum === 'hayir' ? ' <span class="pill wait">gelemiyor</span>' : aDurum === 'evet' ? ' <span class="pill">onayladı</span>' : ''}` : '<span class="mute">Anlatıcı belirlenmedi</span>'}</div>
       ${anlaticiDugmeleri({ s: o.s, topic: o.topic, date: gun })}
+      ${ayri}
       ${tahtaDugmeleri(o.s, o.topic)}</div>
     </div>`;
   }).join('');
@@ -100,10 +107,15 @@ function render() {
   const evet = users.filter(u => katilim[u.id]?.durum === 'evet').length, hayir = users.filter(u => katilim[u.id]?.durum === 'hayir').length;
   const masasiz = users.filter(u => etkinMasa(u) == null && katilim[u.id]?.durum !== 'hayir');
   h += `<div class="katil">
-      <div><b>Bu güne katılıyor musun?</b> <span class="note">${me?.durum === 'evet' ? 'Katılıyorum dedin.' : me?.durum === 'hayir' ? 'Katılamıyorum dedin.' : 'Henüz cevap vermedin.'}</span></div>
+      ${(() => {
+        const cok = ots.length > 1, ayriVar = cok && me?.oturumlar;
+        const ozet = !me?.durum ? 'Henüz cevap vermedin.' : ayriVar ? 'Katılacakların: ' + (ots.filter(o => oturumDurumu(me, o.id) === 'evet').map(o => esc(o.s)).join(', ') || 'hiçbiri') + '.' : me.durum === 'evet' ? (cok ? 'Hepsine katılıyorum dedin.' : 'Katılıyorum dedin.') : (cok ? 'Hiçbirine katılamıyorum dedin.' : 'Katılamıyorum dedin.');
+        const tumEvet = me?.durum === 'evet' && !ayriVar, tumHayir = me?.durum === 'hayir' && !ayriVar;
+        return `<div><b>${cok ? `Bu gün ${ots.length} uygulama var.` : 'Bu güne katılıyor musun?'}</b> <span class="note">${ozet}${cok ? ' Her uygulama için ayrı ayrı da seçebilirsin.' : ''}</span></div>
       <div class="acts" style="margin:8px 0 0">
-        <button class="btn${me?.durum === 'evet' ? '' : ' sec'}" data-durum="evet">Katılıyorum</button>
-        <button class="btn${me?.durum === 'hayir' ? ' del' : ' sec'}" data-durum="hayir">Katılamıyorum</button>
+        <button class="btn${tumEvet ? '' : ' sec'}" data-durum="evet">${cok ? 'Hepsine katılıyorum' : 'Katılıyorum'}</button>
+        <button class="btn${tumHayir ? ' del' : ' sec'}" data-durum="hayir">${cok ? 'Hiçbirine katılamıyorum' : 'Katılamıyorum'}</button>`;
+      })()}
         ${me?.masa != null ? '<button class="btn sec" data-gec="kendi">Kendi masama dön</button>' : ''}
       </div>
       ${ben?.masa == null ? '<p class="note">Sabit bir masan yok. Katılıyorsan aşağıdan boş bir masa seç.</p>' : ''}
@@ -116,7 +128,13 @@ function render() {
 
 async function yaz(patch) {
   const uid = state.user.uid, eski = katilim[uid] || {};
-  const body = { durum: patch.durum ?? eski.durum ?? 'evet', masa: 'masa' in patch ? patch.masa : (eski.masa ?? null), t: F.serverTimestamp() };
+  let body;
+  if (patch.ot) body = { ...oturumCevabi(eski, patch.ot, patch.odurum, oturumlar().map(o => o.id)), t: F.serverTimestamp() };
+  else {
+    body = { durum: patch.durum ?? eski.durum ?? 'evet', masa: 'masa' in patch ? patch.masa : (eski.masa ?? null), t: F.serverTimestamp() };
+    // Masa değişikliğinde ayrı cevaplar korunur; "hepsine" düğmesinde silinir
+    if (!patch.durum && eski.oturumlar) body.oturumlar = eski.oturumlar;
+  }
   if (body.durum === 'hayir') body.masa = null;
   try { await F.setDoc(F.doc(db, 'katilim', gun, 'kisiler', uid), body); }
   catch (x) { console.error(x); toast('Kaydedilemedi'); }
@@ -128,6 +146,7 @@ async function onClick(e) {
   if (b.id === 'u-prev') return gunSec(gunler[Math.max(0, gunler.indexOf(gun) - 1)]);
   if (b.id === 'u-next') return gunSec(gunler[Math.min(gunler.length - 1, gunler.indexOf(gun) + 1)]);
   if (b.dataset.durum) return yaz({ durum: b.dataset.durum });
+  if (b.dataset.odurum) return yaz({ ot: b.dataset.ot, odurum: b.dataset.odurum });
   if (b.dataset.gec) {
     const n = b.dataset.gec === 'kendi' ? null : Number(b.dataset.gec);
     const ben = users.find(u => u.id === state.user.uid);
