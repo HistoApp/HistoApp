@@ -2,6 +2,7 @@ import { $, esc, state, onState, toast } from './util.js';
 import { ready, db, F } from './veri.js';
 import { onEvents, setAnlatici } from './takvim.js';
 import { anlaticiDugmeleri, anlaticiTikla } from './anlatici.js';
+import { tahtaDugmeleri, onTahtaDegis } from './tahta.js';
 
 export const MASA_SAYISI = 8;
 export const MASA_KAP = 2; // her masada en fazla 2 kişi
@@ -88,7 +89,8 @@ function render() {
       <div class="topic">${esc(o.topic)}</div>
       <div class="who">${o.saatler.map(esc).join(' · ')}${o.who ? ' · Öğretim üyesi: ' + esc(o.who) : ''}</div>
       <div class="anl">${aAd ? `Anlatıcı: <b>${esc(aAd)}</b>${aDurum === 'hayir' ? ' <span class="pill wait">gelemiyor</span>' : aDurum === 'evet' ? ' <span class="pill">onayladı</span>' : ''}` : '<span class="mute">Anlatıcı belirlenmedi</span>'}</div>
-      ${anlaticiDugmeleri({ s: o.s, topic: o.topic, date: gun })}</div>
+      ${anlaticiDugmeleri({ s: o.s, topic: o.topic, date: gun })}
+      ${tahtaDugmeleri(o.s, o.topic)}</div>
     </div>`;
   }).join('');
   if (!ready) { el.innerHTML = h; return; }
@@ -154,6 +156,7 @@ async function bekleyeniIsle() {
 }
 
 export function initUygulamalar() {
+  onTahtaDegis(render);
   $('#v-uygulama').addEventListener('click', onClick);
   onEvents(ev => {
     EV = ev;

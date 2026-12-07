@@ -202,7 +202,7 @@ export function initArsiv() {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-open]'); if (b) return openDetail(b.dataset.open);
     const sv = e.target.closest('[data-sanal]'); if (sv) { sanalSayfasi(sv.dataset.sanal); return; }
-    const a = e.target.closest('[data-arsivkod]'); if (a) { $('#q').value = a.dataset.arsivkod; $('#fd').value = ''; $('#fb').value = ''; $('#fs').value = ''; location.hash = 'arsiv'; render(); }
+    const a = e.target.closest('[data-arsivkod]'); if (a) { closeSheet(); $('#q').value = a.dataset.arsivkod; $('#fd').value = ''; $('#fb').value = ''; $('#fs').value = ''; location.hash = 'arsiv'; render(); }
   });
   $('#add').addEventListener('click', () => {
     if (state.approved) openForm(null);

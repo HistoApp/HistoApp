@@ -43,7 +43,7 @@ export function okuIzni(ben, yol, veri, tek = false) {
   if ((m = eslesir(yol, 'tokens/*'))) return false;
   if ((m = eslesir(yol, 'degisiklikler/*')) || (m = eslesir(yol, 'yoneticiDuyurulari/*'))) return y();
   for (const k of ['events/*', 'notices/*', 'anlaticilar/*', 'gozetmenler/*', 'sinavGruplari/*', 'sinavKagitlari/*',
-    'kuralar/*', 'labSorumlu/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*', 'ozelgunler/*']) if (eslesir(yol, k)) return g();
+    'kuralar/*', 'labSorumlu/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*', 'ozelgunler/*', 'tahtalar/*']) if (eslesir(yol, k)) return g();
   return false;
 }
 
@@ -146,6 +146,17 @@ export function yazIzni(ben, yol, once, sonra) {
     return sil && yonetici;
   }
   if (eslesir(yol, 'duyurular/*') || eslesir(yol, 'yoneticiDuyurulari/*')) return false;
+  // Uygulama tahtaları: bütün onaylı üyeler ekler, düzenler, siler
+  if (eslesir(yol, 'tahtalar/*')) {
+    if (!onayli) return false;
+    if (!sonra) return true;
+    const satirOk = r => nesne(r) && sadece(r, ['no', 'organ', 'yapilar']) && ['no', 'organ'].every(k => r[k] === undefined || (metin(r[k]) && r[k].length <= 60))
+      && (r.yapilar === undefined || (metin(r.yapilar) && r.yapilar.length <= 1500));
+    return sadece(sonra, ['baslik', 'konular', 'satirlar', 'guncelleyen', 't']) && metin(sonra.baslik) && sonra.baslik.trim().length > 0 && sonra.baslik.length <= 80
+      && Array.isArray(sonra.konular) && sonra.konular.length <= 20 && sonra.konular.every(k => metin(k) && k.length <= 200)
+      && Array.isArray(sonra.satirlar) && sonra.satirlar.length >= 1 && sonra.satirlar.length <= 40 && sonra.satirlar.every(satirOk)
+      && (sonra.guncelleyen === undefined || (metin(sonra.guncelleyen) && sonra.guncelleyen.length <= 80));
+  }
   if (eslesir(yol, 'preps/*')) {
     if (sil) return onayli;
     return onayli && metin(sonra.organ) && sonra.organ.length > 0;
