@@ -380,3 +380,10 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .tahta-kb{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tahta-y .ty.dk{margin:4px 0 2px calc(var(--g) * 18px);padding:3px 8px 3px 26px;border-radius:8px;background:color-mix(in srgb,#f5b800 20%,var(--kart));position:relative;font-weight:600}
 .tahta-y .ty.dk::before{content:'⚠';position:absolute;left:7px;top:3px}
+
+.sem-k.surukle{position:relative;padding-left:34px}
+.sem-k .tutamac{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:26px;height:44px;border:0;background:transparent;color:var(--mute);font-size:20px;cursor:grab;touch-action:none;border-radius:8px;-webkit-user-select:none;user-select:none}
+.sem-k .tutamac:active{cursor:grabbing;background:var(--line)}
+.sem-k.kaynak{opacity:.35}
+.sem-k.hedef{outline:3px dashed var(--sem);outline-offset:2px}
+.sem-k.hayalet{position:fixed;z-index:50;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25);transform:rotate(1.5deg);opacity:.95;margin:0}

@@ -99,7 +99,9 @@ function semKart(r) {
         <button class="btn sec" data-sx="atla" data-g="${esc(e.date)}">Bu hafta seminer yok</button>
         <button class="btn sec" data-sx="degistir" data-id="${esc(e.id)}">Yer değiştir</button>
         <button class="btn del" data-sx="cikar" data-id="${esc(e.id)}">Sıradan çıkar</button></div></details>`) : '';
-  return `<div class="sem-k${ben ? ' ben' : ''}${gecti ? ' gecti' : ''}${degistir === e.id ? ' secili' : ''}">
+  const surukle = state.admin && !gecti && !r.ek && !degistir && saliMi(e.date);
+  return `<div class="sem-k${ben ? ' ben' : ''}${gecti ? ' gecti' : ''}${degistir === e.id ? ' secili' : ''}${surukle ? ' surukle' : ''}" data-hedef="${surukle ? esc(e.date) : ''}" data-semid="${esc(e.id)}">
+    ${surukle ? '<button class="tutamac" type="button" aria-label="Tutup sürükle" title="Tutup başka bir sıraya sürükle">⠿</button>' : ''}
     <div class="sem-t"><b>${esc(kisa(e.date))}</b><span>${esc(gunAdi(e.date))}${e.t && e.t !== '09:30' ? ' ' + esc(e.t) : ''}</span></div>
     <div class="sem-ic">
       ${r.ek ? '<div class="note">Ek seminer · sıradan bağımsız</div>' : ''}
@@ -118,10 +120,10 @@ function render() {
   const el = $('#v-seminer'); if (!el) return;
   const s = satirlar(), gecmis = seminerler.filter(e => e.date < buSali()).reverse();
   el.innerHTML = `
-    <p class="note" style="margin:4px 0 12px">Seminerler her Salı 09:30'da. Histoloji sınavı olan, tatile denk gelen ya da "seminer yok" denen Salılar atlanır, sonraki seminerler gerektiği kadar kayar; arada boş Salı varsa kayma orada durur. Gerekirse sınav ya da tatil Salısında yine de seminer yapılabilir, başka bir güne de ek seminer eklenebilir.${state.admin ? '' : ' Değişiklik için yöneticiye yaz.'}</p>
+    <p class="note" style="margin:4px 0 12px">Seminerler her Salı 09:30'da. Histoloji sınavı olan, tatile denk gelen ya da "seminer yok" denen Salılar atlanır, sonraki seminerler gerektiği kadar kayar; arada boş Salı varsa kayma orada durur. Gerekirse sınav ya da tatil Salısında yine de seminer yapılabilir, başka bir güne de ek seminer eklenebilir.${state.admin ? ' Sırayı değiştirmek için seminerin solundaki ⠿ tutamacından tutup başka bir seminerin ya da boş bir Salının üstüne bırak.' : ''}${state.admin ? '' : ' Değişiklik için yöneticiye yaz.'}</p>
     ${degistir ? '<div class="banner">Yer değiştireceğin seminere dokun.</div>' : ''}
     <div class="sem-liste">${s.map(r => r.tur === 'sem' ? semKart(r)
-      : `<div class="sem-k bosluk"><div class="sem-t"><b>${esc(kisa(r.g))}</b><span>Salı</span></div>
+      : `<div class="sem-k bosluk"${r.tur === 'bos' && state.admin && r.g >= bugun() ? ` data-bos="${esc(r.g)}"` : ''}><div class="sem-t"><b>${esc(kisa(r.g))}</b><span>Salı</span></div>
           <div class="sem-ic">${r.tur === 'sinav' ? `📝 Histoloji sınavı · seminer yok` : r.tur === 'tatil' ? `🗓️ ${esc(r.neden)} · seminer yok` : r.tur === 'atla' ? `Seminer yok${r.neden ? ' · ' + esc(r.neden) : ''}` : 'Boş'}</div>
           <div class="sem-a">${state.admin && r.g >= bugun() && !degistir ? (r.tur === 'atla' ? `<button class="linkbtn" data-sx="geri" data-g="${esc(r.g)}">Geri al</button>` : r.tur === 'sinav' || r.tur === 'tatil' ? `<button class="linkbtn" data-sx="zorla" data-g="${esc(r.g)}">Yine de seminer yap</button>` : r.tur === 'bos' ? `<button class="linkbtn" data-sx="cek" data-g="${esc(r.g)}">Sonrakileri buraya çek</button>` : '') : ''}</div></div>`).join('') || '<p class="note">Yaklaşan seminer yok.</p>'}</div>
     ${state.admin && !degistir ? '<button class="btn" data-sx="ekle" style="margin-top:12px">+ Seminer ekle</button>' : ''}
@@ -251,7 +253,49 @@ async function onClick(ev) {
   } catch (err) { console.error(err); toast('İşlem yapılamadı'); }
 }
 
+// ---- Sürükle-bırak (yönetici): bir seminer kartını tutamacından tutup başka bir seminerin üstüne bırak ----
+// Seminerin üstüne bırakınca sıra yeniden dizilir (aradakiler birer basamak kayar, tarihler aynı kalır);
+// boş bir Salıya bırakınca seminer doğrudan o güne taşınır.
+function yenidenDiz(id, hedefTarih) {
+  const sira = seminerler.filter(e => e.date >= bugun() && saliMi(e.date)).sort((a, b) => a.date.localeCompare(b.date));
+  const tarihler = sira.map(e => e.date);
+  const i = sira.findIndex(e => e.id === id), j = sira.findIndex(e => e.date === hedefTarih);
+  if (i < 0 || j < 0 || i === j) return [];
+  const yeni = sira.slice(); const [x] = yeni.splice(i, 1); yeni.splice(j, 0, x);
+  return yeni.map((e, k) => [e, tarihler[k]]).filter(([e, g]) => e.date !== g);
+}
+function surukleBaslat(ev, kart) {
+  ev.preventDefault();
+  const id = kart.dataset.semid, r0 = kart.getBoundingClientRect();
+  const hayalet = kart.cloneNode(true); hayalet.classList.add('hayalet');
+  Object.assign(hayalet.style, { width: r0.width + 'px', left: r0.left + 'px', top: r0.top + 'px' });
+  document.body.appendChild(hayalet); kart.classList.add('kaynak');
+  const dy0 = ev.clientY - r0.top; let hedef = null, sonY = ev.clientY, kaydir = 0;
+  const bul = y => {
+    hayalet.style.display = 'none'; const el = document.elementFromPoint(r0.left + r0.width / 2, y); hayalet.style.display = '';
+    return el?.closest('[data-hedef]:not(.kaynak), [data-bos]');
+  };
+  const isaretle = h => { if (hedef === h) return; hedef?.classList.remove('hedef'); hedef = h; hedef?.classList.add('hedef'); };
+  const hareket = e => {
+    sonY = e.clientY; hayalet.style.top = (e.clientY - dy0) + 'px'; isaretle(bul(e.clientY));
+    kaydir = e.clientY < 80 ? -12 : e.clientY > innerHeight - 110 ? 12 : 0;
+  };
+  const dongu = setInterval(() => { if (kaydir) { scrollBy(0, kaydir); isaretle(bul(sonY)); } }, 16);
+  const bitir = async () => {
+    clearInterval(dongu); removeEventListener('pointermove', hareket); removeEventListener('pointerup', bitir); removeEventListener('pointercancel', bitir);
+    hayalet.remove(); kart.classList.remove('kaynak'); const h = hedef; isaretle(null);
+    if (!h) return;
+    const e = seminerler.find(x => x.id === id); if (!e) return;
+    try {
+      if (h.dataset.bos) { await uygula([[e, h.dataset.bos]]); toast(`${e.who} → ${tamTarih(h.dataset.bos)}`); }
+      else { const n = await uygula(yenidenDiz(id, h.dataset.hedef)); if (n) toast(`${e.who} ${tamTarih(h.dataset.hedef)} tarihine alındı, ${n - 1} seminer kaydı`); }
+    } catch (x) { console.error(x); toast('Taşınamadı'); }
+  };
+  addEventListener('pointermove', hareket); addEventListener('pointerup', bitir); addEventListener('pointercancel', bitir);
+}
+
 export function initSeminer() {
+  $('#v-seminer').addEventListener('pointerdown', e => { const t = e.target.closest('.tutamac'); if (t) surukleBaslat(e, t.closest('.sem-k')); });
   onOzelGun(() => render());
   onEvents(ev => {
     seminerler = ev.filter(e => e.k === 'M').sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')));
