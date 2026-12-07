@@ -49,9 +49,9 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
 // Sunan kişiye gönderilmez; o zaten "yarın seminerin var" hatırlatmasını alıyor.
 export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
   const gs = gunler(haftaBasi());
-  const atla = (await tekBelge(env, 'config/seminer'))?.atla || {}, oz = await ozelGunler(env);
+  const ayar = (await tekBelge(env, 'config/seminer')) || {}, atla = ayar.atla || {}, zorla = ayar.zorla || {}, oz = await ozelGunler(env);
   const sem = (await olaylar(env, gs[0], gs[4]))
-    .filter(e => e.k === 'M' && !bosKonu(e.topic) && !atla[e.date] && !tatilMi(e.date, oz))
+    .filter(e => e.k === 'M' && !bosKonu(e.topic) && !atla[e.date] && (zorla[e.date] || !tatilMi(e.date, oz)))
     .sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')));
   if (!sem.length) return { gonderilen: 0, not: 'konusu belli seminer yok' };
   const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.seminer !== false));

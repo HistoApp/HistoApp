@@ -18,13 +18,19 @@ const sonrakiSali = s => { const d = parse(s); d.setDate(d.getDate() + ((2 - d.g
 const buSali = () => sonrakiSali(bugun());
 const pzt = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
 
-let seminerler = [], sinavGunleri = new Map(), atla = {}, kayan = {}, users = [];
+let seminerler = [], sinavGunleri = new Map(), atla = {}, kayan = {}, zorla = {}, users = [];
+const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const gunAdi = s => GUN[parse(s).getDay()];
+const saliMi = s => parse(s).getDay() === 2;
+// Ayar belgesi: atla (seminer yok), kayan (kaydırılanlar), zorla (sınav/tatil olsa da seminer yapılacak Salılar)
+export const zorlaMi = g => !!zorla[g];
+const ayarYaz = (yeni = {}) => F.setDoc(F.doc(db, 'config', 'seminer'), { atla, kayan, zorla, ...yeni });
 let degistir = null, gecmisAcik = false, unsub = null;
 
 const sinavMi = g => sinavGunleri.has(g);
 // Tatile denk gelen Salı (ör. bayramın 1. günü) da sınav günü gibi atlanır
 const tatil = g => gunNotu(g).find(x => x.tur === 'tatil');
-const uygun = g => !sinavMi(g) && !atla[g] && !tatil(g);
+const uygun = g => !atla[g] && (!!zorla[g] || (!sinavMi(g) && !tatil(g)));
 
 // fromDate'ten (dahil) başlayarak uygun Salıları sırayla verir
 function uygunSalilar(fromDate, adet) {
@@ -71,13 +77,15 @@ function satirlar() {
   const out = [];
   for (let g = bas; g <= son; g = gunEkle(g, 7)) {
     const sem = seminerler.filter(e => e.date === g);
-    if (sem.length) sem.forEach(e => out.push({ g, tur: 'sem', e, cakisma: sinavMi(g) ? 'Bu Salı histoloji sınavı var' : tatil(g) ? `Bu Salı tatil (${tatil(g).ad})` : atla[g] ? `Bu Salı seminer yok olarak işaretli${atla[g] !== true ? ' (' + atla[g] + ')' : ''}` : '' }));
+    if (sem.length) sem.forEach(e => out.push({ g, tur: 'sem', e, zorla: !!zorla[g] && (sinavMi(g) || !!tatil(g)), cakisma: zorla[g] ? '' : sinavMi(g) ? 'Bu Salı histoloji sınavı var' : tatil(g) ? `Bu Salı tatil (${tatil(g).ad})` : atla[g] ? `Bu Salı seminer yok olarak işaretli${atla[g] !== true ? ' (' + atla[g] + ')' : ''}` : '' }));
     else if (sinavMi(g)) out.push({ g, tur: 'sinav', neden: sinavGunleri.get(g) });
     else if (tatil(g)) out.push({ g, tur: 'tatil', neden: tatil(g).ad });
     else if (atla[g]) out.push({ g, tur: 'atla', neden: atla[g] === true ? '' : atla[g] });
     else out.push({ g, tur: 'bos' });
   }
-  return out;
+  // Salı dışındaki günlere eklenen seminerler (sıradan bağımsız, kaydırmadan etkilenmez)
+  seminerler.filter(e => e.date >= bas && !saliMi(e.date)).forEach(e => out.push({ g: e.date, tur: 'sem', e, ek: true }));
+  return out.sort((a, b) => a.g.localeCompare(b.g));
 }
 
 function semKart(r) {
@@ -92,8 +100,10 @@ function semKart(r) {
         <button class="btn sec" data-sx="degistir" data-id="${esc(e.id)}">Yer değiştir</button>
         <button class="btn del" data-sx="cikar" data-id="${esc(e.id)}">Sıradan çıkar</button></div></details>`) : '';
   return `<div class="sem-k${ben ? ' ben' : ''}${gecti ? ' gecti' : ''}${degistir === e.id ? ' secili' : ''}">
-    <div class="sem-t"><b>${esc(kisa(e.date))}</b><span>Salı</span></div>
+    <div class="sem-t"><b>${esc(kisa(e.date))}</b><span>${esc(gunAdi(e.date))}${e.t && e.t !== '09:30' ? ' ' + esc(e.t) : ''}</span></div>
     <div class="sem-ic">
+      ${r.ek ? '<div class="note">Ek seminer · sıradan bağımsız</div>' : ''}
+      ${r.zorla ? `<div class="note">${sinavMi(e.date) ? 'Sınav günü' : 'Tatil'} olmasına rağmen seminer var${state.admin && !gecti ? ` · <button class="linkbtn" data-sx="zorlageri" data-g="${esc(e.date)}">Geri al</button>` : ''}</div>` : ''}
       <div class="nm">${esc(e.who || 'Belirlenmedi')} ${ben ? '<span class="pill">Sen</span>' : ''} ${etiket}</div>
       <div class="${bosKonu(e.topic) ? 'mute' : ''}">${bosKonu(e.topic) ? 'Konu henüz yazılmadı' : esc(e.topic)}</div>
       ${danisman ? `<div class="note">Danışman: ${esc(danisman)}</div>` : ''}
@@ -108,13 +118,13 @@ function render() {
   const el = $('#v-seminer'); if (!el) return;
   const s = satirlar(), gecmis = seminerler.filter(e => e.date < buSali()).reverse();
   el.innerHTML = `
-    <p class="note" style="margin:4px 0 12px">Seminerler her Salı 09:30'da. Histoloji sınavı olan, tatile denk gelen ya da "seminer yok" denen Salılar atlanır, sonraki seminerler gerektiği kadar kayar; arada boş Salı varsa kayma orada durur.${state.admin ? '' : ' Değişiklik için yöneticiye yaz.'}</p>
+    <p class="note" style="margin:4px 0 12px">Seminerler her Salı 09:30'da. Histoloji sınavı olan, tatile denk gelen ya da "seminer yok" denen Salılar atlanır, sonraki seminerler gerektiği kadar kayar; arada boş Salı varsa kayma orada durur. Gerekirse sınav ya da tatil Salısında yine de seminer yapılabilir, başka bir güne de ek seminer eklenebilir.${state.admin ? '' : ' Değişiklik için yöneticiye yaz.'}</p>
     ${degistir ? '<div class="banner">Yer değiştireceğin seminere dokun.</div>' : ''}
     <div class="sem-liste">${s.map(r => r.tur === 'sem' ? semKart(r)
       : `<div class="sem-k bosluk"><div class="sem-t"><b>${esc(kisa(r.g))}</b><span>Salı</span></div>
           <div class="sem-ic">${r.tur === 'sinav' ? `📝 Histoloji sınavı · seminer yok` : r.tur === 'tatil' ? `🗓️ ${esc(r.neden)} · seminer yok` : r.tur === 'atla' ? `Seminer yok${r.neden ? ' · ' + esc(r.neden) : ''}` : 'Boş'}</div>
-          <div class="sem-a">${state.admin && r.g >= bugun() && !degistir ? (r.tur === 'atla' ? `<button class="linkbtn" data-sx="geri" data-g="${esc(r.g)}">Geri al</button>` : r.tur === 'bos' ? `<button class="linkbtn" data-sx="cek" data-g="${esc(r.g)}">Sonrakileri buraya çek</button>` : '') : ''}</div></div>`).join('') || '<p class="note">Yaklaşan seminer yok.</p>'}</div>
-    ${state.admin && !degistir ? '<button class="btn" data-sx="ekle" style="margin-top:12px">+ Sıranın sonuna ekle</button>' : ''}
+          <div class="sem-a">${state.admin && r.g >= bugun() && !degistir ? (r.tur === 'atla' ? `<button class="linkbtn" data-sx="geri" data-g="${esc(r.g)}">Geri al</button>` : r.tur === 'sinav' || r.tur === 'tatil' ? `<button class="linkbtn" data-sx="zorla" data-g="${esc(r.g)}">Yine de seminer yap</button>` : r.tur === 'bos' ? `<button class="linkbtn" data-sx="cek" data-g="${esc(r.g)}">Sonrakileri buraya çek</button>` : '') : ''}</div></div>`).join('') || '<p class="note">Yaklaşan seminer yok.</p>'}</div>
+    ${state.admin && !degistir ? '<button class="btn" data-sx="ekle" style="margin-top:12px">+ Seminer ekle</button>' : ''}
     ${gecmis.length ? `<button class="linkbtn" data-sx="gecmis" style="display:block;margin-top:8px">${gecmisAcik ? 'Geçmiş seminerleri gizle' : `Geçmiş seminerler (${gecmis.length})`}</button>
       ${gecmisAcik ? `<div class="sem-liste">${gecmis.map(e => semKart({ e })).join('')}</div>` : ''}` : ''}`;
 }
@@ -135,7 +145,7 @@ function atlaFormu(g) {
       const eski = atla; atla = yeni;
       const plan = ileriPlan(g);
       atla = eski;
-      await F.setDoc(F.doc(db, 'config', 'seminer'), { atla: yeni, kayan: { ...kayan, [g]: plan.map(([e]) => e.id) } });
+      await ayarYaz({ atla: yeni, kayan: { ...kayan, [g]: plan.map(([e]) => e.id) } });
       atla = yeni;
       const n = await uygula(plan); closeSheet(); toast(n ? `${n} seminer bir hafta kaydı` : 'Bu Salı boş geçildi');
     } catch (x) { console.error(x); toast('Kaydedilemedi'); }
@@ -145,8 +155,13 @@ function atlaFormu(g) {
 function ekleFormu() {
   const son = seminerler.filter(e => e.date >= bugun()).pop();
   const tarih = uygunSalilar(son ? gunEkle(son.date, 1) : bugun(), 1)[0];
-  sheet(`<div class="sh"><div><div class="date">${esc(tamTarih(tarih))} Salı 09:30</div><h3>Sıraya ekle</h3></div><button class="x" type="button" aria-label="Kapat">×</button></div>
+  sheet(`<div class="sh"><div><h3>Seminer ekle</h3></div><button class="x" type="button" aria-label="Kapat">×</button></div>
   <form id="ef">
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px">
+      <div><label for="e-tarih">Tarih</label><input id="e-tarih" type="date" required value="${esc(tarih)}"></div>
+      <div><label for="e-saat">Saat</label><input id="e-saat" type="time" required value="09:30"></div>
+    </div>
+    <p class="note" id="e-tnot" style="margin-top:2px">Sıranın sonundaki ilk uygun Salı.</p>
     <label for="e-kisi">Sunacak kişi</label>
     <select id="e-kisi"><option value="">Listeden seç…</option>${users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}">${esc(u.ad)}</option>`).join('')}<option value="-">Uygulamada kayıtlı değil</option></select>
     <div id="e-ad-k" class="hide"><label for="e-ad">Ad soyad</label><input id="e-ad" maxlength="60"></div>
@@ -156,16 +171,31 @@ function ekleFormu() {
     <div class="acts"><button class="btn" type="submit">Ekle</button><button class="btn sec" data-close type="button">Vazgeç</button></div>
   </form>`);
   $('#e-kisi').addEventListener('change', e => $('#e-ad-k').classList.toggle('hide', e.target.value !== '-'));
+  $('#e-tarih').addEventListener('input', e => {
+    const g = e.target.value; if (!g) return;
+    $('#e-tnot').textContent = !saliMi(g) ? `${gunAdi(g)} günü: sıradan bağımsız ek seminer olarak eklenir, kaydırmalardan etkilenmez.`
+      : seminerler.some(x => x.date === g) ? 'Bu Salıda zaten bir seminer var; ikisi aynı güne yazılır.'
+      : sinavMi(g) || tatil(g) ? `Bu Salı ${sinavMi(g) ? 'sınav' : 'tatil'} günü; yine de seminer yapılacak olarak işaretlenir.`
+      : atla[g] ? 'Bu Salı "seminer yok" olarak işaretli; işaret kaldırılır.' : 'Sıradaki bir Salı.';
+  });
   $('#ef').addEventListener('submit', async e => {
     e.preventDefault();
     const sec = $('#e-kisi').value, u = users.find(x => x.id === sec);
     const who = u ? u.ad : $('#e-ad').value.trim();
     if (!who) { $('#e-msg').textContent = 'Sunacak kişiyi seç.'; return; }
     const dan = $('#e-dan').value.trim(), topic = $('#e-konu').value.trim();
-    const ev = { s: 'Seminer', c: 'seminer', k: 'M', date: tarih, t: '09:30', who, topic: topic || 'Konu henüz belirlenmedi' };
+    const gun = $('#e-tarih').value, saat = $('#e-saat').value || '09:30';
+    if (!gun) { $('#e-msg').textContent = 'Tarih seç.'; return; }
+    const ev = { s: 'Seminer', c: 'seminer', k: 'M', date: gun, t: saat, who, topic: topic || 'Konu henüz belirlenmedi' };
     if (dan) ev.note = 'Danışman: ' + dan;
     if (u) ev.uid = u.id;
-    try { await F.addDoc(F.collection(db, 'events'), ev); closeSheet(); toast(`${tamTarih(tarih)} tarihine eklendi`); }
+    try {
+      if (saliMi(gun) && (sinavMi(gun) || tatil(gun) || atla[gun])) {
+        const yA = { ...atla }; delete yA[gun];
+        await ayarYaz({ atla: yA, zorla: sinavMi(gun) || tatil(gun) ? { ...zorla, [gun]: true } : zorla });
+      }
+      await F.addDoc(F.collection(db, 'events'), ev); closeSheet(); toast(`${tamTarih(gun)} ${gunAdi(gun)} tarihine eklendi`);
+    }
     catch (x) { console.error(x); $('#e-msg').textContent = 'Eklenemedi.'; }
   });
 }
@@ -203,8 +233,18 @@ async function onClick(ev) {
         plan = []; let bos = g;
         for (const id of ids) { const e = seminerler.find(x => x.id === id); if (!e) break; plan.push([e, bos]); bos = e.date; }
       } else plan = geriPlan(g);
-      await F.setDoc(F.doc(db, 'config', 'seminer'), { atla: yeni, kayan: yk });
+      await ayarYaz({ atla: yeni, kayan: yk });
       const n = await uygula(plan); toast(`Geri alındı${n ? `, ${n} seminer öne kaydı` : ''}`);
+    }
+    else if (x === 'zorla') {
+      // Sınav/tatil Salısı yine de seminer günü olur; sonraki seminerler buraya doğru çekilir
+      zorla = { ...zorla, [g]: true }; await ayarYaz();
+      const n = await uygula(geriPlan(g)); toast(`Bu Salı seminer yapılacak${n ? `, ${n} seminer öne kaydı` : ''}`);
+    }
+    else if (x === 'zorlageri') {
+      const plan = (() => { const y = { ...zorla }; delete y[g]; const eski = zorla; zorla = y; const p = ileriPlan(g); zorla = eski; return p; })();
+      zorla = { ...zorla }; delete zorla[g]; await ayarYaz();
+      const n = await uygula(plan); toast(`Geri alındı${n ? `, ${n} seminer kaydı` : ''}`);
     }
     else if (x === 'cek') { const n = await uygula(geriPlan(g)); toast(`${n} seminer öne kaydı`); }
     else if (x === 'kaydir') { const n = await uygula(ileriPlan(g)); toast(`${n} seminer kaydırıldı`); }
@@ -221,11 +261,11 @@ export function initSeminer() {
   $('#v-seminer').addEventListener('click', onClick);
   onState(s => {
     if (ready && s.approved && !unsub) {
-      const u1 = F.onSnapshot(F.doc(db, 'config', 'seminer'), q => { atla = q.exists() ? (q.data().atla || {}) : {}; kayan = q.exists() ? (q.data().kayan || {}) : {}; render(); }, () => { });
+      const u1 = F.onSnapshot(F.doc(db, 'config', 'seminer'), q => { atla = q.exists() ? (q.data().atla || {}) : {}; kayan = q.exists() ? (q.data().kayan || {}) : {}; zorla = q.exists() ? (q.data().zorla || {}) : {}; render(); }, () => { });
       const u2 = F.onSnapshot(F.collection(db, 'users'), q => { users = q.docs.map(d => ({ id: d.id, ...d.data() })); }, () => { });
       unsub = () => { u1(); u2(); };
     }
-    if (!s.approved && unsub) { unsub(); unsub = null; atla = {}; }
+    if (!s.approved && unsub) { unsub(); unsub = null; atla = {}; zorla = {}; }
     if (!$('#v-seminer').contains(document.activeElement)) render();
   });
 }

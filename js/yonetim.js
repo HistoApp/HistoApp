@@ -3,6 +3,7 @@ import { ready, db, F, hesap } from './veri.js';
 import { onEvents, ozelGunler, onOzelGun, gunNotu, etkinlikler } from './takvim.js';
 import { aralik as ozelAralik, diniTanimli, isaret as gunIsareti } from './ozelgunler.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';
+import { zorlaMi } from './seminer.js';
 import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, oturumMetni } from './gozetmen.js';
 
 const trAd = a => String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
@@ -61,7 +62,7 @@ function yapilacaklar() {
   const yeniDeg = degisiklik.filter(d => d.durum !== 'bakildi');
   const anlEksik = konular.filter(k => k.sonraki && k.sonraki <= sinir && !(anl[k.id] || {}).uid);
   const semEksik = seminerler.filter(e => e.date >= bugun && !e.uid);
-  const semCak = seminerler.filter(e => e.date >= bugun && (sinavG.has(e.date) || gunNotu(e.date).some(x => x.tur === 'tatil')));
+  const semCak = seminerler.filter(e => e.date >= bugun && !zorlaMi(e.date) && (sinavG.has(e.date) || gunNotu(e.date).some(x => x.tur === 'tatil')));
   // Önümüzdeki 60 günde tatile denk gelen dersler (fakülte programı tatili hesaba katmamış olabilir)
   const tatilDers = [...new Set(etkinlikler().filter(e => e.k !== 'M' && e.date >= bugun && e.date <= gunEkle(bugun, 60) && gunNotu(e.date).some(x => x.tur === 'tatil')).map(e => e.date))].sort();
   const yil = Number(gunEkle(bugun, 120).slice(0, 4)), diniEksik = !diniTanimli(yil);
