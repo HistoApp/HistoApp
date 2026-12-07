@@ -42,6 +42,7 @@ function yapilarHtml(metin) {
   return String(metin || '').split('\n').filter(l => l.trim()).map(l => {
     const girinti = Math.min(4, Math.floor((l.match(/^ */)[0].length) / 2));
     let t = l.trim().replace(/->/g, '→'), madde = false;
+    if (/^!\s*/.test(t)) return `<div class="ty dk" style="--g:${girinti}">${esc(t.replace(/^!\s*/, ''))}</div>`;
     if (/^[*-]\s+/.test(t)) { t = t.replace(/^[*-]\s+/, ''); madde = true; }
     return `<div class="ty${madde ? ' m' : ''}" style="--g:${girinti}">${esc(t)}</div>`;
   }).join('');
@@ -90,7 +91,7 @@ function duzenle(id, onKonu) {
       <details${id ? '' : ' open'}><summary>Hangi uygulamalarda önerilsin? (${(t.konular || []).length})</summary>
         <div class="cks ders-cks">${SINIF_SIRA.map(sn => { const d = KONULAR.filter(x => x.s === sn); return d.length ? `<div class="ders-g">${esc(sn)}</div>` + d.map(x => `<label><input type="checkbox" value="${esc(x.k)}"${(t.konular || []).includes(x.k) ? ' checked' : ''}> ${esc(x.topic)}</label>`).join('') : ''; }).join('')}</div>
       </details>
-      <p class="note">Görülecek yapılarda her satır bir madde: "* " ile madde başlat, alt madde için başa iki boşluk koy. "->" yazarsan ok (→) olur.</p>
+      <p class="note">Görülecek yapılarda her satır bir madde: "* " ile madde başlat, alt madde için başa iki boşluk koy. "->" yazarsan ok (→) olur. "!" ile başlayan satır sarı "dikkat" notu olarak görünür.</p>
       <div class="acts"><button class="btn">Kaydet</button>${id ? '<button type="button" class="btn del" data-tf="tahtasil">Tahtayı sil</button>' : ''}</div>
       <p class="err" id="tf-err"></p>
     </form>`);
@@ -104,6 +105,14 @@ async function kaydet(f) {
     if (id) await F.setDoc(F.doc(db, 'tahtalar', id), veri); else await F.addDoc(F.collection(db, 'tahtalar'), veri);
     toast('Tahta kaydedildi'); closeSheet();
   } catch (x) { console.error(x); $('#tf-err').textContent = 'Kaydedilemedi.'; }
+}
+
+const hazirBul = t => HAZIR.find(h => trLower(h.baslik) === trLower(t.baslik));
+const hazirFarkli = t => { const h = hazirBul(t); return !!h && JSON.stringify(h.satirlar) !== JSON.stringify((t.satirlar || []).map(r => ({ no: r.no, organ: r.organ, yapilar: r.yapilar }))); };
+async function hazirGuncelle(id, b) {
+  const t = TAHTALAR.find(x => x.id === id), h = t && hazirBul(t); if (!h) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
+  try { await F.updateDoc(F.doc(db, 'tahtalar', id), { satirlar: h.satirlar, guncelleyen: state.profile?.ad || '', t: F.serverTimestamp() }); toast('Tahta güncellendi'); } catch (x) { toast('Güncellenemedi'); }
 }
 
 async function hazirlariEkle() {
@@ -134,17 +143,19 @@ function render() {
     ${l.map(t => `<div class="card tahta-k" style="max-width:none">
       <div class="tahta-kb"><span><b>${esc(t.baslik)}</b><br><span class="note">${(t.konular || []).map(konuAdi).filter(Boolean).map(esc).join(' · ') || 'Bir uygulamaya bağlı değil'}</span></span>
         <span class="acts"><button class="btn sec" data-tahta-ac="${esc(t.id)}">Aç</button></span></div>
-      <p class="note" style="margin:6px 0 0">${(t.satirlar || []).map(r => esc(r.organ)).join(' · ')}</p></div>`).join('') || `<p class="note">${q ? 'Aramaya uyan tahta yok.' : 'Henüz tahta yok.'}</p>`}`;
+      <p class="note" style="margin:6px 0 0">${(t.satirlar || []).map(r => esc(r.organ)).join(' · ')}</p>
+      ${hazirFarkli(t) ? `<p class="note" style="margin:6px 0 0">Hazır içerikte ipuçlarıyla yeni bir sürüm var. <button class="linkbtn" data-tahta-guncelle="${esc(t.id)}">Güncelle</button> <span class="mute">(bu tahtada yaptığın değişikliklerin üzerine yazar)</span></p>` : ''}</div>`).join('') || `<p class="note">${q ? 'Aramaya uyan tahta yok.' : 'Henüz tahta yok.'}</p>`}`;
   if (odak) { const i = $('#tahta-ara'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 
 export function initTahta() {
   document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-tahta-ac],[data-tahta-yeni],[data-tahta-duzenle],[data-tahta-bagla],[data-tahta-hazir],[data-tf]'); if (!b) return;
+    const b = e.target.closest('[data-tahta-ac],[data-tahta-yeni],[data-tahta-duzenle],[data-tahta-bagla],[data-tahta-hazir],[data-tahta-guncelle],[data-tf]'); if (!b) return;
     if (b.dataset.tahtaAc) return goster(b.dataset.tahtaAc, b.dataset.konu);
     if ('tahtaYeni' in b.dataset) return duzenle(null, b.dataset.tahtaYeni || null);
     if (b.dataset.tahtaDuzenle) return duzenle(b.dataset.tahtaDuzenle);
     if ('tahtaHazir' in b.dataset) { b.disabled = true; return hazirlariEkle(); }
+    if (b.dataset.tahtaGuncelle) return hazirGuncelle(b.dataset.tahtaGuncelle, b);
     if (b.dataset.tahtaBagla) {
       const t = TAHTALAR.find(x => x.id === b.dataset.tahtaBagla); if (!t) return;
       try { await F.updateDoc(F.doc(db, 'tahtalar', t.id), { konular: [...new Set([...(t.konular || []), b.dataset.konu])] }); toast('Uygulamaya bağlandı'); closeSheet(); } catch (x) { toast('Bağlanamadı'); }
