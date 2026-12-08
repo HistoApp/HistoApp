@@ -23,7 +23,7 @@ export const HAZIR = [
   },
   {
     baslik: 'Üriner Sistem',
-    konuAdlari: [['Tıp D2', 'Üriner Sistem Histolojisi'], ['Diş D2', 'Ürogenital Sistem Histolojisi']],
+    konuAdlari: [['Tıp D2', 'Üriner Sistem Histolojisi']],
     satirlar: [
       { no: '28 (H&E)', organ: 'Böbrek', yapilar: '1) Kapsül\n2) Korteks\n  • Glomerül\n  • Bowman kapsülü (paryetal yaprak, visseral yaprak)\n  • Böbrek cisimciği (idrar ve damar kutbu)\n  • Proksimal kıvrıntılı tübüller\n  • Distal kıvrıntılı tübüller\n  • Makula densa (damar kutbunda)\n3) Medulla\n  • Toplayıcı tübüller\n  • Henle kulpu\n! Proksimal: fırçamsı kenar, pembe; distal: soluk, lümen geniş\n! İnce Henle kapillere benzer ama lümende eritrosit yok' },
       { no: '27 (H&E), 27-3 (Trikrom)', organ: 'Üreter', yapilar: '1) Tunika mukoza\n  • Çok katlı değişici epitel = ürotel\n  • Lamina propriya\n2) Tunika muskularis → içte longitudinal, dışta sirküler\n3) Tunika adventisya\n! Lümen yıldız şeklinde; submukoza yok\n! Duktus deferensten farkı: ürotel ve ince kas' },
@@ -42,3 +42,11 @@ export const HAZIR = [
     ]
   }
 ];
+
+// Diş D2 Ürogenital Sistem: Tıp tahtalarındaki üriner, erkek ve kadın genital satırlarının birleşimi
+const bul = b => HAZIR.find(h => h.baslik === b).satirlar;
+HAZIR.push({
+  baslik: 'Ürogenital Sistem (Diş)',
+  konuAdlari: [['Diş D2', 'Ürogenital Sistem Histolojisi']],
+  satirlar: [...bul('Üriner Sistem'), ...bul('Erkek Genital Sistem'), ...bul('Kadın Genital Sistem')]
+});
