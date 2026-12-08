@@ -7,7 +7,7 @@ import { onEvents } from './takvim.js';
 import { HAZIR } from './tahta-hazir.js';
 
 const SINIF_SIRA = ['Tıp D1', 'Tıp D2', 'Diş D1', 'Diş D2', 'Diş D3'];
-let TAHTALAR = [], KONULAR = [], unsub = null, ara = '';
+let TAHTALAR = [], KONULAR = [], unsub = null, ara = '', sinifF = (() => { try { return localStorage.getItem('hp-tahta-sinif') || 'all'; } catch (e) { return 'all'; } })();
 const dinleyen = new Set();
 export const onTahtaDegis = fn => dinleyen.add(fn);
 const haber = () => { dinleyen.forEach(f => f()); render(); };
@@ -132,6 +132,15 @@ function render() {
   const q = trLower(ara.trim());
   const l = TAHTALAR.filter(t => !q || trLower([t.baslik, ...(t.satirlar || []).flatMap(r => [r.no, r.organ, r.yapilar])].join(' ')).includes(q))
     .sort((a, b) => a.baslik.localeCompare(b.baslik, 'tr'));
+  // Tahtanın bağlı olduğu sınıflar (Tıp D1, Diş D2 …); bir tahta birden çok sınıfta görünebilir
+  const siniflari = t => [...new Set((t.konular || []).map(k => KONULAR.find(x => x.k === k)?.s).filter(Boolean))];
+  const kart = (t, sn) => `<div class="card tahta-k" style="max-width:none">
+      <div class="tahta-kb"><span><b>${esc(t.baslik)}</b><br><span class="note">${(t.konular || []).map(k => KONULAR.find(x => x.k === k)).filter(Boolean).filter(x => !sn || x.s === sn).map(x => esc(x.topic)).join(' · ') || 'Bir uygulamaya bağlı değil'}</span></span>
+        <span class="acts"><button class="btn sec" data-tahta-ac="${esc(t.id)}">Aç</button></span></div>
+      <p class="note" style="margin:6px 0 0">${(t.satirlar || []).map(r => esc(r.organ)).join(' · ')}</p>
+      ${hazirFarkli(t) ? `<p class="note" style="margin:6px 0 0">Hazır içerikte ipuçlarıyla yeni bir sürüm var. <button class="linkbtn" data-tahta-guncelle="${esc(t.id)}">Güncelle</button> <span class="mute">(bu tahtada yaptığın değişikliklerin üzerine yazar)</span></p>` : ''}</div>`;
+  const gruplar = [...SINIF_SIRA, ''].filter(sn => sinifF === 'all' || sn === sinifF)
+    .map(sn => ({ sn, l: l.filter(t => sn ? siniflari(t).includes(sn) : !siniflari(t).length) })).filter(g => g.l.length);
   const eksikHazir = HAZIR.filter(h => !TAHTALAR.some(t => trLower(t.baslik) === trLower(h.baslik)));
   const odak = document.activeElement?.id === 'tahta-ara';
   el.innerHTML = `<div class="card" style="max-width:none">
@@ -140,22 +149,20 @@ function render() {
       <div class="acts" style="margin-top:8px"><button class="btn" data-tahta-yeni="">+ Yeni tahta</button>${eksikHazir.length ? `<button class="btn sec" data-tahta-hazir>Örnek tahtaları ekle (${eksikHazir.length})</button>` : ''}</div>
       <input id="tahta-ara" type="search" placeholder="Organ, yapı ya da preparat no ara" value="${esc(ara)}" style="margin-top:10px">
     </div>
-    ${l.map(t => `<div class="card tahta-k" style="max-width:none">
-      <div class="tahta-kb"><span><b>${esc(t.baslik)}</b><br><span class="note">${(t.konular || []).map(konuAdi).filter(Boolean).map(esc).join(' · ') || 'Bir uygulamaya bağlı değil'}</span></span>
-        <span class="acts"><button class="btn sec" data-tahta-ac="${esc(t.id)}">Aç</button></span></div>
-      <p class="note" style="margin:6px 0 0">${(t.satirlar || []).map(r => esc(r.organ)).join(' · ')}</p>
-      ${hazirFarkli(t) ? `<p class="note" style="margin:6px 0 0">Hazır içerikte ipuçlarıyla yeni bir sürüm var. <button class="linkbtn" data-tahta-guncelle="${esc(t.id)}">Güncelle</button> <span class="mute">(bu tahtada yaptığın değişikliklerin üzerine yazar)</span></p>` : ''}</div>`).join('') || `<p class="note">${q ? 'Aramaya uyan tahta yok.' : 'Henüz tahta yok.'}</p>`}`;
+    <div class="chips" role="group" aria-label="Sınıf">${['all', ...SINIF_SIRA].map(sn => `<button class="chip" data-tsinif="${sn}" aria-pressed="${sinifF === sn}">${sn === 'all' ? 'Tümü' : sn}</button>`).join('')}</div>
+    ${gruplar.map(g => `<h3 class="tahta-grup">${g.sn ? esc(g.sn) : 'Bir uygulamaya bağlı olmayanlar'} <span class="note">· ${g.l.length}</span></h3>${g.l.map(t => kart(t, g.sn)).join('')}`).join('') || `<p class="note">${q ? 'Aramaya uyan tahta yok.' : 'Henüz tahta yok.'}</p>`}`;
   if (odak) { const i = $('#tahta-ara'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 
 export function initTahta() {
   document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-tahta-ac],[data-tahta-yeni],[data-tahta-duzenle],[data-tahta-bagla],[data-tahta-hazir],[data-tahta-guncelle],[data-tf]'); if (!b) return;
+    const b = e.target.closest('[data-tahta-ac],[data-tahta-yeni],[data-tahta-duzenle],[data-tahta-bagla],[data-tahta-hazir],[data-tahta-guncelle],[data-tsinif],[data-tf]'); if (!b) return;
     if (b.dataset.tahtaAc) return goster(b.dataset.tahtaAc, b.dataset.konu);
     if ('tahtaYeni' in b.dataset) return duzenle(null, b.dataset.tahtaYeni || null);
     if (b.dataset.tahtaDuzenle) return duzenle(b.dataset.tahtaDuzenle);
     if ('tahtaHazir' in b.dataset) { b.disabled = true; return hazirlariEkle(); }
     if (b.dataset.tahtaGuncelle) return hazirGuncelle(b.dataset.tahtaGuncelle, b);
+    if (b.dataset.tsinif) { sinifF = b.dataset.tsinif; try { localStorage.setItem('hp-tahta-sinif', sinifF); } catch (e) { } return render(); }
     if (b.dataset.tahtaBagla) {
       const t = TAHTALAR.find(x => x.id === b.dataset.tahtaBagla); if (!t) return;
       try { await F.updateDoc(F.doc(db, 'tahtalar', t.id), { konular: [...new Set([...(t.konular || []), b.dataset.konu])] }); toast('Uygulamaya bağlandı'); closeSheet(); } catch (x) { toast('Bağlanamadı'); }
