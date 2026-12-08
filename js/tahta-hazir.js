@@ -29,5 +29,16 @@ export const HAZIR = [
       { no: '27 (H&E), 27-3 (Trikrom)', organ: 'Üreter', yapilar: '1) Tunika mukoza\n  • Çok katlı değişici epitel = ürotel\n  • Lamina propriya\n2) Tunika muskularis → içte longitudinal, dışta sirküler\n3) Tunika adventisya\n! Lümen yıldız şeklinde; submukoza yok\n! Duktus deferensten farkı: ürotel ve ince kas' },
       { no: '26 (H&E)', organ: 'Mesane', yapilar: '1) Tunika mukoza\n  • Çok katlı değişici epitel = ürotel\n  • Lamina propriya\n2) Tunika muskularis → içte longitudinal, ortada sirküler, dışta longitudinal\n3) Tunika seroza / adventisya\n! Boş mesanede ürotel kalın, kubbe hücreleri belirgin' }
     ]
+  },
+  {
+    baslik: 'Ağız Boşluğu ve Tükürük Bezleri',
+    konuAdlari: [['Tıp D2', 'Ağız Boşluğu Histolojisi: Dişler, Dudaklar, Yanaklar, Damak, Dil ve Tükürük Bezi']],
+    satirlar: [
+      { no: '41 H-E', organ: 'Dudak', yapilar: '* Kıllı deri bölgesi\n  → Kıl folikülü\n  → Ter bezi\n  → Glandula sebasea (yağ bezleri)\n* Kırmızı bölge\n* Oral mukoza' },
+      { no: '43 H-E, 43-a Gümüşleme', organ: 'Dil', yapilar: '* Filiform papilla (ipliksi)\n* Foliat papilla (yapraksı)\n* Fungiform papilla (mantarsı)\n* Sirkumvallat papilla (von Ebner bezleri)\n* Çizgili kas tabakası' },
+      { no: '25 H-E', organ: 'Parotis (saf seröz)', yapilar: '* Kapsül\n* Septalar ve lob, lobüller\n* İntralobüler ve interlobüler kanallar\n* Seröz asinüs (zimojen granüller)' },
+      { no: '23 H-E', organ: 'Submandibular (mikst, seröz ağırlıklı)', yapilar: '* Kapsül\n* Septalar ve lob, lobüller\n* İntralobüler ve interlobüler kanallar\n* Seröz asinüs (zimojen granüller), müköz tübülüs' },
+      { no: '24 H-E', organ: 'Sublingual (mikst, müköz ağırlıklı)', yapilar: '* Kapsül\n* Septalar ve lob, lobüller\n* İntralobüler ve interlobüler kanallar\n* Seröz asinüs (zimojen granüller), müköz tübülüs' }
+    ]
   }
 ];
