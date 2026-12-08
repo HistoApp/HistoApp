@@ -391,3 +391,11 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .ot-kat{margin:8px 0 0;align-items:center;gap:6px}
 .bg-ot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .tahta-grup{margin:18px 2px 8px;font-size:18px}
+
+.snv-kagitlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.snv-kagit{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.snv-kb{font-weight:600;margin-bottom:4px}
+.snv-kagit ol{margin:0;padding-left:1.3em}.snv-kagit li{margin:6px 0;line-height:1.35}
+.snv-kagit li.vurgu{background:color-mix(in srgb,#f5b800 22%,var(--kart));border-radius:6px}
+.snv-sr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 52px 24px;gap:6px;align-items:center;margin-bottom:6px}
+.snv-sr input{min-width:0}

@@ -8,6 +8,7 @@ const tr = iso => iso.split('-').reverse().join('.');
 
 const KARTLAR = [
   { h: '#tahta', ikon: '📋', ad: 'Uygulama tahtaları', ac: 'Preparat no · organ · görülecek yapılar' },
+  { h: '#sinav', ikon: '📝', ad: 'Sınav arşivi', ac: 'Yaptığımız sınavlar ve sorulan sorular' },
   { h: '#quiz', ikon: '🔬', ad: 'Günün preparatı', ac: 'Yakından uzağa preparat tahmin oyunu' },
   { h: '#seminer', ikon: '🎤', ad: 'Seminer sırası', ac: 'Salı seminerleri, kaydırma ve yer değiştirme' },
   { h: '#kagit', ikon: '📄', ad: 'Sınav kâğıtları', ac: 'Uygulama sınavı soruları, cevap anahtarı, preparat listesi' },

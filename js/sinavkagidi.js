@@ -8,6 +8,8 @@ import { ready, db, F } from './veri.js';
 import { gozetmenliSinav, kanonik, oturumlar } from './gozetmen.js';
 import { preparatlar } from './arsiv.js';
 import { docx, indir } from './docx.js';
+import { docxMetni } from './docxoku.js';
+import { sinavCoz } from './sinavcoz.js';
 
 const KURUM = { tip: 'AYDIN ADNAN MENDERES ÜNİVERSİTESİ TIP FAKÜLTESİ HİSTOLOJİ VE EMBRİYOLOJİ ANABİLİM DALI', dis: 'AYDIN ADNAN MENDERES ÜNİVERSİTESİ DİŞ HEKİMLİĞİ FAKÜLTESİ HİSTOLOJİ VE EMBRİYOLOJİ ANABİLİM DALI' };
 const NOTLAR = {
@@ -106,6 +108,8 @@ function render() {
       <label for="kg-sinav">Sınav</label>
       <select id="kg-sinav">${liste.map(x => `<option value="${esc(x.id)}"${x.id === secili ? ' selected' : ''}>${x.tarih ? esc(x.tarih.split('-').reverse().join('.')) + ' · ' : ''}${esc(x.ad)}${kayitlar[x.id] ? ' ✓' : ''}</option>`).join('')}</select>
       <p class="note">${kayit ? `Son kaydeden: ${esc(kayit.kaydedenAd || '')}${kayit.zaman?.toDate ? ' · ' + esc(kayit.zaman.toDate().toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) : ''}` : 'Bu sınav için henüz kâğıt hazırlanmadı.'} Cevaplar sadece bölüm üyelerine görünür.</p>
+      <div class="acts" style="margin:8px 0"><label class="btn sec" style="cursor:pointer">📥 Word'den içe aktar<input type="file" class="kg-word" accept=".docx" multiple hidden></label></div>
+      <p class="note" style="margin-top:0">Hazırladığın ya da eski bir sınavın Word kâğıdını seç: sınav programdan, oturum saatten bulunur; sorular, puanlar ve cevaplar doldurulur. Dosya hiçbir yere yüklenmez.</p>
       <details class="kg-yeni"><summary>+ Takvimde olmayan bir sınav için kâğıt (ör. Diş bütünleme)</summary>
         <div class="kg-satir" style="grid-template-columns:1fr auto"><input id="kg-yeni-ad" placeholder="Ör. Diş Dönem 2 bütünleme"><select id="kg-yeni-fak"><option value="dis">Diş</option><option value="tip">Tıp</option></select></div>
         <div class="kg-satir" style="grid-template-columns:1fr auto;margin-top:6px"><input id="kg-yeni-tarih" type="date"><button type="button" class="btn sec" data-is="yeni">Oluştur</button></div>
@@ -286,6 +290,45 @@ async function onClick(e) {
   } catch (x) { console.error(x); toast('İşlem yapılamadı'); }
 }
 
+// ---- Word'den içe aktarma ----
+// Kağıttaki sınıf ve kurul adı programdaki sınavla eşleştirilir (aynı sınıf, kurul adının ilk kelimeleri, aynı saat);
+// her kağıt saatine göre ilgili oturuma yazılır. Kaydetmeden önce kontrol edilebilir.
+const sade = t => String(t || '').toLocaleLowerCase('tr');
+function sinavBul(c) {
+  const konu = sade(c.kurul.split('·').pop()).replace(/sistemleri?|ders kurulu/g, '').split(/\s+/).filter(w => w.length > 2).slice(0, 2);
+  if (!c.sinif || !konu.length) return null;
+  const bugun = new Date().toISOString().slice(0, 10);
+  const l = olaylar.filter(e => e.s === c.sinif && konu.every(w => sade(e.topic).includes(w)) && (!c.saat || e.t === c.saat));
+  const once = l.filter(e => e.date <= bugun).sort((a, b) => b.date.localeCompare(a.date));
+  return (once[0] || l.sort((a, b) => a.date.localeCompare(b.date))[0]) || null;
+}
+export async function wordIceAktar(dosyalar) {
+  const kagitlar = [];
+  for (const d of dosyalar) {
+    try { const c = sinavCoz(await docxMetni(d)); if (!c.sorular.length) throw new Error('soru bulunamadı'); kagitlar.push(c); }
+    catch (x) { console.error(x); toast(`${d.name}: okunamadı (${x.message})`); }
+  }
+  if (!kagitlar.length) return;
+  if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Yine de içe aktarılsın mı?')) return;
+  const e = sinavBul(kagitlar[0]), uyari = [];
+  if (e) { secili = kanonik(e.id); taslak = null; }
+  else uyari.push('programda eşleşen sınav bulunamadı, şu an seçili kâğıda eklendi');
+  location.hash = 'kagit'; render();
+  if (!taslak) { toast('Önce bir sınav seç'); return; }
+  const yeniMi = !kayitlar[secili];
+  for (const c of kagitlar) {
+    const saat = (c.saat || '').replace(':', '.');
+    const sorular = c.sorular.map(q => ({ metin: buyuk(q.soru), puan: q.puan ?? 1, cevap: buyuk(q.cevap), prep: '', altTip: '', altlar: [] }));
+    let o = taslak.oturumlar.find(x => x.saat === saat) || (!saat && taslak.oturumlar.find(x => !x.sorular.length));
+    if (!o) { o = { saat, sorular: [] }; taslak.oturumlar.push(o); }
+    if (o.sorular.length) uyari.push(`${o.saat || 'oturum'} sorularının üzerine yazıldı`);
+    o.sorular = sorular;
+  }
+  if (yeniMi && kagitlar[0].notlar.length) taslak.notlar = kagitlar[0].notlar.map(buyuk).map((n, i) => /^NOT\s*\d/.test(n) ? n : `NOT ${i + 1}: ${n}`).join('\n');
+  isaretle(); render();
+  toast(`${kagitlar.length} kâğıt içe aktarıldı${uyari.length ? ' (' + uyari.join('; ') + ')' : ''}. Kontrol edip Kaydet'e bas.`);
+}
+
 export const sinavKagidiAc = evId => { secili = kanonik(evId); taslak = null; degisti = false; location.hash = 'kagit'; render(); };
 
 export function initSinavKagidi(onEventsFn) {
@@ -294,6 +337,7 @@ export function initSinavKagidi(onEventsFn) {
   el.addEventListener('input', onInput);
   el.addEventListener('click', onClick);
   el.addEventListener('change', e => {
+    if (e.target.classList.contains('kg-word') && e.target.files.length) { wordIceAktar([...e.target.files]); e.target.value = ''; return; }
     if (e.target.classList.contains('kg-kalip') && e.target.value) {
       const kutu = e.target.closest('[data-a]') || e.target.closest('.kg-alan'), ta = kutu.querySelector(':scope > textarea');
       ta.value = e.target.value; e.target.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true }));
