@@ -43,6 +43,8 @@ const puanYazi = p => String(p ?? '').replace('.', ',');
 const egitimYili = iso => { const [y, m] = iso.split('-').map(Number); return m >= 8 ? `${y}/${y + 1}` : `${y - 1}/${y}`; };
 
 let olaylar = [], kayitlar = {}, secili = null, taslak = null, degisti = false, unsub = null;
+// Ekranda açık olan oturum sekmesi ve ayrıntıları (⋯) açılmış sorular
+let aktifOt = 0; const acik = new Set();
 
 function varsayilan(evId) {
   const ots = oturumlar(evId), e = ots[0];
@@ -74,25 +76,29 @@ function sinavListesi() {
   return liste.sort((a, b) => (a.tarih || '9').localeCompare(b.tarih || '9'));
 }
 
+// Bir soru: tek satır (soru · cevap · puan · ⋯). Preparat, alt sorular ve sıralama ⋯ içinde.
 function soruHtml(s, oi, si) {
-  const alt = s.altlar?.length > 0;
-  return `<div class="kg-soru" data-o="${oi}" data-s="${si}">
-    <div class="kg-no">${si + 1}.</div>
-    <div class="kg-alan">
-      <textarea data-k="metin" rows="2" aria-label="Soru" placeholder="${alt ? 'Öncül / giriş cümlesi (boş bırakılabilir)' : 'Soru'}">${esc(s.metin)}</textarea>
-      ${kalipSec()}
-      ${alt ? s.altlar.map((a, ai) => `<div class="kg-alt" data-a="${ai}">
-        <div class="kg-alt-bas"><b>${esc(altEtiket(s, ai))}</b>${s.altTip === 'numara' ? '<span class="note">numaralı bölge</span>' : ''}<button type="button" class="linkbtn" data-is="alt-sil" aria-label="Sil">×</button></div>
-        ${s.altTip === 'numara' ? '' : `<textarea data-k="altmetin" rows="2" placeholder="Alt soru">${esc(a.metin)}</textarea>${kalipSec()}`}
-        <div class="kg-satir"><label>Puan<input data-k="altpuan" value="${esc(puanYazi(a.puan))}" inputmode="decimal"></label><label>Cevap<input data-k="altcevap" value="${esc(a.cevap)}"></label></div>
-      </div>`).join('') : `<div class="kg-satir">
-        <label>Puan<input data-k="puan" value="${esc(puanYazi(s.puan))}" inputmode="decimal"></label>
-        <label>Cevap<input data-k="cevap" value="${esc(s.cevap)}"></label>
-      </div>`}
-      <div class="kg-alt-ekle">${!alt || s.altTip !== 'numara' ? `<button type="button" class="linkbtn" data-is="alt-harf">+ ${alt ? HARF[s.altlar.length] + ')' : 'A) B)'} alt soru</button>` : ''}${!alt || s.altTip === 'numara' ? `<button type="button" class="linkbtn" data-is="alt-numara">+ ${alt ? s.altlar.length + 1 + ' ---' : 'Numaralı bölge (1 --- 2 ---)'}</button>` : ''}</div>
+  const alt = s.altlar?.length > 0, ac = acik.has(oi + '-' + si);
+  return `<div class="kg-s${ac ? ' acik' : ''}" data-o="${oi}" data-s="${si}">
+    <b class="kg-no">${si + 1}.</b>
+    <input class="kg-metin" data-k="metin" list="kg-kaliplar" value="${esc(s.metin)}" placeholder="${alt ? 'Öncül cümle (boş bırakılabilir)' : 'Soru (yaz ya da listeden seç)'}" aria-label="Soru">
+    ${alt ? '' : `<input class="kg-cevap" data-k="cevap" value="${esc(s.cevap)}" placeholder="Cevap" aria-label="Cevap">
+    <input class="kg-puan" data-k="puan" value="${esc(puanYazi(s.puan))}" inputmode="decimal" aria-label="Puan" title="Puan">`}
+    <button type="button" class="kg-detay" data-is="detay" aria-label="Ayrıntılar" aria-expanded="${ac}">⋯</button>
+    ${alt ? `<div class="kg-altlar">${s.altlar.map((a, ai) => `<div class="kg-a" data-a="${ai}">
+      <b>${esc(altEtiket(s, ai))}</b>
+      ${s.altTip === 'numara' ? '' : `<input class="kg-ametin" data-k="altmetin" list="kg-kaliplar" value="${esc(a.metin)}" placeholder="Alt soru">`}
+      <input data-k="altcevap" value="${esc(a.cevap)}" placeholder="Cevap" aria-label="Cevap">
+      <input class="kg-puan" data-k="altpuan" value="${esc(puanYazi(a.puan))}" inputmode="decimal" aria-label="Puan">
+      <button type="button" class="linkbtn" data-is="alt-sil" aria-label="Alt soruyu sil">×</button></div>`).join('')}</div>` : ''}
+    ${ac ? `<div class="kg-ic">
       <label>Mikroskoptaki preparat<input data-k="prep" list="kg-prep" value="${esc(prepAd(s.prep))}" placeholder="Kod yaz, ör. 9-1"></label>
-    </div>
-    <div class="kg-dugme"><button type="button" class="linkbtn" data-is="yukari" aria-label="Yukarı">↑</button><button type="button" class="linkbtn" data-is="asagi" aria-label="Aşağı">↓</button><button type="button" class="linkbtn" data-is="sil" aria-label="Soruyu sil">×</button></div>
+      <div class="kg-ic-d">
+        ${!alt || s.altTip !== 'numara' ? `<button type="button" class="linkbtn" data-is="alt-harf">+ ${alt ? HARF[s.altlar.length] + ')' : 'A) B)'} alt soru</button>` : ''}
+        ${!alt || s.altTip === 'numara' ? `<button type="button" class="linkbtn" data-is="alt-numara">+ ${alt ? s.altlar.length + 1 + ' ---' : 'Numaralı bölge'}</button>` : ''}
+        <button type="button" class="linkbtn" data-is="yukari">↑ Yukarı</button><button type="button" class="linkbtn" data-is="asagi">↓ Aşağı</button>
+        <button type="button" class="linkbtn kg-sil" data-is="sil">Soruyu sil</button>
+      </div></div>` : ''}
   </div>`;
 }
 
@@ -123,23 +129,29 @@ function render() {
       <label>Sınav</label><input data-k="ust3" value="${esc(taslak.ust3)}">
       <label>Notlar (her satıra bir not; __iki alt çizgi__ arası altı çizili basılır)</label><textarea data-k="notlar" rows="5">${esc(taslak.notlar)}</textarea>
     </details>
-    ${taslak.oturumlar.map((o, oi) => `
-    <div class="card kg-oturum" style="max-width:none">
-      <div class="kg-bas"><h3>Başlangıç saati</h3><input data-o="${oi}" data-k="saat" value="${esc(o.saat)}" style="width:6em"><span class="pill">${o.sorular.length} soru · ${puanYazi(toplam(o))} puan</span>${taslak.oturumlar.length > 1 ? `<button type="button" class="linkbtn" data-is="oturum-sil" data-o="${oi}">Oturumu sil</button>` : ''}</div>
+    ${(() => {
+      if (aktifOt >= taslak.oturumlar.length) aktifOt = 0;
+      const oi = aktifOt, o = taslak.oturumlar[oi];
+      return `<div class="chips kg-sekme" role="tablist">${taslak.oturumlar.map((x, i) => `<button class="chip" role="tab" data-is="sekme" data-o="${i}" aria-pressed="${i === oi}">${esc(x.saat || 'Saat?')} <span class="kg-sayi">${x.sorular.length}</span></button>`).join('')}<button class="chip" data-is="oturum-ekle" aria-label="Oturum ekle">+</button></div>
+    <div class="card kg-oturum" data-o="${oi}" style="max-width:none">
+      <div class="kg-bas"><label>Başlangıç saati <input data-o="${oi}" data-k="saat" value="${esc(o.saat)}" style="width:6em"></label><span class="pill">${o.sorular.length} soru · ${puanYazi(toplam(o))} puan</span>${taslak.oturumlar.length > 1 ? `<button type="button" class="linkbtn" data-is="oturum-sil" data-o="${oi}">Oturumu sil</button>` : ''}</div>
       ${o.sorular.map((s, si) => soruHtml(s, oi, si)).join('')}
-      <div class="acts"><button type="button" class="btn sec" data-is="ekle" data-o="${oi}">+ Soru ekle</button>${taslak.oturumlar.length > 1 ? `<button type="button" class="btn sec" data-is="kopyala" data-o="${oi}">Diğer oturumun sorularını kopyala</button>` : ''}</div>
-    </div>`).join('')}
-    <button type="button" class="linkbtn" data-is="oturum-ekle">+ Oturum ekle</button>
+      <div class="acts" style="margin-top:10px"><button type="button" class="btn sec" data-is="ekle" data-o="${oi}">+ Soru ekle</button>${taslak.oturumlar.length > 1 ? `<button type="button" class="btn sec" data-is="kopyala" data-o="${oi}">Diğer oturumun sorularını kopyala</button>` : ''}</div>
+      <details class="kg-hizli"${o.sorular.length ? '' : ' open'}><summary>Cevapları yapıştırarak hızlı ekle</summary>
+        <p class="note" style="margin:6px 0">Her satıra bir cevap yaz; her biri aşağıdaki soruyla, 1 puanlık bir soru olur. Sonra farklı olanları düzeltirsin.</p>
+        <input id="kg-hizli-kalip" list="kg-kaliplar" value="ORGANIN TAM ADINI YAZINIZ." aria-label="Varsayılan soru">
+        <textarea id="kg-hizli" rows="5" placeholder="Tonsilla palatina&#10;Bronşiol&#10;Dalak" style="margin-top:6px"></textarea>
+        <button type="button" class="btn sec" data-is="hizli" data-o="${oi}" style="margin-top:6px">Soruları ekle</button>
+      </details>
+    </div>`;
+    })()}
+    <div class="kg-bar"><button class="btn" data-is="kaydet">${degisti ? 'Kaydet •' : 'Kaydedildi'}</button><button class="btn sec" data-is="yazdir-ogrenci" title="Öğrenci kâğıdını aç">📄 Kâğıt</button><button class="btn sec" data-is="yazdir-anahtar" title="Cevap anahtarını aç">🔑 Anahtar</button></div>
     <div class="card kg-cikti" style="max-width:none">
-      <div class="acts">
-        <button class="btn" data-is="kaydet">${degisti ? 'Kaydet •' : 'Kaydedildi'}</button>
-        <button class="btn sec" data-is="yazdir-ogrenci">📄 Öğrenci kâğıdını aç</button>
-        <button class="btn sec" data-is="yazdir-anahtar">🔑 Cevap anahtarını aç</button>
-      </div>
-      <p class="note" style="margin:6px 0 0">Açılan sayfadan yazdırabilirsin. Word dosyası gerekirse: <button class="linkbtn" data-is="ogrenci" style="min-height:0">öğrenci kâğıdı</button> · <button class="linkbtn" data-is="anahtar" style="min-height:0">cevap anahtarı</button>${sx?.serbest ? ` · <button class="linkbtn" data-is="kagit-sil" style="min-height:0">bu kâğıdı sil</button>` : ''}</p>
+      <p class="note" style="margin:0">Alttaki düğmelerle kâğıdı açıp yazdırabilirsin. Word dosyası gerekirse: <button class="linkbtn" data-is="ogrenci" style="min-height:0">öğrenci kâğıdı</button> · <button class="linkbtn" data-is="anahtar" style="min-height:0">cevap anahtarı</button>${sx?.serbest ? ` · <button class="linkbtn" data-is="kagit-sil" style="min-height:0">bu kâğıdı sil</button>` : ''}</p>
       <h3 style="margin-top:14px">Mikroskoplara konacak preparatlar</h3>
       <div id="kg-preplist">${prepListesi()}</div>
     </div>
+    <datalist id="kg-kaliplar">${kaliplar().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <datalist id="kg-prep">${preparatlar().slice().sort((a, b) => String(a.kutu).localeCompare(String(b.kutu), 'tr', { numeric: true }) || String(a.sira).localeCompare(String(b.sira), 'tr', { numeric: true })).map(p => `<option value="${esc(prepAd(p.id))}">`).join('')}</datalist>
     ` : '<p class="note">Takvimde uygulama sınavı yok. Yukarıdan takvim dışı bir sınav için kâğıt oluşturabilirsin.</p>'}`;
 }
@@ -153,7 +165,8 @@ function normal(t) {
 
 const prepListesi = () => taslak.oturumlar.map(o => `<div class="kg-prep"><b>${esc(o.saat)}</b>${o.sorular.length ? `<ol>${o.sorular.map(s => { const c = s.altlar?.length ? s.altlar[0].cevap : s.cevap; return `<li>${s.prep ? esc(prepAd(s.prep)) : `<span class="mute">${c ? esc(c) + ' · ' : ''}preparat seçilmedi</span>`}</li>`; }).join('')}</ol>` : '<p class="note">Soru yok.</p>'}</div>`).join('');
 function ozetGuncelle() {
-  document.querySelectorAll('.kg-oturum').forEach((k, i) => { const o = taslak.oturumlar[i], p = k.querySelector('.kg-bas .pill'); if (o && p) p.textContent = `${o.sorular.length} soru · ${puanYazi(toplam(o))} puan`; });
+  document.querySelectorAll('.kg-oturum').forEach(k => { const o = taslak.oturumlar[+k.dataset.o], p = k.querySelector('.kg-bas .pill'); if (o && p) p.textContent = `${o.sorular.length} soru · ${puanYazi(toplam(o))} puan`; });
+  document.querySelectorAll('.kg-sekme [data-o]').forEach(b => { const o = taslak.oturumlar[+b.dataset.o]; if (o) b.innerHTML = `${esc(o.saat || 'Saat?')} <span class="kg-sayi">${o.sorular.length}</span>`; });
   const l = $('#kg-preplist'); if (l) l.innerHTML = prepListesi();
 }
 
@@ -266,15 +279,24 @@ async function onClick(e) {
         if (!s.altlar.length) s.altTip = '';
         isaretle(); render(); return;
       }
-      if (is === 'sil') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '?'; b.title = 'Silmek için tekrar bas'; return; } l.splice(i, 1); }
+      if (is === 'detay') { const key = kart.dataset.o + '-' + i; acik.has(key) ? acik.delete(key) : acik.add(key); render(); return; }
+      if (is === 'sil') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin? Tekrar bas'; return; } l.splice(i, 1); acik.clear(); }
       else if (is === 'yukari' && i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]];
       else if (is === 'asagi' && i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]];
       isaretle(); render(); return;
     }
-    if (is === 'ekle') { taslak.oturumlar[+b.dataset.o].sorular.push(yeniSoru()); isaretle(); render(); }
+    if (is === 'sekme') { aktifOt = +b.dataset.o; render(); }
+    else if (is === 'ekle') { const l = taslak.oturumlar[+b.dataset.o].sorular; l.push(yeniSoru()); isaretle(); render(); document.querySelector(`.kg-s[data-s="${l.length - 1}"] .kg-cevap`)?.focus(); }
+    else if (is === 'hizli') {
+      const kalip = ($('#kg-hizli-kalip')?.value || '').trim() || 'ORGANIN TAM ADINI YAZINIZ.';
+      const satir = ($('#kg-hizli')?.value || '').split(/\r?\n/).map(x => x.replace(/^\s*\d+\s*[.)-]\s*/, '').trim()).filter(Boolean);
+      if (!satir.length) { toast('Önce cevapları yaz'); return; }
+      taslak.oturumlar[+b.dataset.o].sorular.push(...satir.map(c => ({ ...yeniSoru(), metin: buyuk(kalip), cevap: buyuk(c), prep: prepBul(c) })));
+      isaretle(); render(); toast(`${satir.length} soru eklendi`);
+    }
     else if (is === 'kopyala') { const oi = +b.dataset.o, diger = taslak.oturumlar.find((_, j) => j !== oi); taslak.oturumlar[oi].sorular = structuredClone(diger.sorular); isaretle(); render(); toast('Sorular kopyalandı; cevapları ve preparatları değiştirmeyi unutma'); }
-    else if (is === 'oturum-ekle') { taslak.oturumlar.push({ saat: taslak.oturumlar.length ? '' : '09.30', sorular: [] }); isaretle(); render(); }
-    else if (is === 'oturum-sil') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin? Tekrar bas'; return; } taslak.oturumlar.splice(+b.dataset.o, 1); isaretle(); render(); }
+    else if (is === 'oturum-ekle') { taslak.oturumlar.push({ saat: taslak.oturumlar.length ? '' : '09.30', sorular: [] }); aktifOt = taslak.oturumlar.length - 1; isaretle(); render(); }
+    else if (is === 'oturum-sil') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin? Tekrar bas'; return; } taslak.oturumlar.splice(+b.dataset.o, 1); aktifOt = 0; acik.clear(); isaretle(); render(); }
     else if (is === 'yeni') {
       const ad = $('#kg-yeni-ad').value.trim(), fak = $('#kg-yeni-fak').value, tarih = $('#kg-yeni-tarih').value;
       if (!ad) { toast('Sınavın adını yaz'); return; }
@@ -343,7 +365,7 @@ export function initSinavKagidi(onEventsFn) {
       ta.value = e.target.value; e.target.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true }));
     } else if (e.target.id === 'kg-sinav') {
       if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Yine de başka sınava geçilsin mi?')) { e.target.value = secili; return; }
-      secili = e.target.value; taslak = null; degisti = false; render();
+      secili = e.target.value; taslak = null; degisti = false; aktifOt = 0; acik.clear(); render();
     }
   });
   addEventListener('hashchange', () => { if (location.hash === '#kagit' && !degisti) render(); });
