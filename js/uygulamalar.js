@@ -193,7 +193,7 @@ export function initUygulamalar() {
   if (ready) F.onSnapshot(F.collection(db, 'anlaticilar'), s => { anlatici = {}; s.docs.forEach(x => { anlatici[x.id] = x.data(); }); setAnlatici(e => anlatici[konuId(e.s, e.topic)]?.ad || ''); render(); }, () => { });
   onState(s => {
     if (ready && s.approved && !unsubU) {
-      unsubU = F.onSnapshot(F.collection(db, 'users'), q => { users = q.docs.map(x => ({ id: x.id, ...x.data() })).filter(u => u.onayli); render(); }, () => { });
+      unsubU = F.onSnapshot(F.collection(db, 'users'), q => { users = q.docs.map(x => ({ id: x.id, ...x.data() })).filter(u => u.onayli && u.rol !== 'hoca'); render(); }, () => { });
       gunSec(gun);
     }
     if (s.approved) bekleyeniIsle();

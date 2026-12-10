@@ -10,6 +10,7 @@ import { haftaBasi, gunler, mesaj as haftalikMesaj } from './mesaj/haftalik.js';
 import { yarin as yarinGunu, oturumlar, genelMesaj, anlaticiMesaj, okcuMesaj } from './mesaj/gunluk.js';
 import { tatilMi, aralik as ozelAralik } from '../../js/ozelgunler.js';
 import { kisiUid } from '../../js/labortak.js';
+import { hocaninMi, dersleriBirlestir } from '../../js/hocaortak.js';
 import { gunSonra, bosKonu, seminerMesaj, seminerDuyuruMesaj, anlaticiHaftaMesaj, gozetmenMesaj } from './mesaj/hatirlatma.js';
 
 const VARSAYILAN_HOCALAR = ['Alpaslan Gökçimen, Gökçen Gökçe Tepeli', 'Esra Gökmen Yılmaz', 'Kemal Ergin', 'Erkan Gümüş']; // js/gozetmen.js ile aynı
@@ -38,11 +39,28 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
   const { title, body: govde } = haftalikMesaj(pzt, ev, notlar, ozelAralik(gs[0], gs[4], await ozelGunler(env)));
   const lab = await tekBelge(env, 'labSorumlu/' + gs[0]);
   const body = lab?.kisiler?.length ? govde + '\n🧪 Laboratuvar: ' + lab.kisiler.map(k => k.ad).join(' ve ') : govde;
-  const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.haftalik !== false));
+  const kisiler = (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca' && (test ? u.id === uid : u.bildirimTercih?.haftalik !== false));
   let n = 0;
   for (const u of kisiler) n += await kisiyeGonder(env, u.id, { title: (test ? '[Test] ' : '') + title, body, url: './#takvim', tag: 'haftalik' });
   if (!test) await duyuru(env, { title, body, url: './#takvim', tur: 'haftalik' });
   return { title, body, gonderilen: n };
+}
+
+// ---- Pazartesi: öğretim üyelerine bu haftaki kendi dersleri. Dersi olmayan hocaya gönderilmez.
+const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+// test: uid'deki hocanın mesajı, alici'ya (deneyen yöneticiye) gider
+export async function hocaHaftalik(env, { test = false, uid = null, alici = null } = {}) {
+  const gs = gunler(haftaBasi());
+  const ev = await olaylar(env, gs[0], gs[4]);
+  const hocalar = (await liste(env, 'users')).filter(u => u.onayli && u.rol === 'hoca' && u.hocaAdi && (test ? u.id === uid : u.bildirimTercih?.haftalik !== false));
+  let n = 0;
+  for (const u of hocalar) {
+    const dersler = dersleriBirlestir(ev.filter(e => hocaninMi(e, u.hocaAdi)));
+    if (!dersler.length) { if (test) return { gonderilen: 0, not: 'Bu hafta dersi yok' }; continue; }
+    const body = dersler.map(d => `${GUN_KISA[new Date(d.date + 'T12:00:00Z').getUTCDay()]} ${d.t || ''} ${d.k === 'U' ? '🔬' : '📖'} ${d.s} · ${d.topic}${d.gruplar.length ? ' (' + d.gruplar.join(', ') + ')' : ''}`).join('\n');
+    n += await kisiyeGonder(env, test ? alici : u.id, { title: (test ? '[Test] ' : '') + `📚 Bu hafta ${dersler.length} dersiniz var`, body, url: './#hoca', tag: 'hoca-haftalik' });
+  }
+  return { gonderilen: n };
 }
 
 // ---- Pazartesi: haftanın semineri (herkese). Konusu yazılmamış ya da "seminer yok" denmiş hafta atlanır.
@@ -54,7 +72,7 @@ export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
     .filter(e => e.k === 'M' && !bosKonu(e.topic) && !atla[e.date] && (zorla[e.date] || !tatilMi(e.date, oz)))
     .sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')));
   if (!sem.length) return { gonderilen: 0, not: 'konusu belli seminer yok' };
-  const kisiler = (await liste(env, 'users')).filter(u => u.onayli && (test ? u.id === uid : u.bildirimTercih?.seminer !== false));
+  const kisiler = (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca' && (test ? u.id === uid : u.bildirimTercih?.seminer !== false));
   let n = 0;
   for (const e of sem) {
     const m = seminerDuyuruMesaj(e);
@@ -69,7 +87,7 @@ export async function seminerDuyuru(env, { test = false, uid = null } = {}) {
 
 // ---- Yöneticinin elle gönderdiği duyuru: onaylı herkese (gönderen dahil) ve 🔔 kutusuna ----
 export async function herkeseDuyuru(env, { title, body }) {
-  const kisiler = (await liste(env, 'users')).filter(u => u.onayli);
+  const kisiler = (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca');
   let n = 0, ulasan = 0;
   const tag = 'duyuru-' + Date.now();
   for (const u of kisiler) { const k = await kisiyeGonder(env, u.id, { title, body, url: './#takvim', tag }); n += k; if (k) ulasan++; }
@@ -94,7 +112,7 @@ export async function gunluk(env, { test = false, uid = null, gun = null } = {})
   const genel = genelMesaj(gun, ots, adlar);
   const on = test ? '[Test] ' : '', ek = { url: './#uygulama', tag: 'katilim-' + gun, tip: 'katilim', gun };
   let n = 0;
-  for (const u of (await liste(env, 'users')).filter(u => u.onayli && (!test || u.id === uid))) {
+  for (const u of (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca' && (!test || u.id === uid))) {
     const tercih = u.bildirimTercih || {};
     let m = null;
     if (anl.has(u.id) && (test || tercih.hatirlatma !== false)) m = anlaticiMesaj(gun, anl.get(u.id));
@@ -112,7 +130,7 @@ export async function hatirlatma(env) {
   // Cuma günü pazartesinin hatırlatması da gönderilir (hafta sonu çalışmaz)
   const yakin = trGun() === 5 ? [gunSonra(1), gunSonra(2), gunSonra(3)] : [yarin];
   const ev = (await olaylar(env, yakin[0], haftaya)).filter(e => yakin.includes(e.date) || e.date === haftaya);
-  const kisiler = new Map((await liste(env, 'users')).filter(u => u.onayli).map(u => [u.id, u]));
+  const kisiler = new Map((await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca').map(u => [u.id, u]));
   let n = 0;
   const gonder = async (uid, m, tag) => {
     const u = kisiler.get(uid);
@@ -160,7 +178,7 @@ export async function labHatirlatma(env, { test = false, uid = null } = {}) {
   const hafta = pzt || gunSonra((8 - g) % 7 || 7);
   const lab = await tekBelge(env, 'labSorumlu/' + hafta);
   if (!lab?.kisiler?.length) return { hafta, gonderilen: 0, not: 'liste yok' };
-  const uyeler = (await liste(env, 'users')).filter(u => u.onayli);
+  const uyeler = (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca');
   const kim = lab.kisiler.map(k => ({ ad: k.ad, uid: kisiUid(k, uyeler) }));
   const cuma = g === 5;
   let n = 0;
@@ -201,6 +219,7 @@ export async function zamanli(env) {
   await env.DB.prepare("INSERT OR IGNORE INTO gonderilenler (anahtar, t) VALUES (?, (SELECT n FROM sayac WHERE id = 1))").bind('sayac-' + bugun).run();
   const isler = [];
   if (g === 1 && await birKez(env, 'haftalik-' + bugun)) isler.push(['haftalik', haftalik]);
+  if (g === 1 && await birKez(env, 'hoca-haftalik-' + bugun)) isler.push(['hocaHaftalik', hocaHaftalik]);
   if (g === 1 && await birKez(env, 'seminer-duyuru-' + bugun)) isler.push(['seminerDuyuru', seminerDuyuru]);
   if (g >= 0 && g <= 4 && await birKez(env, 'gunluk-' + bugun)) isler.push(['gunluk', gunluk]);
   if (g >= 1 && g <= 5 && await birKez(env, 'hatirlatma-' + bugun)) isler.push(['hatirlatma', hatirlatma]);

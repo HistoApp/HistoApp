@@ -76,7 +76,7 @@ function formuCiz(ilk = false) {
         ${admin && !gecmis ? `<details class="gz-ayar"><summary>Düzenle</summary>
           <label>Hoca<input data-gzhoca="${i}" value="${esc(x.hoca)}" maxlength="60" placeholder="Ör. Prof. Dr. …"></label>
           <label>Gözetmen sayısı<span class="gz-kap"><button type="button" class="btn sec kucuk" data-gzkap="${i}" data-d="-1">−</button><b>${x.kap}</b><button type="button" class="btn sec kucuk" data-gzkap="${i}" data-d="1">+</button></span></label>
-          <label>Kişi ekle<select data-gzekle="${i}"><option value="">Seç…</option>${kisiler.filter(u => u.onayli && !at.some(a => a.uid === u.id)).sort((a, b) => sayac(a.id) - sayac(b.id) || a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}">${esc(u.ad)} (${sayac(u.id)} görev)</option>`).join('')}</select></label>
+          <label>Kişi ekle<select data-gzekle="${i}"><option value="">Seç…</option>${kisiler.filter(u => u.onayli && u.rol !== 'hoca' && !at.some(a => a.uid === u.id)).sort((a, b) => sayac(a.id) - sayac(b.id) || a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}">${esc(u.ad)} (${sayac(u.id)} görev)</option>`).join('')}</select></label>
         </details>` : ''}
       </div>`;
     }).join('')}

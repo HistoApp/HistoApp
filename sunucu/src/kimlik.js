@@ -45,7 +45,7 @@ export async function oturumAc(env, uid) {
   return belirtec;
 }
 
-// İsteği yapan kişi: { uid, profil, onayli, yonetici, kurucu } ya da null
+// İsteği yapan kişi: { uid, profil, onayli, hoca, yonetici, kurucu } ya da null
 export async function kimdir(env, req) {
   const belirtec = cerezOku(req);
   if (!belirtec) return null;
@@ -60,8 +60,9 @@ export async function kimdir(env, req) {
 export async function benOlustur(env, uid, ozet = null) {
   const profil = await belgeOku(env, 'users/' + uid);
   const pub = await belgeOku(env, 'config/public');
-  const onayli = profil?.onayli === true;
-  return { uid, ozet, profil, onayli, yonetici: onayli && profil.rol === 'yonetici', kurucu: pub?.kurucu === uid };
+  const onay = profil?.onayli === true, hoca = onay && profil.rol === 'hoca';
+  // Öğretim üyesi (hoca) onaylı olsa da asistan verilerini göremez: onayli yalnızca asistan ve yöneticiler için doğrudur
+  return { uid, ozet, profil, onayli: onay && !hoca, hoca, yonetici: onay && profil.rol === 'yonetici', kurucu: pub?.kurucu === uid };
 }
 
 // Hatalı PIN denemelerine karşı: 5 hatada 15 dk, sonrasında her hatada katlanarak artan kilit

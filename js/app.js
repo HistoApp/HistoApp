@@ -15,22 +15,27 @@ import { initQuiz } from './quiz.js';
 import { initLab } from './lab.js';
 import { initTahta } from './tahta.js';
 import { initSinavlar } from './sinavlar.js';
+import { initHoca } from './hoca.js';
 import { initBugun } from './bugun.js';
 import { initTema } from './tema.js';
 import { initSinavKagidi } from './sinavkagidi.js';
 import { aboneligiTazele } from './bildirim.js';
 
-const VIEWS = ['takvim', 'uygulama', 'arsiv', 'araclar', 'seminer', 'profil', 'yonetim', 'kura', 'kagit', 'quiz', 'lab', 'tahta', 'sinav'];
+const VIEWS = ['takvim', 'uygulama', 'arsiv', 'araclar', 'seminer', 'profil', 'yonetim', 'kura', 'kagit', 'quiz', 'lab', 'tahta', 'sinav', 'hoca'];
 // Bu ekranlar Araçlar'ın altındadır; alt menüde Araçlar seçili görünür
 const ARAC = ['araclar', 'seminer', 'kura', 'kagit', 'quiz', 'lab', 'tahta', 'sinav'];
-const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', quiz: 'Günün preparatı', lab: 'Laboratuvar', tahta: 'Uygulama tahtaları', sinav: 'Sınav arşivi', profil: 'Hesabım', yonetim: 'Yönetim' };
+const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', quiz: 'Günün preparatı', lab: 'Laboratuvar', tahta: 'Uygulama tahtaları', sinav: 'Sınav arşivi', hoca: 'Derslerim', profil: 'Hesabım', yonetim: 'Yönetim' };
 // Giriş yapmamış ya da kaydı henüz onaylanmamış kişi uygulamanın hiçbir bölümünü göremez, sadece giriş ekranını görür
-const acik = () => !!(state.user && state.profileLoaded && state.approved);
+const acik = () => !!(state.user && state.profileLoaded && (state.approved || state.hoca));
+// Öğretim üyesi sadece kendi derslerini ve profilini görür
+const HOCA_EKRAN = ['hoca', 'profil'];
 function route() {
   let v = location.hash.slice(1);
-  if (!VIEWS.includes(v) || (v === 'yonetim' && !state.admin)) v = 'takvim';
+  if (!VIEWS.includes(v) || (v === 'yonetim' && !state.admin) || (v === 'hoca' && !state.hoca && !state.admin)) v = 'takvim';
+  if (state.hoca && !HOCA_EKRAN.includes(v)) v = 'hoca';
   const kilit = !acik();
   document.body.classList.toggle('kilit', kilit);
+  document.body.classList.toggle('hoca-mod', !kilit && !!state.hoca);
   if (kilit) v = 'profil';
   VIEWS.forEach(x => $('#v-' + x).classList.toggle('hide', x !== v));
   const nv = ARAC.includes(v) ? 'araclar' : v;
@@ -59,6 +64,7 @@ initQuiz();
 initLab();
 initTahta();
 initSinavlar();
+initHoca(onEvents);
 initBugun(onEvents);
 route();
 
@@ -66,18 +72,18 @@ if (ready) {
   let unsubMe = null;
   A.onAuthStateChanged(auth, user => {
     if (unsubMe) { unsubMe(); unsubMe = null; }
-    if (!user) { setState({ authReady: true, user: null, profile: null, profileLoaded: false, approved: false, admin: false }); $('#nav-yonetim').classList.add('hide'); route(); return; }
+    if (!user) { setState({ authReady: true, user: null, profile: null, profileLoaded: false, approved: false, admin: false, hoca: false }); $('#nav-yonetim').classList.add('hide'); route(); return; }
     setState({ authReady: true, user, profileLoaded: false });
     aboneligiTazele();
     unsubMe = F.onSnapshot(F.doc(db, 'users', user.uid), s => {
       const p = s.exists() ? s.data() : null;
-      const approved = !!p?.onayli, admin = approved && p.rol === 'yonetici';
-      // Onay bekleyen kişi onaylanınca, üye verilerini okuyabilmesi için sayfa yenilenir
-      if (approved && state.profileLoaded && state.profile && !state.approved) { kopyayiSil(); location.reload(); return; }
-      setState({ profile: p, profileLoaded: true, approved, admin });
+      const hoca = !!p?.onayli && p.rol === 'hoca', approved = !!p?.onayli && !hoca, admin = approved && p.rol === 'yonetici';
+      // Onay bekleyen kişi onaylanınca (ya da rolü değişince), okuyabileceği veriler değiştiği için sayfa yenilenir
+      if (state.profileLoaded && state.profile && (approved !== !!state.approved || hoca !== !!state.hoca) && (approved || hoca || state.approved || state.hoca)) { kopyayiSil(); location.reload(); return; }
+      setState({ profile: p, profileLoaded: true, approved, admin, hoca });
       $('#nav-yonetim').classList.toggle('hide', !admin);
       route();
-    }, () => setState({ profile: null, profileLoaded: true, approved: false, admin: false }));
+    }, () => setState({ profile: null, profileLoaded: true, approved: false, admin: false, hoca: false }));
   });
 }
 

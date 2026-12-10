@@ -26,7 +26,7 @@ function sonucHtml(k) {
 function render() {
   const el = $('#v-kura'); if (!el) return;
   if (!ready || !state.approved) { el.innerHTML = '<div class="banner">Kura çekmek için onaylı bir hesapla <a href="#profil">giriş yap</a>.</div>'; return; }
-  const uyeler = kisiler.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const uyeler = kisiler.filter(u => u.onayli && u.rol !== 'hoca').sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   el.innerHTML = `
     ${sonGoster ? `<div class="card kura-yeni" style="max-width:none"><div class="date">Az önce çekildi</div><h3>${esc(sonGoster.baslik)}</h3>${sonucHtml(sonGoster)}</div>` : ''}
     <form class="card" id="f-kura" style="max-width:none">

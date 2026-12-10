@@ -165,7 +165,7 @@ function ekleFormu() {
     </div>
     <p class="note" id="e-tnot" style="margin-top:2px">Sıranın sonundaki ilk uygun Salı.</p>
     <label for="e-kisi">Sunacak kişi</label>
-    <select id="e-kisi"><option value="">Listeden seç…</option>${users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}">${esc(u.ad)}</option>`).join('')}<option value="-">Uygulamada kayıtlı değil</option></select>
+    <select id="e-kisi"><option value="">Listeden seç…</option>${users.filter(u => u.onayli && u.rol !== 'hoca').sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}">${esc(u.ad)}</option>`).join('')}<option value="-">Uygulamada kayıtlı değil</option></select>
     <div id="e-ad-k" class="hide"><label for="e-ad">Ad soyad</label><input id="e-ad" maxlength="60"></div>
     <label for="e-dan">Danışman</label><input id="e-dan" maxlength="60" placeholder="Prof. Dr. …">
     <label for="e-konu">Konu (isteğe bağlı)</label><input id="e-konu" maxlength="200">

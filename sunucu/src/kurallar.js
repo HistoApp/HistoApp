@@ -1,5 +1,5 @@
 // Kim neyi okuyup yazabilir.
-// ben = { uid, profil, onayli, yonetici, kurucu } ya da giriş yapılmamışsa null.
+// ben = { uid, profil, onayli, hoca, yonetici, kurucu } (onayli hocalar için false) ya da giriş yapılmamışsa null.
 
 const anahtarlar = v => Object.keys(v || {});
 const sadece = (v, izinli) => anahtarlar(v).every(k => izinli.includes(k));
@@ -32,6 +32,8 @@ export function okuIzni(ben, yol, veri, tek = false) {
   const y = () => !!ben && ben.yonetici;
   let m;
   if (yol === 'config/public') return true;
+  // Öğretim üyesi: sadece program, anlatıcı/okçu, tahtalar ve özel günler (+ kendi belgesi, aşağıda)
+  if (ben?.hoca && ['events/*', 'notices/*', 'anlaticilar/*', 'okcular/*', 'tahtalar/*', 'ozelgunler/*'].some(k => eslesir(yol, k))) return true;
   if (['config/uye', 'config/masalar', 'config/seminer'].includes(yol)) return g();
   if ((m = eslesir(yol, 'kodlar/*'))) return tek;            // tek tek sorulabilir, listelenemez
   if ((m = eslesir(yol, 'kodlar/*/kisiler/*'))) return y();
@@ -78,7 +80,7 @@ export function yazIzni(ben, yol, once, sonra) {
     if (sonra && sonra.dogumGoster === false && ('dogumGun' in sonra || 'dogumAy' in sonra) && !yonetici) return false;
     if (olustur) return kendi
       && sadece(sonra, ['ad', 'rol', 'onayli', 'dogumGun', 'dogumAy', 'dogumGoster', 'masa', 'seminerSira', 'kayit'])
-      && ((sonra.onayli === false && sonra.rol === 'asistan' && sonra.masa == null && sonra.seminerSira == null) || kurucu);
+      && ((sonra.onayli === false && ['asistan', 'hoca'].includes(sonra.rol) && sonra.masa == null && sonra.seminerSira == null) || kurucu);
     if (guncelle) {
       if (yonetici) return true;
       const deg = d();

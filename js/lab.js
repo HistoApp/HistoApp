@@ -11,7 +11,7 @@ export const onLabDegis = fn => dinleyen.add(fn);
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const tarih = iso => { const [, m, d] = iso.split('-').map(Number); return `${d} ${AY[m - 1]}`; };
 export const haftaMetni = pzt => { const c = gunEkle(pzt, 4); return pzt.slice(5, 7) === c.slice(5, 7) ? `${Number(pzt.slice(8))}–${tarih(c)}` : `${tarih(pzt)} – ${tarih(c)}`; };
-const onayli = () => uyeler.filter(u => u.onayli);
+const onayli = () => uyeler.filter(u => u.onayli && u.rol !== 'hoca');
 
 export const labHaftasi = pzt => haftalar.find(h => h.id === pzt) || null;
 export const benVarim = h => !!h && !!state.user && (h.kisiler || []).some(k => kisiUid(k, onayli()) === state.user.uid);

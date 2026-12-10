@@ -4,7 +4,7 @@ import {
   adSade, kodKimligi, pinOzet, pinGecerli, esit, rastgele, oturumAc, kimdir, benOlustur, hataliDeneme,
   cerezYaz, cerezSil
 } from './kimlik.js';
-import { zamanli, haftalik, gunluk, seminerDuyuru, herkeseDuyuru } from './zamanli.js';
+import { zamanli, haftalik, gunluk, seminerDuyuru, herkeseDuyuru, hocaHaftalik } from './zamanli.js';
 import { kisiyeGonder, pushGonderAyrinti } from './push.js';
 import { disaAktar } from './yedek.js';
 import { quizDurumu, quizTahmin } from './quiz.js';
@@ -89,7 +89,7 @@ const YOLLAR = {
     const dg = Number(govde.dogumGun), da = Number(govde.dogumAy);
     const dogumVar = Number.isInteger(dg) && Number.isInteger(da) && dg >= 1 && dg <= 31 && da >= 1 && da <= 12, goster = govde.dogumGoster !== false;
     if (dogumVar) Object.assign(dogum, goster ? { dogumGun: dg, dogumAy: da, dogumGoster: true } : { dogumGoster: false });
-    const profil = { ad, rol: kurulu ? 'asistan' : 'yonetici', onayli: !kurulu, masa: null, seminerSira: null, kayit: zaman(), ...dogum };
+    const profil = { ad, rol: kurulu ? (govde.hoca === true ? 'hoca' : 'asistan') : 'yonetici', onayli: !kurulu, masa: null, seminerSira: null, kayit: zaman(), ...dogum };
     const islemler = [{ t: 'create', yol: 'users/' + uid, veri: profil }];
     if (dogumVar && !goster) islemler.push({ t: 'set', yol: 'gizli/' + uid, veri: { dogumGun: dg, dogumAy: da } });
     if (!kurulu) islemler.push(
@@ -98,7 +98,7 @@ const YOLLAR = {
       { t: 'set', yol: 'config/uye', veri: { kid } });
     try { await yaz(env, null, islemler, { kuralsiz: true }); }
     catch (e) { await env.DB.prepare('DELETE FROM hesaplar WHERE uid = ?').bind(uid).run(); throw e; }
-    if (kurulu) await yoneticilereHaber(env, ad);
+    if (kurulu) await yoneticilereHaber(env, govde.hoca === true ? ad + ' (öğretim üyesi)' : ad);
     const belirtec = await oturumAc(env, uid);
     return json({ uid }, 200, { 'Set-Cookie': cerezYaz(belirtec) });
   },
@@ -280,6 +280,7 @@ const YOLLAR = {
   async 'POST /api/test-bildirim'(env, req, govde, ben) {
     if (!ben?.yonetici) throw new HataIstek(403, 'Bu işlem için yönetici olmalısın.');
     if (govde.tur === 'haftalik') return json(await haftalik(env, { test: true, uid: ben.uid }));
+    if (govde.tur === 'hoca' && govde.uid) return json(await hocaHaftalik(env, { test: true, uid: String(govde.uid), alici: ben.uid }));
     if (govde.tur === 'seminer') return json(await seminerDuyuru(env, { test: true, uid: ben.uid }));
     if (govde.tur === 'gunluk') return json(await gunluk(env, { test: true, uid: ben.uid, gun: govde.gun || null }));
     const n = await kisiyeGonder(env, ben.uid, { title: '🔔 Deneme bildirimi', body: 'Bildirimler bu cihazda çalışıyor.', url: './#profil', tag: 'deneme' });
@@ -315,7 +316,7 @@ export default {
     // Program ve preparat dosyaları sadece giriş yapmış, onaylı üyelere
     if (url.pathname.startsWith('/data/')) {
       const ben = await kimdir(env, req);
-      if (!ben?.onayli) return json({ hata: 'Giriş yapmalısın.' }, 401);
+      if (!ben?.onayli && !ben?.hoca) return json({ hata: 'Giriş yapmalısın.' }, 401);
       const r = await env.ASSETS.fetch(req);
       const yanit = new Response(r.body, r);
       yanit.headers.set('Cache-Control', 'private, no-cache');

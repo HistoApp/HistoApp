@@ -44,7 +44,7 @@ function ataFormu(s, topic, r = 'anl') {
   sheet(`<div class="sh"><div><div class="date">${esc(s)} · Uygulama</div><h3>${esc(topic)}</h3></div><button class="x" type="button" aria-label="Kapat">×</button></div>
   <form id="anf">
     <label for="an-k">${R.ad}</label>
-    <select id="an-k"><option value="">Belirlenmedi</option>${kisiler.filter(u => u.onayli).sort((x, y) => x.ad.localeCompare(y.ad, 'tr')).map(u => `<option value="${esc(u.id)}"${a?.uid === u.id ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select>
+    <select id="an-k"><option value="">Belirlenmedi</option>${kisiler.filter(u => u.onayli && u.rol !== 'hoca').sort((x, y) => x.ad.localeCompare(y.ad, 'tr')).map(u => `<option value="${esc(u.id)}"${a?.uid === u.id ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select>
     <p class="note">${R.not}</p>
     <div class="acts"><button class="btn" type="submit">Kaydet</button><button class="btn sec" data-close type="button">Vazgeç</button></div>
   </form>`);

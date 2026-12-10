@@ -191,6 +191,7 @@ export const hesap = {
   denemeBildirimi: tur => istek('test-bildirim', { tur }),
   bildirimDurumu: () => istek('bildirim-durumu', {}),
   kisiyeDeneme: uid => istek('kisiye-deneme', { uid }),
+  hocaDeneme: uid => istek('test-bildirim', { tur: 'hoca', uid }),
   herkeseDuyuru: (title, body) => istek('duyuru-gonder', { title, body }),
   quiz: () => istek('quiz', {}),
   quizTahmin: tahmin => istek('quiz-tahmin', { tahmin })

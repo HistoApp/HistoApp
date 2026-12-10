@@ -4,6 +4,7 @@ import { onEvents, ozelGunler, onOzelGun, gunNotu, etkinlikler } from './takvim.
 import { aralik as ozelAralik, diniTanimli, isaret as gunIsareti } from './ozelgunler.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';
 import { zorlaMi } from './seminer.js';
+import { hocaAdlari, adiEslestir } from './hocaortak.js';
 import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, oturumMetni } from './gozetmen.js';
 
 const trAd = a => String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
@@ -41,7 +42,7 @@ const otoEslesen = new Set();
 // Kullanıcı bir alana yazı yazarken ekranı yeniden çizme
 const yaziyor = () => !!document.activeElement?.matches?.('#v-yonetim input, #v-yonetim textarea') || !!document.querySelector('#c-duyuru[open] textarea')?.value;
 
-const kisiSecici = (tip, secili, bos, ek = '') => `<select data-oto="${tip}" ${ek} style="width:auto;max-width:15em"><option value="">${bos}</option>${users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}"${u.id === secili ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select>`;
+const kisiSecici = (tip, secili, bos, ek = '') => `<select data-oto="${tip}" ${ek} style="width:auto;max-width:15em"><option value="">${bos}</option>${users.filter(u => u.onayli && u.rol !== 'hoca').sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(u => `<option value="${esc(u.id)}"${u.id === secili ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select>`;
 
 const anlSatir = k => `<div class="li" data-k="${esc(k.id)}" data-s="${esc(k.s)}" data-topic="${esc(k.topic)}">
   <span style="flex:1 1 16em"><span class="nm">${esc(k.topic)}</span><br><span class="note">${esc(k.s)} · ${esc(trTarih(k.sonraki || k.son))}${k.who ? ' · öğretim üyesi: ' + esc(k.who) : ''}</span></span>
@@ -67,12 +68,12 @@ function yapilacaklar() {
   const tatilDers = [...new Set(etkinlikler().filter(e => e.k !== 'M' && e.date >= bugun && e.date <= gunEkle(bugun, 60) && gunNotu(e.date).some(x => x.tur === 'tatil')).map(e => e.date))].sort();
   const yil = Number(gunEkle(bugun, 120).slice(0, 4)), diniEksik = !diniTanimli(yil);
   const gzEksik = sinavlar.filter(e => kanonik(e.id) === e.id && e.date >= bugun && e.date <= sinir && eksikSayisi(e.id) > 0);
-  const say = {}; users.filter(u => u.onayli && u.masa).forEach(u => { say[u.masa] = (say[u.masa] || 0) + 1; });
+  const say = {}; users.filter(u => u.onayli && u.rol !== 'hoca' && u.masa).forEach(u => { say[u.masa] = (say[u.masa] || 0) + 1; });
   const tasan = Object.entries(say).filter(([m, n]) => n > MASA_KAP).map(([m]) => m);
-  const masasiz = users.filter(u => u.onayli && !u.masa);
+  const masasiz = users.filter(u => u.onayli && u.rol !== 'hoca' && !u.masa);
   const parcalar = [];
   if (uyeKid === null) parcalar.push(kodFormu('🔒 Bölüm kodunu belirle', 'Yeni kayıtlar için bölüm kodunu bir kez gir: şu anki kodu yazabilir ya da yeni bir kod belirleyebilirsin. Yeni kod belirlersen WhatsApp grubunda paylaş. Kayıtlı kişilerin girişi bundan etkilenmez.', 'Kaydet'));
-  if (wait.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Onay bekleyenler</h3><div class="list">${wait.map(u => `<div class="li"><span class="nm">${esc(u.ad)}</span><span><button class="btn" data-onay="${esc(u.id)}">Onayla</button> <button class="btn del" data-sil="${esc(u.id)}">Reddet</button></span></div>`).join('')}</div></div>`);
+  if (wait.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Onay bekleyenler</h3><div class="list">${wait.map(u => `<div class="li"><span class="nm">${esc(u.ad)}${u.rol === 'hoca' ? ' <span class="pill">Öğretim üyesi</span>' : ''}</span><span><button class="btn" data-onay="${esc(u.id)}">Onayla</button> <button class="btn del" data-sil="${esc(u.id)}">Reddet</button></span></div>`).join('')}</div></div>`);
   if (yeniDeg.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Program değişikliği</h3><p>Fakülte programında ${yeniDeg.length} değişiklik bulundu.</p><button class="btn" data-git="prog">Değişikliklere bak</button></div>`);
   if (anlEksik.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Anlatıcısı olmayan uygulamalar</h3><p class="note">Önümüzdeki 3 hafta. Seçtiğin anda kaydedilir.</p><div class="list">${anlEksik.map(anlSatir).join('')}</div></div>`);
   if (gzEksik.length) parcalar.push(`<div class="card" style="max-width:none"><h3>Gözetmeni eksik sınavlar</h3><p class="note">Önümüzdeki 3 hafta.</p><div class="list">${gzEksik.map(e => `<div class="li"><span><span class="nm">${esc(trTarih(e.date))} · ${esc(e.s)}</span><br><span class="note">${esc(oturumMetni(e.id))} · ${eksikSayisi(e.id)} gözetmen eksik</span></span><button class="btn sec" data-gzac="${esc(e.id)}">Gözetmenler</button></div>`).join('')}</div></div>`);
@@ -95,7 +96,7 @@ function duyuruKarti() {
 }
 
 function kisilerHtml() {
-  const ok = users.filter(u => u.onayli).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const ok = users.filter(u => u.onayli && u.rol !== 'hoca').sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   return duyuruKarti() + `<div class="card" style="max-width:none"><h3>Kişiler</h3>
     <p class="note">Herkes masasını Profil'den kendisi seçer; gerekirse buradan değiştirebilirsin. PIN'ini unutan kişi için Diğer → "PIN'i sıfırla"; kişi bir sonraki girişte bölüm koduyla yeni PIN belirler.</p>
     <p class="note">🔔 kişinin bildirimleri açtığı cihazları gösterir. "🔕 Bildirim kapalı" olan kişi uygulamayı açıp Profil → Bildirimler'den açmalı; iPhone'da önce Paylaş → "Ana Ekrana Ekle" ile eklenmiş olmalı.</p>
@@ -105,11 +106,31 @@ function kisilerHtml() {
         <select data-oto="masa" aria-label="Masa" style="width:auto"><option value="">Masa yok</option>${Array.from({ length: MASA_SAYISI }, (_, i) => `<option value="${i + 1}"${Number(u.masa) === i + 1 ? ' selected' : ''}>Masa ${i + 1}</option>`).join('')}</select>
         ${u.id === state.user.uid ? '' : `<details class="diger"><summary>Diğer</summary><div class="diger-ic">
           <button class="btn sec" data-rol="${u.rol === 'yonetici' ? 'asistan' : 'yonetici'}">${u.rol === 'yonetici' ? 'Yöneticilikten al' : 'Yönetici yap'}</button>
+          ${u.rol === 'yonetici' ? '' : '<button class="btn sec" data-rol="hoca">Öğretim üyesi yap</button>'}
           <button class="btn sec" data-pinsifirla="${esc(u.id)}">PIN'i sıfırla</button>
           <button class="btn sec" data-kisidene="${esc(u.id)}">🔔 Deneme bildirimi gönder</button>
           <button class="btn del" data-sil="${esc(u.id)}">Kaydı sil</button></div></details>`}
       </span></div>`).join('') || '<p class="note">Henüz onaylı kişi yok.</p>'}</div></div>
+    ${hocalarHtml()}
     ${kodFormu('Bölüm kodu', 'Yeni kayıt için gereken kod. Değiştirirsen yeni kodu WhatsApp grubunda paylaş. Kayıtlı kişilerin girişi bundan etkilenmez.', 'Kodu değiştir')}`;
+}
+
+// Öğretim üyeleri: hesabı programdaki adla eşleştir (Derslerim ekranı bu adla dolar)
+function hocalarHtml() {
+  const hocalar = users.filter(u => u.onayli && u.rol === 'hoca').sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const adlar = hocaAdlari(etkinlikler());
+  return `<div class="card" style="max-width:none"><h3>Öğretim üyeleri</h3>
+    <p class="note">Öğretim üyeleri kendi hesaplarıyla girer ve sadece programdaki kendi derslerini (anlatıcı, okçu ve tahta ile) görür; asistanlara ait listelere, katılıma ve arşive erişemez. Her pazartesi o haftaki derslerini bildirim olarak alırlar. <a href="#hoca">Ekranı önizle</a></p>
+    <div class="list">${hocalar.map(u => `<div class="li" data-u="${esc(u.id)}">
+      <span class="nm" style="flex:1 1 10em">${esc(u.ad)} ${u.hocaAdi ? '' : '<span class="pill wait">Programla eşleşmedi</span>'} ${bildirimRozeti(u.id)}</span>
+      <span style="display:flex;gap:8px;align-items:center">
+        <select data-oto="hocaAdi" aria-label="Programdaki adı" style="width:auto;max-width:15em"><option value="">Programdaki adı…</option>${[...new Set([...adlar, ...(u.hocaAdi ? [u.hocaAdi] : [])])].map(a => `<option${a === u.hocaAdi ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
+        <details class="diger"><summary>Diğer</summary><div class="diger-ic">
+          <button class="btn sec" data-hocadene="${esc(u.id)}">📚 Bu haftanın mesajını bana gönder</button>
+          <button class="btn sec" data-rol="asistan">Asistan yap</button>
+          <button class="btn sec" data-pinsifirla="${esc(u.id)}">PIN'i sıfırla</button>
+          <button class="btn del" data-sil="${esc(u.id)}">Kaydı sil</button></div></details>
+      </span></div>`).join('') || '<p class="note">Henüz öğretim üyesi hesabı yok. Kayıt ekranında "Öğretim üyesiyim" seçeneğiyle kaydolabilirler.</p>'}</div></div>`;
 }
 
 function uygulamalarHtml() {
@@ -190,7 +211,7 @@ function render() {
 function otoEslestir() {
   if (!users.length) return;
   seminerler.filter(e => !e.uid && !otoEslesen.has(e.id)).forEach(e => {
-    const u = users.find(x => x.onayli && trAd(x.ad) === trAd(e.who));
+    const u = users.find(x => x.onayli && x.rol !== 'hoca' && trAd(x.ad) === trAd(e.who));
     if (!u) return;
     otoEslesen.add(e.id);
     F.updateDoc(F.doc(db, 'events', e.id), { uid: u.id }).catch(x => console.error(x));
@@ -201,7 +222,8 @@ async function onChange(e) {
   const s = e.target.closest('select[data-oto]'); if (!s) return;
   const v = s.value, tip = s.dataset.oto;
   try {
-    if (tip === 'masa') await F.updateDoc(F.doc(db, 'users', s.closest('[data-u]').dataset.u), { masa: v ? Number(v) : null });
+    if (tip === 'hocaAdi') await F.updateDoc(F.doc(db, 'users', s.closest('[data-u]').dataset.u), { hocaAdi: v || F.deleteField() });
+    else if (tip === 'masa') await F.updateDoc(F.doc(db, 'users', s.closest('[data-u]').dataset.u), { masa: v ? Number(v) : null });
     else if (tip === 'sem') await F.updateDoc(F.doc(db, 'events', s.closest('[data-sem]').dataset.sem), { uid: v || F.deleteField() });
     else if (tip === 'anl' || tip === 'okc') {
       const row = s.closest('[data-k]'), kol = tip === 'anl' ? 'anlaticilar' : 'okcular';
@@ -220,8 +242,10 @@ async function onClick(e) {
     else if (b.dataset.git) { sekme = b.dataset.git; render(); window.scrollTo(0, 0); }
     else if (b.dataset.gecmis) { if (b.dataset.gecmis === 'anl') gecmisAnl = !gecmisAnl; else gecmisSem = !gecmisSem; render(); }
     else if (b.dataset.onay) {
-      await F.updateDoc(F.doc(db, 'users', b.dataset.onay), { onayli: true });
-      toast('Onaylandı');
+      const u = users.find(x => x.id === b.dataset.onay);
+      const hocaAdi = u?.rol === 'hoca' ? adiEslestir(u.ad, hocaAdlari(etkinlikler())) : '';
+      await F.updateDoc(F.doc(db, 'users', b.dataset.onay), { onayli: true, ...(hocaAdi ? { hocaAdi } : {}) });
+      toast(u?.rol === 'hoca' ? (hocaAdi ? `Onaylandı · programda "${hocaAdi}" ile eşleşti` : 'Onaylandı · Kişiler → Öğretim üyeleri\'nden programdaki adını seç') : 'Onaylandı');
     } else if (b.dataset.sil) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
       const u = users.find(x => x.id === b.dataset.sil);
@@ -239,8 +263,13 @@ async function onClick(e) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
       await hesap.pinSifirla(b.dataset.pinsifirla); b.dataset.sure = ''; b.textContent = "PIN'i sıfırla";
       toast('PIN sıfırlandı. Kişi bir sonraki girişte bölüm koduyla yeni PIN belirleyecek.');
+    } else if (b.dataset.hocadene) {
+      b.disabled = true;
+      try { const r = await hesap.hocaDeneme(b.dataset.hocadene); toast(r.not || (r.gonderilen ? 'Gönderildi' : 'Bu cihazda bildirim açık değil')); } finally { b.disabled = false; }
     } else if (b.dataset.rol) {
-      await F.updateDoc(F.doc(db, 'users', b.closest('[data-u]').dataset.u), { rol: b.dataset.rol }); toast('Kaydedildi');
+      const uid = b.closest('[data-u]').dataset.u, u = users.find(x => x.id === uid);
+      const ek = b.dataset.rol === 'hoca' && !u?.hocaAdi ? adiEslestir(u?.ad, hocaAdlari(etkinlikler())) : '';
+      await F.updateDoc(F.doc(db, 'users', uid), { rol: b.dataset.rol, ...(ek ? { hocaAdi: ek } : {}), ...(b.dataset.rol === 'hoca' ? { masa: null } : {}) }); toast('Kaydedildi');
     } else if (b.dataset.ozsil) {
       if (!confirm('Bu günü silmek istiyor musun?')) return;
       await F.deleteDoc(F.doc(db, 'ozelgunler', b.dataset.ozsil)); toast('Silindi');
@@ -334,7 +363,7 @@ export function initYonetim() {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(e.target)), title = String(v.title || '').trim(), body = String(v.body || '').trim();
       if (!title) return;
-      const kac = users.filter(u => u.onayli).length;
+      const kac = users.filter(u => u.onayli && u.rol !== 'hoca').length;
       if (!confirm(`Bu duyuru ${kac} kişiye bildirim olarak gidecek:\n\n${title}\n${body}\n\nGönderilsin mi?`)) return;
       const btn = e.target.querySelector('button'); btn.disabled = true;
       try {

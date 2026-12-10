@@ -57,6 +57,10 @@ function renderGuest() {
       <h3>${kurulum ? 'İlk kurulum' : 'Kayıt ol'}</h3>
       ${kurulum ? '<p class="banner">Uygulamaya ilk kaydolan sensin. Hesabın yönetici olarak açılacak. Aşağıda belirlediğin bölüm kodunu diğer asistanlarla paylaşacaksın.</p>' : ''}
       <div class="field"><label for="k-kod">${kurulum ? `Bölüm kodunu belirle (en az ${KOD_MIN} karakter)` : 'Bölüm kodu'}</label><input id="k-kod" required autocomplete="off" autocapitalize="off" placeholder="${kurulum ? 'histo2027' : 'WhatsApp grubunda paylaşılan kod'}"></div>
+      ${kurulum ? '' : `<div class="field"><span class="lbl">Bölümdeki görevin</span><div class="chips" role="radiogroup" style="margin:4px 0 0">
+        <label class="chip"><input type="radio" name="k-rol" value="asistan" checked> Asistanım</label>
+        <label class="chip"><input type="radio" name="k-rol" value="hoca"> Öğretim üyesiyim</label></div>
+        <p class="note" style="margin-top:4px">Öğretim üyeleri programdaki kendi derslerini ve uygulamalarını görür.</p></div>`}
       <div class="field"><label for="k-ad">Ad soyad</label><input id="k-ad" required autocomplete="name" placeholder="Ayşe Kaya"></div>
       <div class="row2">
         <div class="field"><label for="k-pin">6 haneli PIN</label><input id="k-pin" class="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required></div>
@@ -101,7 +105,8 @@ async function kayit(e) {
   if (kurulum && kod.length < KOD_MIN) { err.textContent = `Bölüm kodu en az ${KOD_MIN} karakter olmalı.`; return; }
   err.textContent = 'Hesap oluşturuluyor…';
   try {
-    await hesap.kayit({ ad, pin, kod, dogumGun: dg, dogumAy: da, dogumGoster: dgos });
+    const hoca = document.querySelector('input[name="k-rol"]:checked')?.value === 'hoca';
+    await hesap.kayit({ ad, pin, kod, dogumGun: dg, dogumAy: da, dogumGoster: dgos, ...(hoca ? { hoca: true } : {}) });
     toast(kurulum ? 'Kurulum tamam, yönetici hesabın açıldı' : 'Kaydın alındı, yönetici onayı bekleniyor');
     location.hash = 'profil'; location.reload();
   } catch (x) { console.error(x); err.textContent = x?.message || 'Hesap oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene.'; }
@@ -120,7 +125,7 @@ function masaSecici(p) {
   const ben = state.user.uid;
   return `<div class="field"><label>${p.masa ? 'Yeni masanı seç' : 'Masanı seç'}</label>
     <div class="masasec">${Array.from({ length: MASA_SAYISI }, (_, i) => {
-      const n = i + 1, oturan = kisiler.filter(u => u.onayli && Number(u.masa) === n && u.id !== ben).map(u => u.ad.split(' ')[0]);
+      const n = i + 1, oturan = kisiler.filter(u => u.onayli && u.rol !== 'hoca' && Number(u.masa) === n && u.id !== ben).map(u => u.ad.split(' ')[0]);
       const dolu = oturan.length >= MASA_KAP;
       return `<button class="masa-b${Number(p.masa) === n ? ' sec' : ''}" data-masasec="${n}"${dolu ? ' disabled' : ''}><b>${n}</b><span>${dolu ? 'dolu' : oturan.length ? esc(oturan.join(', ')) : 'boş'}</span></button>`;
     }).join('')}</div>
@@ -167,17 +172,18 @@ function renderMe() {
   el.innerHTML = `
     <div class="card">
       <h3>${esc(p.ad || 'Hesabım')}</h3>
-      <p>${p.onayli ? `<span class="pill">${p.rol === 'yonetici' ? 'Yönetici' : 'Asistan'}</span>` : '<span class="pill wait">Onay bekliyor</span>'}</p>
-      ${p.onayli ? '' : '<p class="note">Bir yönetici kaydını onaylayınca uygulamanın tamamı açılacak. Onaylanınca bu sayfa kendiliğinden yenilenir.</p>'}
+      <p>${p.onayli ? `<span class="pill">${p.rol === 'yonetici' ? 'Yönetici' : p.rol === 'hoca' ? 'Öğretim üyesi' : 'Asistan'}</span>` : '<span class="pill wait">Onay bekliyor</span>'}</p>
+      ${p.onayli ? '' : `<p class="note">Bir yönetici kaydını onaylayınca ${p.rol === 'hoca' ? 'derslerinizi görebileceksiniz' : 'uygulamanın tamamı açılacak'}. Onaylanınca bu sayfa kendiliğinden yenilenir.</p>`}
+      ${p.onayli && p.rol === 'hoca' ? `<p class="note">Programdaki adınız: <b>${esc(p.hocaAdi || 'henüz eşleştirilmedi')}</b></p>` : ''}
     </div>
-    ${p.onayli ? gorevlerim(p) : ''}
+    ${state.approved ? gorevlerim(p) : ''}
     ${temaKarti()}
     <div class="card" id="c-bildirim"><h3>Bildirimler</h3>
       <p class="note">Bu telefona bildirim gelmesi için önce bildirimleri aç, sonra hangilerini almak istediğini seç.</p>
       <p id="b-durum"></p>
       <button class="btn" id="b-ac">Bildirimleri aç</button> <button class="btn sec hide" id="b-kapat">Kapat</button>
       ${state.admin ? '<details class="diger" style="margin-top:8px"><summary>Deneme gönder (yönetici)</summary><div class="diger-ic"><button class="btn sec" data-deneme="">Deneme bildirimi</button><button class="btn sec" data-deneme="haftalik">Bu haftanın programı</button><button class="btn sec" data-deneme="seminer">Haftanın semineri</button><button class="btn sec" data-deneme="gunluk">Yarının katılım sorusu</button></div></details>' : ''}
-      <div class="tercihler">${TERCIHLER.map(([k, ad, ac]) => `<label class="tercih"><input type="checkbox" data-tercih="${k}"${(p.bildirimTercih || {})[k] !== false ? ' checked' : ''}><span><b>${ad}</b><small>${ac}</small></span></label>`).join('')}</div>
+      <div class="tercihler">${(p.rol === 'hoca' ? [['haftalik', 'Haftalık derslerim', 'Her pazartesi 09:00, o hafta programdaki dersleriniz']] : TERCIHLER).map(([k, ad, ac]) => `<label class="tercih"><input type="checkbox" data-tercih="${k}"${(p.bildirimTercih || {})[k] !== false ? ' checked' : ''}><span><b>${ad}</b><small>${ac}</small></span></label>`).join('')}</div>
     </div>
     <form class="card" id="f-dogum"><h3>Doğum günü</h3>${dogumFields(dGun, dAy, p.dogumGoster !== false)}
       <p class="note" style="margin:0 0 8px">Görünmesin dersen doğum günün sadece sende kalır; diğer üyelerin telefonuna hiç gitmez.</p>

@@ -53,14 +53,14 @@ const satirHtml = r => `<div class="tahta-s">
 
 function goster(id, konu) {
   const t = TAHTALAR.find(x => x.id === id); if (!t) return;
-  const bagliDegil = konu && !(t.konular || []).includes(konu);
+  const bagliDegil = state.approved && konu && !(t.konular || []).includes(konu);
   sheet(`<button class="x" aria-label="Kapat">×</button>
     <h3 style="margin-top:0">📋 ${esc(t.baslik)}</h3>
     <p class="note" style="margin-top:-6px">${(t.konular || []).map(konuAdi).filter(Boolean).map(esc).join(' · ') || 'Henüz bir uygulamaya bağlı değil'}</p>
     ${bagliDegil ? `<div class="banner" style="margin:8px 0">Bu tahta bu uygulamaya bağlı değil. <button class="linkbtn" data-tahta-bagla="${esc(t.id)}" data-konu="${esc(konu)}">Bu uygulamaya bağla</button></div>` : ''}
     <div class="tahta">${(t.satirlar || []).map(satirHtml).join('') || '<p class="note">Satır yok.</p>'}</div>
-    <p class="note">Preparat numarasına dokununca arşivde o kod aranır.${t.guncelleyen ? ` Son düzenleyen: ${esc(t.guncelleyen)}.` : ''}</p>
-    <div class="acts"><button class="btn sec" data-tahta-duzenle="${esc(t.id)}">Düzenle</button></div>`);
+    <p class="note">${state.approved ? 'Preparat numarasına dokununca arşivde o kod aranır.' : ''}${t.guncelleyen ? ` Son düzenleyen: ${esc(t.guncelleyen)}.` : ''}</p>
+    ${state.approved ? `<div class="acts"><button class="btn sec" data-tahta-duzenle="${esc(t.id)}">Düzenle</button></div>` : ''}`);
 }
 
 // ---- Düzenleme ----
@@ -186,8 +186,8 @@ export function initTahta() {
     haber();
   });
   onState(s => {
-    if (ready && s.approved && !unsub) unsub = F.onSnapshot(F.collection(db, 'tahtalar'), q => { TAHTALAR = q.docs.map(d => ({ id: d.id, ...d.data() })); haber(); }, () => { });
-    if (!s.approved && unsub) { unsub(); unsub = null; TAHTALAR = []; }
+    if (ready && (s.approved || s.hoca) && !unsub) unsub = F.onSnapshot(F.collection(db, 'tahtalar'), q => { TAHTALAR = q.docs.map(d => ({ id: d.id, ...d.data() })); haber(); }, () => { });
+    if (!s.approved && !s.hoca && unsub) { unsub(); unsub = null; TAHTALAR = []; }
     render();
   });
 }
