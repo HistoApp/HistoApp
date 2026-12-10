@@ -43,6 +43,19 @@ export const HAZIR = [
   }
 ];
 
+// Diş D1 Bağ Dokusu (laboratuvar tahtasından)
+HAZIR.push({
+  baslik: 'Bağ Dokusu',
+  konuAdlari: [['Diş D1', 'Bağ Dokusu Histolojisi']],
+  satirlar: [
+    { no: '20-1', organ: 'Tendon', yapilar: '* Düzenli sıkı bağ dokusu' },
+    { no: '21-1', organ: 'Umbilikal kord', yapilar: '* Embriyonik bağ dokusu / müköz bağ dokusu\n  → Wharton jölesi' },
+    { no: '34-1', organ: 'Deri', yapilar: '* Papiller dermis → gevşek bağ dokusu → hücre çok, lif az\n* Retiküler dermis → düzensiz sıkı bağ dokusu → lif çok, hücre az' },
+    { no: '33', organ: 'Aort', yapilar: '* Elastik lif' },
+    { no: '6', organ: 'Dalak', yapilar: '* Retiküler lifler' }
+  ]
+});
+
 // Diş D2 Ürogenital Sistem: Tıp tahtalarındaki üriner, erkek ve kadın genital satırlarının birleşimi
 const bul = b => HAZIR.find(h => h.baslik === b).satirlar;
 HAZIR.push({
