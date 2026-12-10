@@ -30,7 +30,7 @@ async function aboneleriYukle(yeniden) {
   try { aboneler = (await hesap.bildirimDurumu()).aboneler || {}; } catch (e) { console.error(e); aboneler = null; }
   yeniden();
 }
-let sinavlar = [], uyeKid = undefined, sinavG = new Set(), anl = {}, konular = [], seminerler = [], degisiklik = [], eskileriGoster = false;
+let sinavlar = [], uyeKid = undefined, sinavG = new Set(), anl = {}, okc = {}, konular = [], seminerler = [], degisiklik = [], eskileriGoster = false;
 
 const bugunISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const gunEkle = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -45,7 +45,7 @@ const kisiSecici = (tip, secili, bos, ek = '') => `<select data-oto="${tip}" ${e
 
 const anlSatir = k => `<div class="li" data-k="${esc(k.id)}" data-s="${esc(k.s)}" data-topic="${esc(k.topic)}">
   <span style="flex:1 1 16em"><span class="nm">${esc(k.topic)}</span><br><span class="note">${esc(k.s)} · ${esc(trTarih(k.sonraki || k.son))}${k.who ? ' · öğretim üyesi: ' + esc(k.who) : ''}</span></span>
-  ${kisiSecici('anl', (anl[k.id] || {}).uid, 'Belirlenmedi')}</div>`;
+  <span style="display:flex;gap:6px;flex-wrap:wrap"><label class="mini">Anlatıcı ${kisiSecici('anl', (anl[k.id] || {}).uid, 'Belirlenmedi')}</label><label class="mini">Okçu ${kisiSecici('okc', (okc[k.id] || {}).uid, 'Belirlenmedi')}</label></span></div>`;
 
 const semSatir = e => `<div class="li" data-sem="${esc(e.id)}">
   <span style="flex:1 1 16em"><span class="nm">${esc(trTarih(e.date))} · ${esc(e.who || '')}</span><br><span class="note">${esc(e.topic || 'Konu henüz yazılmadı')}</span></span>
@@ -114,8 +114,8 @@ function kisilerHtml() {
 
 function uygulamalarHtml() {
   const liste = konular.filter(k => gecmisAnl || k.sonraki);
-  return `<div class="card" style="max-width:none"><h3>Anlatıcılar</h3>
-    <p class="note">Her uygulama konusunu anlatacak asistanı seç; seçtiğin anda kaydedilir. Anlatıcı takvimde ve Masalar ekranında görünür, bir gün önce bildirim alır.</p>
+  return `<div class="card" style="max-width:none"><h3>Anlatıcılar ve okçular</h3>
+    <p class="note">Her uygulama konusunu anlatacak asistanı ve mikroskopta okla gösterecek okçuyu seç; seçtiğin anda kaydedilir. İkisi de takvimde ve Masalar ekranında görünür, bir gün önce bildirim alır.</p>
     <div class="list">${liste.map(anlSatir).join('') || '<p class="note">Yaklaşan uygulama yok.</p>'}</div>
     <button class="linkbtn" data-gecmis="anl">${gecmisAnl ? 'Geçmiş uygulamaları gizle' : 'Geçmiş uygulamaları da göster'}</button></div>`;
 }
@@ -203,10 +203,10 @@ async function onChange(e) {
   try {
     if (tip === 'masa') await F.updateDoc(F.doc(db, 'users', s.closest('[data-u]').dataset.u), { masa: v ? Number(v) : null });
     else if (tip === 'sem') await F.updateDoc(F.doc(db, 'events', s.closest('[data-sem]').dataset.sem), { uid: v || F.deleteField() });
-    else if (tip === 'anl') {
-      const row = s.closest('[data-k]');
-      if (!v) await F.deleteDoc(F.doc(db, 'anlaticilar', row.dataset.k));
-      else await F.setDoc(F.doc(db, 'anlaticilar', row.dataset.k), { s: row.dataset.s, topic: row.dataset.topic, ad: users.find(u => u.id === v)?.ad || '', uid: v });
+    else if (tip === 'anl' || tip === 'okc') {
+      const row = s.closest('[data-k]'), kol = tip === 'anl' ? 'anlaticilar' : 'okcular';
+      if (!v) await F.deleteDoc(F.doc(db, kol, row.dataset.k));
+      else await F.setDoc(F.doc(db, kol, row.dataset.k), { s: row.dataset.s, topic: row.dataset.topic, ad: users.find(u => u.id === v)?.ad || '', uid: v });
     }
     toast('Kaydedildi');
   } catch (x) { console.error(x); toast('Kaydedilemedi'); }
@@ -376,6 +376,7 @@ export function initYonetim() {
         uyeKid = q.exists() ? q.data().kid : null; yeniden();
       }, () => { uyeKid = null; yeniden(); });
       F.onSnapshot(F.collection(db, 'anlaticilar'), q => { anl = {}; q.docs.forEach(d => { anl[d.id] = d.data(); }); yeniden(); }, () => { });
+      F.onSnapshot(F.collection(db, 'okcular'), q => { okc = {}; q.docs.forEach(d => { okc[d.id] = d.data(); }); yeniden(); }, () => { });
     }
     if (!s.admin && unsub) { unsub(); unsub = null; }
     yeniden();

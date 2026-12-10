@@ -1,7 +1,7 @@
 import { $, esc, state, onState, toast, oturumDurumu, oturumCevabi } from './util.js';
 import { ready, db, F } from './veri.js';
 import { onEvents, setAnlatici } from './takvim.js';
-import { anlaticiDugmeleri, anlaticiTikla } from './anlatici.js';
+import { anlaticiDugmeleri, anlaticiTikla, okcuKaydi, onAnlaticiDegis } from './anlatici.js';
 import { tahtaDugmeleri, onTahtaDegis } from './tahta.js';
 
 export const MASA_SAYISI = 8;
@@ -86,6 +86,9 @@ function render() {
     const a = anlatici[o.id];
     const aAd = (a?.uid && ad(a.uid)) || a?.ad || '';
     const aDurum = a?.uid && state.approved ? oturumDurumu(katilim[a.uid], o.id) : null;
+    const ok = okcuKaydi(o.s, o.topic), okAd = (ok?.uid && ad(ok.uid)) || ok?.ad || '';
+    const okDurum = ok?.uid && state.approved ? oturumDurumu(katilim[ok.uid], o.id) : null;
+    const etiket = d => d === 'hayir' ? ' <span class="pill wait">gelemiyor</span>' : d === 'evet' ? ' <span class="pill">onayladı</span>' : '';
     const benim = state.approved ? oturumDurumu(katilim[state.user?.uid], o.id) : null;
     const ayri = state.approved && ots.length > 1 ? `<div class="acts ot-kat"><span class="note">Bu uygulamaya:</span>
       <button class="btn kucuk${benim === 'evet' ? '' : ' sec'}" data-odurum="evet" data-ot="${esc(o.id)}">${benim === 'evet' ? '✓ ' : ''}Katılıyorum</button>
@@ -95,6 +98,7 @@ function render() {
       <div class="topic">${esc(o.topic)}</div>
       <div class="who">${o.saatler.map(esc).join(' · ')}${o.who ? ' · Öğretim üyesi: ' + esc(o.who) : ''}</div>
       <div class="anl">${aAd ? `Anlatıcı: <b>${esc(aAd)}</b>${aDurum === 'hayir' ? ' <span class="pill wait">gelemiyor</span>' : aDurum === 'evet' ? ' <span class="pill">onayladı</span>' : ''}` : '<span class="mute">Anlatıcı belirlenmedi</span>'}</div>
+      <div class="anl">${okAd ? `Okçu: <b>${esc(okAd)}</b>${etiket(okDurum)}` : '<span class="mute">Okçu belirlenmedi</span>'}</div>
       ${anlaticiDugmeleri({ s: o.s, topic: o.topic, date: gun })}
       ${ayri}
       ${tahtaDugmeleri(o.s, o.topic)}</div>
@@ -175,6 +179,7 @@ async function bekleyeniIsle() {
 }
 
 export function initUygulamalar() {
+  onAnlaticiDegis(render);
   onTahtaDegis(render);
   $('#v-uygulama').addEventListener('click', onClick);
   onEvents(ev => {

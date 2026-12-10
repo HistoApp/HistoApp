@@ -424,3 +424,4 @@ body.kilit #v-profil{display:block!important;max-width:520px;margin:0 auto}
 .kg-hizli textarea{width:100%;font:inherit}
 .kg-bar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:10px;margin:12px 0;background:color-mix(in srgb,var(--kart) 94%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
 .kg-bar .btn{flex:1;min-width:0;padding-left:10px;padding-right:10px}
+.mini{display:flex;flex-direction:column;font-size:12px;color:var(--mute);margin:0;gap:2px}

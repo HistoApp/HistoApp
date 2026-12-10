@@ -7,7 +7,7 @@
 import { kisiyeGonder } from './push.js';
 import { yaz } from './depo.js';
 import { haftaBasi, gunler, mesaj as haftalikMesaj } from './mesaj/haftalik.js';
-import { yarin as yarinGunu, oturumlar, genelMesaj, anlaticiMesaj } from './mesaj/gunluk.js';
+import { yarin as yarinGunu, oturumlar, genelMesaj, anlaticiMesaj, okcuMesaj } from './mesaj/gunluk.js';
 import { tatilMi, aralik as ozelAralik } from '../../js/ozelgunler.js';
 import { kisiUid } from '../../js/labortak.js';
 import { gunSonra, bosKonu, seminerMesaj, seminerDuyuruMesaj, anlaticiHaftaMesaj, gozetmenMesaj } from './mesaj/hatirlatma.js';
@@ -83,12 +83,13 @@ export async function gunluk(env, { test = false, uid = null, gun = null } = {})
   if (tatilMi(gun, await ozelGunler(env))) return { gun, gonderilen: 0, not: 'tatil' };
   const ots = oturumlar(gun, await olaylar(env, gun, gun));
   if (!ots.length) return { gun, gonderilen: 0, not: 'uygulama yok' };
-  const adlar = {}, anl = new Map();
+  const adlar = {}, anl = new Map(), okc = new Map();
   for (const o of ots) {
     const a = await tekBelge(env, 'anlaticilar/' + o.id);
-    if (!a) continue;
-    if (a.ad) adlar[o.id] = a.ad;
-    if (a.uid) { if (!anl.has(a.uid)) anl.set(a.uid, []); anl.get(a.uid).push(o); }
+    if (a?.ad) adlar[o.id] = a.ad;
+    if (a?.uid) { if (!anl.has(a.uid)) anl.set(a.uid, []); anl.get(a.uid).push(o); }
+    const k = await tekBelge(env, 'okcular/' + o.id);
+    if (k?.uid) { if (!okc.has(k.uid)) okc.set(k.uid, []); okc.get(k.uid).push(o); }
   }
   const genel = genelMesaj(gun, ots, adlar);
   const on = test ? '[Test] ' : '', ek = { url: './#uygulama', tag: 'katilim-' + gun, tip: 'katilim', gun };
@@ -97,6 +98,7 @@ export async function gunluk(env, { test = false, uid = null, gun = null } = {})
     const tercih = u.bildirimTercih || {};
     let m = null;
     if (anl.has(u.id) && (test || tercih.hatirlatma !== false)) m = anlaticiMesaj(gun, anl.get(u.id));
+    else if (okc.has(u.id) && (test || tercih.hatirlatma !== false)) m = okcuMesaj(gun, okc.get(u.id), adlar);
     else if (test || tercih.katilim !== false) m = genelMesaj(gun, ots, adlar, u);
     if (m) n += await kisiyeGonder(env, u.id, { ...m, title: on + m.title, ...ek });
   }

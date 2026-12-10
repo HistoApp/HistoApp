@@ -2,7 +2,7 @@
 // Anlatıcılık, sınav gözetmenliği, seminer (1 hafta içinde) ve uygulama katılım sorusu tek yerde.
 import { $, esc, state, onState, toast, konuId, oturumDurumu, oturumCevabi } from './util.js';
 import { ready, db, F } from './veri.js';
-import { anlaticiKaydi, onAnlaticiDegis } from './anlatici.js';
+import { anlaticiKaydi, okcuKaydi, onAnlaticiDegis } from './anlatici.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, onGozetmenDegis, oturumMetni, gozetmenFormu } from './gozetmen.js';
 import { konuFormu, bosKonu } from './takvim.js';
 import { labHaftasi, benVarim, ortaklar, adlar, haftaMetni, onLabDegis } from './lab.js';
@@ -40,6 +40,12 @@ function render() {
     const k = e.date + konuId(e.s, e.topic); if (!anl.has(k)) anl.set(k, []); anl.get(k).push(e);
   });
   [...anl.values()].forEach(ots => { const e = ots[0]; satir.push({ g: e.date, t: e.t, html: `🔬 <b>${gunAdi(e.date)} ${esc(e.t)}</b> anlatıcısın · ${esc(e.topic)}<span class="note"> · ${esc(e.s)}${ots.some(o => o.g) ? ' · ' + esc(ots.map(o => o.g).filter(Boolean).join(', ')) : ''}</span>` }); });
+  // Okçuluk (mikroskopta okla gösterme)
+  const okc = new Map();
+  EV.filter(e => e.k === 'U' && yakin.includes(e.date) && okcuKaydi(e.s, e.topic)?.uid === ben).forEach(e => {
+    const k = e.date + konuId(e.s, e.topic); if (!okc.has(k)) okc.set(k, []); okc.get(k).push(e);
+  });
+  [...okc.values()].forEach(ots => { const e = ots[0]; satir.push({ g: e.date, t: e.t, html: `👉 <b>${gunAdi(e.date)} ${esc(e.t)}</b> okçusun · ${esc(e.topic)}<span class="note"> · ${esc(e.s)}${anlaticiKaydi(e.s, e.topic)?.ad ? ' · anlatıcı ' + esc(anlaticiKaydi(e.s, e.topic).ad) : ''}</span>` }); });
   // Sınav gözetmenliği
   const gorulen = new Set();
   EV.filter(e => gozetmenliSinav(e) && yakin.includes(e.date)).forEach(e => {

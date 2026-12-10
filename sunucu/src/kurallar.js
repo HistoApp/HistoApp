@@ -42,7 +42,7 @@ export function okuIzni(ben, yol, veri, tek = false) {
   if ((m = eslesir(yol, 'gizli/*'))) return !!ben && ben.uid === m[0];
   if ((m = eslesir(yol, 'tokens/*'))) return false;
   if ((m = eslesir(yol, 'degisiklikler/*')) || (m = eslesir(yol, 'yoneticiDuyurulari/*'))) return y();
-  for (const k of ['events/*', 'notices/*', 'anlaticilar/*', 'gozetmenler/*', 'sinavGruplari/*', 'sinavKagitlari/*',
+  for (const k of ['events/*', 'notices/*', 'anlaticilar/*', 'okcular/*', 'gozetmenler/*', 'sinavGruplari/*', 'sinavKagitlari/*',
     'kuralar/*', 'labSorumlu/*', 'katilim/*/kisiler/*', 'duyurular/*', 'preps/*', 'preps/*/photos/*', 'ozelgunler/*', 'tahtalar/*']) if (eslesir(yol, k)) return g();
   return false;
 }
@@ -117,7 +117,7 @@ export function yazIzni(ben, yol, once, sonra) {
     return pzt && sadece(sonra, ['kisiler', 'not']) && Array.isArray(sonra.kisiler) && sonra.kisiler.length >= 1 && sonra.kisiler.length <= 4
       && sonra.kisiler.every(kisiOk) && (sonra.not === undefined || (metin(sonra.not) && sonra.not.length <= 120));
   }
-  if ((m = eslesir(yol, 'anlaticilar/*'))) {
+  if ((m = eslesir(yol, 'anlaticilar/*')) || (m = eslesir(yol, 'okcular/*'))) {
     if (yonetici) return true;
     if (olustur) return onayli && sadece(sonra, ['s', 'topic', 'ad', 'uid']) && sonra.uid === ben.uid && sonra.ad === ben.profil?.ad;
     if (sil) return onayli && once.uid === ben.uid;

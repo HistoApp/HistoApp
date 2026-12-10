@@ -1,7 +1,7 @@
 import { $, $$, esc, state, onState, sheet, closeSheet, toast } from './util.js';
 import { gozetmenKarti, gozetmenFormu, onGozetmenDegis, atananlar } from './gozetmen.js';
 import { sinavKagidiAc } from './sinavkagidi.js';
-import { anlaticiDugmeleri, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi } from './anlatici.js';
+import { anlaticiDugmeleri, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi, okcuKaydi } from './anlatici.js';
 import { konuId } from './util.js';
 import { ready, db, F } from './veri.js';
 import { gunBilgisi, isaret } from './ozelgunler.js';
@@ -41,7 +41,7 @@ export const setLinked = fn => { linkedFn = fn; render(); };
 // "Benim görevlerim": anlattığım uygulamalar, gözetmen olduğum sınavlar, sunduğum seminer
 const benim = e => {
   const ben = state.user?.uid; if (!ben) return false;
-  if (e.k === 'U') return anlaticiKaydi(e.s, e.topic)?.uid === ben;
+  if (e.k === 'U') return anlaticiKaydi(e.s, e.topic)?.uid === ben || okcuKaydi(e.s, e.topic)?.uid === ben;
   if (e.k === 'S') return !!e.id && atananlar(e.id).some(a => a.uid === ben);
   if (e.k === 'M') return e.uid === ben;
   return false;
@@ -97,6 +97,7 @@ function renderWeek() {
           <div class="topic">${esc(e.topic)}</div>
           ${e.who || e.yer || e.note ? `<div class="who">${[e.who, e.yer, e.note].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
           ${e.k === 'U' && (anlaticiKaydi(e.s, e.topic)?.ad || anlaticiFn(e)) ? `<div class="who">Anlatıcı: <b>${esc(anlaticiKaydi(e.s, e.topic)?.ad || anlaticiFn(e))}</b></div>` : ''}
+          ${e.k === 'U' && okcuKaydi(e.s, e.topic)?.ad ? `<div class="who">Okçu: <b>${esc(okcuKaydi(e.s, e.topic).ad)}</b></div>` : ''}
           ${e.k === 'U' && fromDb ? anlaticiDugmeleri(e) : ''}
           ${e.k === 'S' && fromDb ? gozetmenKarti(e) : ''}
           ${e.prep ? `<div class="prep">${esc(e.prep)}</div>` : ''}

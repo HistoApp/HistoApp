@@ -37,6 +37,12 @@ export function genelMesaj(gun, ots, adlar = {}, kisi = null) {
     body: [...ots.map(satir), anlaticiSatiri(ots, adlar), masa, 'Katılıyor musun?'].filter(Boolean).join('\n')
   };
 }
+export function okcuMesaj(gun, ots, anlaticiAdlari = {}) {
+  return {
+    title: `👉 Yarın okçusun · ${gunKisa(gun)}`,
+    body: [...ots.map(o => `${o.ilk}–${o.son} ${isaret(o)} ${o.s} · ${kisalt(o.topic, 32)}${grup(o)}${anlaticiAdlari[o.id] ? ' · anlatıcı ' + anlaticiAdlari[o.id] : ''}`), 'Mikroskopta okla göstereceksin. Katılımını onaylamayı unutma.'].join('\n')
+  };
+}
 export function anlaticiMesaj(gun, ots) {
   return {
     title: `🎤 Yarın anlatıcısın · ${gunKisa(gun)}`,
