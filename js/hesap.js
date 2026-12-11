@@ -4,6 +4,7 @@ import { ready, auth, db, A, F, hesap } from './veri.js';
 import { durum, bildirimAc, bildirimKapat, DURUM_METNI } from './bildirim.js';
 import { onEvents, etkinlikler, konuFormu, bosKonu } from './takvim.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';
+import { okcuKaydi, onAnlaticiDegis } from './anlatici.js';
 import { benimGozetmenliklerim, gruplar as gzGruplar, gozetmenFormu, onGozetmenDegis, oturumMetni } from './gozetmen.js';
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -136,8 +137,15 @@ function gorevlerim(p) {
   const d = new Date(), bugun = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ev = etkinlikler();
   const sem = ev.filter(e => e.k === 'M' && e.uid === state.user.uid && e.date >= bugun).sort((a, b) => a.date.localeCompare(b.date));
-  const anl = ev.filter(e => e.k === 'U' && e.date >= bugun && anlaticilar[konuId(e.s, e.topic)]?.uid === state.user.uid)
-    .sort((a, b) => (a.date + a.t).localeCompare(b.date + b.t));
+  // Anlatıcı ya da okçu olduğun uygulamalar: her konu tek kartta, gün ve saatleri altında
+  const ben = state.user.uid, konular = new Map();
+  ev.filter(e => e.k === 'U' && e.date >= bugun).sort((a, b) => (a.date + a.t).localeCompare(b.date + b.t)).forEach(e => {
+    const k = konuId(e.s, e.topic), rol = anlaticilar[k]?.uid === ben ? 'Anlatıcı' : okcuKaydi(e.s, e.topic)?.uid === ben ? 'Okçu' : '';
+    if (!rol) return;
+    if (!konular.has(k)) konular.set(k, { s: e.s, topic: e.topic, rol, yer: e.yer, gunler: new Map() });
+    const g = konular.get(k).gunler; if (!g.has(e.date)) g.set(e.date, []); g.get(e.date).push(e.t + (e.g ? ' ' + e.g : ''));
+  });
+  const anl = [...konular.values()];
   const GOSTER = 6;
   return `<div class="card"><h3>Görevlerim</h3>
     ${masaSecici(p)}
@@ -153,12 +161,12 @@ function gorevlerim(p) {
       <div>${esc(e.topic)}</div>
       <div class="note">${h ? esc(h) + ' grubu' : `${a.grup + 1}. grup`} <button class="linkbtn" data-gzac="${esc(e.id)}" style="min-height:0;padding:0 0 0 6px">Ayrıntı</button></div>
     </div>`; }).join('')}` : ''; })()}
-    <h4 class="gorev-bas">🔬 Anlatacağın uygulamalar</h4>
-    ${anl.length ? anl.slice(0, GOSTER).map(e => `<div class="li" style="display:block">
-      <div class="nm">${esc(tarihGun(e.date))} · ${esc(e.t)}${e.g ? ' · ' + esc(e.g) : ''}</div>
-      <div>${esc(e.topic)}</div>
-      <div class="note">${esc(e.s)}${e.yer ? ' · ' + esc(e.yer) : ''}</div>
-    </div>`).join('') + (anl.length > GOSTER ? `<p class="note">ve ${anl.length - GOSTER} uygulama daha</p>` : '') : '<p class="note">Şu an anlatıcı olarak atandığın uygulama yok.</p>'}
+    <h4 class="gorev-bas">🔬 Uygulamalarda görevin</h4>
+    ${anl.length ? anl.slice(0, GOSTER).map(k => `<div class="li" style="display:block">
+      <div class="nm">${esc(k.topic)} <span class="pill">${k.rol}</span></div>
+      <div class="note" style="margin:2px 0">${esc(k.s)}${k.yer ? ' · ' + esc(k.yer) : ''}</div>
+      <div>${[...k.gunler].map(([g, saatler]) => `${esc(tarihGun(g))} · ${saatler.map(esc).join(', ')}`).join('<br>')}</div>
+    </div>`).join('') + (anl.length > GOSTER ? `<p class="note">ve ${anl.length - GOSTER} uygulama daha</p>` : '') : '<p class="note">Şu an anlatıcı ya da okçu olduğun uygulama yok.</p>'}
   </div>`;
 }
 
@@ -291,6 +299,7 @@ export function initHesap() {
     }
     if (!st.approved && unsubK) { unsubK(); unsubK = null; }
   });
+  onAnlaticiDegis(() => { if (state.profile && !$('#v-profil').contains(document.activeElement)) render(); });
   F.onSnapshot(F.collection(db, 'anlaticilar'), q => { anlaticilar = {}; q.docs.forEach(d => { anlaticilar[d.id] = d.data(); }); if (state.profile && !$('#v-profil').contains(document.activeElement)) render(); }, () => { });
   F.onSnapshot(F.doc(db, 'config', 'public'), s => { config = s.exists() ? s.data() : null; configLoaded = true; baglantiHatasi = false; render(); }, () => { configLoaded = true; baglantiHatasi = true; render(); });
 }
