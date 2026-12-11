@@ -10,6 +10,7 @@ export const TEMALAR = [
   { k: 'alcian', ad: 'Alcian mavisi', aciklama: 'turkuaz müsin, kırmızı çekirdek', renk: ['#0e6e8c', '#c2185b'], band: '#0b4a5e' },
   { k: 'perls', ad: 'Prusya mavisi', aciklama: 'Perls: mavi demir, pembe zemin', renk: ['#1a3fa8', '#d14a72'], band: '#10266b' },
   { k: 'ihk', ad: 'İHK (DAB)', aciklama: 'immünohistokimya: DAB kahvesi, hematoksilen mavisi', renk: ['#7a4a1e', '#2f5fa8'], band: '#3e2614' },
+  { k: 'sirius', ad: 'Sirius red', aciklama: 'kırmızı kollajen; polarizede yeşil-turuncu', renk: ['#b3123a', '#4f7a12'], band: '#2a0610' },
   { k: 'goldner', ad: 'Goldner trikrom', aciklama: 'yeşil kollajen, kırmızı kas', renk: ['#2e7d32', '#c62828'], band: '#1b4d1f' },
   { k: 'floresan', ad: 'Floresan', aciklama: 'immünofloresan: DAPI mavisi, FITC yeşili', renk: ['#3949ab', '#1f9e5a'], band: '#0d0f24' }
 ];

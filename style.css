@@ -593,3 +593,4 @@ body.kucuk-ust .sub{max-height:0;opacity:0}
 .rol-k{flex:1 1 6em;white-space:normal}
 .rol-is{margin-left:auto}
 .tema-b span{overflow-wrap:anywhere}
+:root[data-boya=sirius]{--band:light-dark(#2a0610,#140308);--d1:light-dark(#b3123a,#ff7f9a);--d2:light-dark(#4f7a12,#b6e36a);--soft:light-dark(#faf4dc,#211217);--today:light-dark(#f1f6e4,#18200f);--line:light-dark(#eee2c0,#3a2228);--teo:light-dark(#b3123a,#ff7f9a);--uyg:light-dark(#4f7a12,#b6e36a);--dis:light-dark(#c45f12,#ffa45c);--disu:light-dark(#1f6fb2,#7fb8ef);--sem:light-dark(#6a3fa0,#c3a3f0);--bg:light-dark(#fbf6e2,#0f080a);--kart:light-dark(#ffffff,#1c1013);--ink:light-dark(#2b0f16,#f7e9ec);--mute:light-dark(#735a50,#c4a3aa);--band2:light-dark(#8a0f2c,#4a0a18)}
