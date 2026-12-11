@@ -1,7 +1,7 @@
 import { $, $$, esc, state, onState, sheet, closeSheet, toast } from './util.js';
 import { gozetmenKarti, gozetmenFormu, onGozetmenDegis, atananlar } from './gozetmen.js';
 import { sinavKagidiAc } from './sinavkagidi.js';
-import { anlaticiDugmeleri, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi, okcuKaydi } from './anlatici.js';
+import { rolSatirlari, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi, okcuKaydi } from './anlatici.js';
 import { konuId } from './util.js';
 import { ready, db, F } from './veri.js';
 import { gunBilgisi, isaret } from './ozelgunler.js';
@@ -16,6 +16,13 @@ const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); retu
 const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addD(x, -((x.getDay() + 6) % 7)); };
 
 const now = new Date(), todayIso = iso(now);
+const saatSimdi = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+// Ders bitti mi / şu an mı sürüyor (bugünkü derslerde saat, önceki günlerde tarih belirler)
+export const gectiMi = e => e.date < iso(new Date()) || (e.date === iso(new Date()) && !!e.e && e.e <= saatSimdi());
+export const surUyorMu = e => e.date === iso(new Date()) && !!e.t && e.t <= saatSimdi() && (!e.e || saatSimdi() < e.e);
+// Aylık takvim açık mı (telefonda varsayılan kapalı: yalnızca seçili haftanın şeridi görünür)
+let ayAcik = innerWidth >= 900;
+try { const x = localStorage.getItem('hp-ay-acik'); if (x !== null) ayAcik = x === '1'; } catch (e) { }
 let thisWeek = monday(now); if (now.getDay() === 6 || now.getDay() === 0) thisWeek = addD(thisWeek, 7);
 let wk = thisWeek, mon = new Date(wk.getFullYear(), wk.getMonth(), 1);
 let EV = [], NO = [], OZ = [], loaded = false;
@@ -46,22 +53,26 @@ const benim = e => {
   if (e.k === 'M') return e.uid === ben;
   return false;
 };
+export const filtredeMi = e => show(e);
 const show = e => f === 'ben' ? (state.approved ? benim(e) : true) : f === 'all' || (f === 'u' ? e.k === 'U' : f === 'dis' ? e.c === 'dis' : e.s === (f === 'd1' ? 'Tıp D1' : 'Tıp D2'));
 const kcls = e => e.k === 'M' ? 'kM' : e.k === 'S' ? 'kS' : e.c === 'dis' ? (e.k === 'U' ? 'kDU' : 'kD') : 'k' + e.k;
-const fmtR = (a, b) => a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${AY[a.getMonth()]} ${a.getFullYear()}` : `${a.getDate()} ${AY[a.getMonth()]} – ${b.getDate()} ${AY[b.getMonth()]} ${b.getFullYear()}`;
+// Hafta başlığı tek satır: yıl yalnızca bu yıl değilse yazılır
+const fmtR = (a, b) => { const y = b.getFullYear() === now.getFullYear() ? '' : ' ' + b.getFullYear(); return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${AY[a.getMonth()]}${y}` : `${a.getDate()} ${AY[a.getMonth()].slice(0, 3)} – ${b.getDate()} ${AY[b.getMonth()].slice(0, 3)}${y}`; };
 
 function renderMonth() {
   $('#mtitle').textContent = AY[mon.getMonth()] + ' ' + mon.getFullYear();
-  const start = monday(mon), wkIso = iso(wk);
+  $('.mcal').classList.toggle('serit', !ayAcik);
+  const tog = $('#aytog'); if (tog) { tog.setAttribute('aria-pressed', ayAcik); tog.setAttribute('aria-label', ayAcik ? 'Aylık takvimi kapat' : 'Aylık takvimi aç'); }
+  const start = ayAcik ? monday(mon) : wk, wkIso = iso(wk);
   let h = '<div class="mrow mdow">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(x => `<span>${x}</span>`).join('') + '</div>';
-  for (let r = 0; r < 6; r++) {
+  for (let r = 0; r < (ayAcik ? 6 : 1); r++) {
     const ws = addD(start, r * 7); if (r > 0 && ws.getMonth() !== mon.getMonth() && ws > mon) break;
     h += `<div class="mrow${iso(ws) === wkIso ? ' sel' : ''}">`;
     for (let c = 0; c < 7; c++) {
       const d = addD(ws, c), di = iso(d), evs = EV.filter(e => e.date === di && show(e));
       const kinds = [...new Set(evs.map(kcls))], gn = gunNotu(di);
       const gc = gn.some(x => x.tur === 'tatil') ? ' tatil' : gn.some(x => x.tur === 'yarim') ? ' yarim' : gn.length ? ' ozel' : '';
-      h += `<button class="mday${d.getMonth() !== mon.getMonth() ? ' out' : ''}${di === todayIso ? ' tdy' : ''}${gc}" data-day="${di}" title="${esc(gn.map(x => x.ad).join(', '))}" aria-label="${d.getDate()} ${AY[d.getMonth()]}, ${evs.length} ders${gn.length ? ', ' + esc(gn.map(x => x.ad).join(', ')) : ''}"><span>${d.getDate()}</span><span class="dots">${kinds.map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
+      h += `<button class="mday${ayAcik && d.getMonth() !== mon.getMonth() ? ' out' : ''}${di === todayIso ? ' tdy' : ''}${gc}" data-day="${di}" title="${esc(gn.map(x => x.ad).join(', '))}" aria-label="${d.getDate()} ${AY[d.getMonth()]}, ${evs.length} ders${gn.length ? ', ' + esc(gn.map(x => x.ad).join(', ')) : ''}"><span>${d.getDate()}</span><span class="dots">${kinds.map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
     }
     h += '</div>';
   }
@@ -73,9 +84,11 @@ function renderWeek() {
   $('#wtitle').textContent = fmtR(wk, end);
   const diff = Math.round((wk - thisWeek) / 6048e5);
   $('#wsub').textContent = diff === 0 ? 'Bu hafta' : diff === 1 ? 'Gelecek hafta' : diff === -1 ? 'Geçen hafta' : diff > 0 ? diff + ' hafta sonra' : (-diff) + ' hafta önce';
+  $('#today').classList.toggle('hide', diff === 0);
   const days = GUN.map((g, i) => { const d = addD(wk, i), di = iso(d); return { g, d, di, ev: EV.filter(e => e.date === di).sort((a, b) => (a.t || '').localeCompare(b.t || '')) }; });
   const all = days.flatMap(d => d.ev).filter(show);
-  $('#stats').innerHTML = `<span><b>${all.filter(e => e.k === 'T').length}</b>teorik</span><span><b>${all.filter(e => e.k === 'U').length}</b>uygulama</span><span><b>${all.filter(e => e.k === 'S').length}</b>sınav</span>${all.some(e => e.k === 'M') ? '<span><b>1</b>seminer</span>' : ''}`;
+  const say = k => all.filter(e => e.k === k).length;
+  $('#stats').innerHTML = [['T', 'teorik'], ['U', 'uygulama'], ['S', 'sınav'], ['M', 'seminer']].filter(([k]) => say(k) || k === 'T' || k === 'U').map(([k, a]) => `<span><b>${say(k)}</b>${a}</span>`).join('');
   const nos = NO.filter(n => n.week === iso(wk) && f !== 'ben' && (f === 'all' || (f === 'u' ? n.k === 'U' : f === 'dis' ? false : n.s === (f === 'd1' ? 'Tıp D1' : 'Tıp D2'))));
   $('#notices').innerHTML = nos.map(n => `<div class="notice ${n.k === 'S' ? 'kS' : 'kU'}"><b>${esc(n.s)}:</b> ${esc(n.text)}</div>`).join('');
   if (!loaded) return;
@@ -90,15 +103,16 @@ function renderWeek() {
       ${ev.length ? ev.map(e => {
         // Arşivdeki preparatlar uygulama konusuna bağlanır; bir haftada her konu için bir kez gösterilir
         const lk = e.k === 'U' && fromDb ? konuId(e.s, e.topic) : null, first = lk && !seen.has(lk); if (lk) seen.add(lk);
-        return `<div class="ev ${kcls(e)}">
+        const simdi = surUyorMu(e), gecti = !simdi && gectiMi(e);
+        const eskiAnl = e.k === 'U' && !anlaticiKaydi(e.s, e.topic)?.ad ? anlaticiFn(e) : '';
+        return `<div class="ev ${kcls(e)}${gecti ? ' gecti' : ''}${simdi ? ' simdi' : ''}">
         <div class="time">${esc(e.t)}${e.e ? `<small>${esc(e.e)}</small>` : ''}</div>
         <div>
-          <div class="meta"><span class="c">${esc(e.s)}</span>${e.k === 'M' && e.s === 'Seminer' ? '' : `<span class="kind">${KIND[e.k] || ''}</span>`}${e.g ? `<span class="grp">${esc(e.g)}${String(e.g).length === 1 ? ' grubu' : ''}</span>` : ''}</div>
+          <div class="meta"><span class="c">${esc(e.s)}</span>${e.k === 'M' && e.s === 'Seminer' ? '' : `<span class="kind">${KIND[e.k] || ''}</span>`}${e.g ? `<span class="grp">${esc(e.g)}${String(e.g).length === 1 ? ' grubu' : ''}</span>` : ''}${simdi ? '<span class="simdi-r">Şimdi</span>' : ''}</div>
           <div class="topic">${esc(e.topic)}</div>
           ${e.who || e.yer || e.note ? `<div class="who">${[e.who, e.yer, e.note].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
-          ${e.k === 'U' && (anlaticiKaydi(e.s, e.topic)?.ad || anlaticiFn(e)) ? `<div class="who">Anlatıcı: <b>${esc(anlaticiKaydi(e.s, e.topic)?.ad || anlaticiFn(e))}</b></div>` : ''}
-          ${e.k === 'U' && okcuKaydi(e.s, e.topic)?.ad ? `<div class="who">Okçu: <b>${esc(okcuKaydi(e.s, e.topic).ad)}</b></div>` : ''}
-          ${e.k === 'U' && fromDb ? anlaticiDugmeleri(e) : ''}
+          ${eskiAnl ? `<div class="who">Anlatıcı: <b>${esc(eskiAnl)}</b></div>` : ''}
+          ${e.k === 'U' ? rolSatirlari(e) : ''}
           ${e.k === 'S' && fromDb ? gozetmenKarti(e) : ''}
           ${e.prep ? `<div class="prep">${esc(e.prep)}</div>` : ''}
           ${e.warn ? `<div class="warn">${esc(e.warn)}</div>` : ''}
@@ -186,6 +200,9 @@ export function initTakvim() {
   $('#today').addEventListener('click', () => goWeek(thisWeek));
   $('#mprev').addEventListener('click', () => { mon = new Date(mon.getFullYear(), mon.getMonth() - 1, 1); renderMonth(); });
   $('#mnext').addEventListener('click', () => { mon = new Date(mon.getFullYear(), mon.getMonth() + 1, 1); renderMonth(); });
+  $('#aytog')?.addEventListener('click', () => { ayAcik = !ayAcik; try { localStorage.setItem('hp-ay-acik', ayAcik ? '1' : '0'); } catch (e) { } const m = addD(wk, 2); mon = new Date(m.getFullYear(), m.getMonth(), 1); renderMonth(); });
+  // Süren / biten dersler dakikada bir güncellenir
+  setInterval(() => { if (loaded && !document.hidden) renderWeek(); }, 60000);
   $('#mgrid').addEventListener('click', e => {
     const b = e.target.closest('[data-day]'); if (!b) return;
     const d = parse(b.dataset.day); wk = monday(d); render();

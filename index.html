@@ -46,23 +46,23 @@
             <button class="nav" id="mnext" aria-label="Sonraki ay">›</button>
           </div>
           <div class="mgrid" id="mgrid"></div>
-          <div class="legend"><span><i style="background:var(--teo)"></i>Teorik</span><span><i style="background:var(--uyg)"></i>Uygulama</span><span><i style="background:var(--dis)"></i>Diş teorik</span><span><i style="background:var(--disu)"></i>Diş uygulama</span><span><i style="background:var(--sin)"></i>Sınav</span><span><i style="background:var(--sem)"></i>Seminer</span></div>
         </div>
         <div class="wside">
           <div class="whead">
             <button class="nav" id="wprev" aria-label="Önceki hafta">‹</button>
             <div><h2 id="wtitle"></h2><div class="date" id="wsub"></div></div>
             <button class="nav" id="wnext" aria-label="Sonraki hafta">›</button>
-            <button class="btn sec" id="today">Bu hafta</button>
+            <button class="btn sec kucuk" id="today">Bu hafta</button>
+            <button class="nav aytog" id="aytog" aria-pressed="false" aria-label="Aylık takvimi aç"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
           </div>
           <div class="stats" id="stats"></div>
-          <div class="chips" role="group" aria-label="Filtre">
+          <div class="chips kaydir" role="group" aria-label="Filtre">
             <button class="chip" data-f="all" aria-pressed="true">Tümü</button>
+            <button class="chip hide" data-f="ben" aria-pressed="false" id="chip-ben">Benimkiler</button>
             <button class="chip" data-f="d1" aria-pressed="false">Tıp D1</button>
             <button class="chip" data-f="d2" aria-pressed="false">Tıp D2</button>
             <button class="chip" data-f="dis" aria-pressed="false">Diş</button>
             <button class="chip" data-f="u" aria-pressed="false">Sadece uygulama</button>
-            <button class="chip hide" data-f="ben" aria-pressed="false" id="chip-ben">Benim görevlerim</button>
           </div>
         </div>
       </div>

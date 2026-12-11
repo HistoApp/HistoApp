@@ -1,7 +1,7 @@
 import { $, esc, state, onState, toast, oturumDurumu, oturumCevabi } from './util.js';
 import { ready, db, F } from './veri.js';
 import { onEvents, setAnlatici } from './takvim.js';
-import { anlaticiDugmeleri, anlaticiTikla, okcuKaydi, onAnlaticiDegis } from './anlatici.js';
+import { rolSatirlari, anlaticiTikla, okcuKaydi, onAnlaticiDegis } from './anlatici.js';
 import { tahtaDugmeleri, onTahtaDegis } from './tahta.js';
 
 export const MASA_SAYISI = 8;
@@ -97,9 +97,7 @@ function render() {
       <div><div class="meta"><span class="c">${esc(o.s)}</span><span class="kind">Uygulama</span></div>
       <div class="topic">${esc(o.topic)}</div>
       <div class="who">${o.saatler.map(esc).join(' · ')}${o.who ? ' · Öğretim üyesi: ' + esc(o.who) : ''}</div>
-      <div class="anl">${aAd ? `Anlatıcı: <b>${esc(aAd)}</b>${aDurum === 'hayir' ? ' <span class="pill wait">gelemiyor</span>' : aDurum === 'evet' ? ' <span class="pill">onayladı</span>' : ''}` : '<span class="mute">Anlatıcı belirlenmedi</span>'}</div>
-      <div class="anl">${okAd ? `Okçu: <b>${esc(okAd)}</b>${etiket(okDurum)}` : '<span class="mute">Okçu belirlenmedi</span>'}</div>
-      ${anlaticiDugmeleri({ s: o.s, topic: o.topic, date: gun })}
+      ${rolSatirlari({ s: o.s, topic: o.topic, date: gun }, { ad, durum: { anl: aDurum, okc: okDurum } }) || `<div class="roller"><div class="rol"><span class="rol-i">🎤</span><span class="rol-ad">Anlatıcı</span><span class="rol-k mute">Belirlenmedi</span></div></div>`}
       ${ayri}
       ${tahtaDugmeleri(o.s, o.topic)}</div>
     </div>`;

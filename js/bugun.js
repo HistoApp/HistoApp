@@ -4,7 +4,8 @@ import { $, esc, state, onState, toast, konuId, oturumDurumu, oturumCevabi } fro
 import { ready, db, F } from './veri.js';
 import { anlaticiKaydi, okcuKaydi, onAnlaticiDegis } from './anlatici.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, onGozetmenDegis, oturumMetni, gozetmenFormu } from './gozetmen.js';
-import { konuFormu, bosKonu } from './takvim.js';
+import { konuFormu, bosKonu, filtredeMi } from './takvim.js';
+import { dersleriBirlestir } from './hocaortak.js';
 import { labHaftasi, benVarim, ortaklar, adlar, haftaMetni, onLabDegis } from './lab.js';
 import { pazartesi, gunEkle } from './labortak.js';
 
@@ -27,6 +28,35 @@ function katilimDinle(gun) {
   katGun = gun; katilim = null;
   if (!gun || !ready || !state.approved) return;
   unsubK = F.onSnapshot(F.doc(db, 'katilim', gun, 'kisiler', state.user.uid), d => { katilim = d.exists() ? d.data() : {}; render(); }, () => { });
+}
+
+const KIND = { T: 'Teorik', U: 'Uygulama', S: 'Sınav', M: 'Seminer' };
+const kcls = e => e.k === 'M' ? 'kM' : e.k === 'S' ? 'kS' : e.c === 'dis' ? (e.k === 'U' ? 'kDU' : 'kD') : 'k' + e.k;
+const dk = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + m; };
+const sure = n => n < 60 ? `${n} dk` : `${Math.floor(n / 60)} sa${n % 60 ? ' ' + (n % 60) + ' dk' : ''}`;
+
+// Bugünün dersleri: saat sırasıyla tek satırlık çizelge; biten soluk, süren vurgulu, sıradakinde geri sayım
+function cizelge(bg) {
+  const simdi = new Date(), n = simdi.getHours() * 60 + simdi.getMinutes();
+  const bugunku = dersleriBirlestir(EV.filter(e => e.date === bg && filtredeMi(e)));
+  let siradaVar = false;
+  const satirlar = bugunku.map(d => {
+    const bas = dk(d.t), bit = d.e ? dk(d.e) : bas + 45;
+    let durum = '', rozet = '';
+    if (n >= bit) durum = 'gecti';
+    else if (n >= bas) { durum = 'simdi'; rozet = `<span class="zc-r simdi">Şimdi · ${sure(bit - n)} kaldı</span> `; }
+    else if (!siradaVar) { siradaVar = true; durum = 'sira'; rozet = `<span class="zc-r">${sure(bas - n)} sonra</span> `; }
+    if (durum === 'simdi') siradaVar = true;
+    return `<a class="zc ${kcls(d)} ${durum}" href="#takvim" data-zc="${esc(d.date)}"><span class="zc-t">${esc(d.t || '')}</span><i aria-hidden="true"></i>
+      <span class="zc-m"><span class="zc-u">${rozet}${esc(d.s)} · ${KIND[d.k] || ''}${d.gruplar.length ? ' · ' + esc(d.gruplar.join(', ')) : ''}</span><span class="zc-k">${esc(d.topic || '')}</span></span></a>`;
+  });
+  return { html: satirlar.join(''), kaldi: siradaVar, var: bugunku.length > 0 };
+}
+// Bugün dersi kalmadıysa bir sonraki iş gününün ilk dersi
+function sonraki(bg) {
+  const e = EV.filter(x => x.date > bg && filtredeMi(x)).sort((a, b) => (a.date + (a.t || '')).localeCompare(b.date + (b.t || '')))[0];
+  if (!e) return '';
+  return `<p class="bg-sonra">Sıradaki: <b>${esc(gunAdi(e.date))} ${esc(e.t || '')}</b> · ${esc(e.s)} ${KIND[e.k] || ''} · ${esc(e.topic || '')}</p>`;
 }
 
 function render() {
@@ -81,9 +111,15 @@ function render() {
   }
   // Bu hafta seminer (herkes için bilgi)
   const sem = EV.find(e => e.k === 'M' && e.uid !== ben && e.date >= bg && e.date <= iso(new Date(Date.now() + 6 * 864e5)));
+  const cz = cizelge(bg), haftaSonu = [0, 6].includes(new Date().getDay());
   el.innerHTML = `<div class="bugun">
     <div class="bg-bas"><h3>${GUN[new Date().getDay()]}, ${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</h3>${state.profile?.masa ? `<span class="pill">Masa ${esc(state.profile.masa)}</span>` : '<a class="pill wait" href="#profil">Masanı seç</a>'}</div>
-    ${satir.length ? `<ul>${satir.map(s => `<li>${s.html}</li>`).join('')}</ul>` : `<p class="note" style="margin:4px 0">${GUN[parse(sg).getDay()]} gününe kadar sana ait bir görev yok.</p>`}
+    ${cz.var ? `<div class="cizelge">${cz.html}</div>` : `<p class="note" style="margin:6px 0 0">${haftaSonu ? 'Hafta sonu, ders yok.' : 'Bugün histoloji dersi yok.'}</p>`}
+    ${cz.kaldi ? '' : sonraki(bg)}
+    <div class="bg-gorev">
+      <div class="bg-alt">Görevlerin</div>
+      ${satir.length ? `<ul>${satir.map(s => `<li>${s.html}</li>`).join('')}</ul>` : `<p class="note" style="margin:2px 0 0">${GUN[parse(sg).getDay()]} gününe kadar sana ait bir görev yok.</p>`}
+    </div>
     ${soru}
     ${labBu && !benVarim(labBu) ? `<p class="note" style="margin:6px 0 0">🧪 Bu hafta laboratuvar: ${esc(adlar(labBu))}</p>` : ''}
     ${sem ? `<p class="note" style="margin:6px 0 0">🎤 ${gunAdi(sem.date)} ${esc(sem.t)} seminer: ${esc(sem.who || '')}${bosKonu(sem.topic) ? '' : ' · ' + esc(sem.topic)}</p>` : ''}
@@ -94,7 +130,10 @@ export function initBugun(onEventsFn) {
   const el = $('#bugun'); if (!el) return;
   onEventsFn(ev => { EV = ev; render(); });
   onAnlaticiDegis(render); onGozetmenDegis(render); onLabDegis(render); onState(render);
+  setInterval(() => { if (!document.hidden) render(); }, 60000);
   el.addEventListener('click', async e => {
+    const zc = e.target.closest('[data-zc]');
+    if (zc) { e.preventDefault(); const g = document.querySelector('.day.is-today'); if (g) g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
     const gz = e.target.closest('[data-bgz]'); if (gz) return gozetmenFormu(gz.dataset.bgz);
     const kn = e.target.closest('[data-bkonu]'); if (kn) { const ev = EV.find(x => x.id === kn.dataset.bkonu); if (ev) konuFormu(ev); return; }
     const kt = e.target.closest('[data-bkat]'); if (!kt || !katGun) return;

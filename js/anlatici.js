@@ -32,6 +32,25 @@ export function anlaticiDugmeleri(e) {
   return d.length ? `<div class="anl-b">${d.join('')}</div>` : '';
 }
 
+// Anlatıcı ve okçu tek blokta: her rol bir satır (simge · rol · kişi · durum · işlem)
+// ek.ad(uid) güncel adı, ek.durum[r] katılım durumunu ('evet'/'hayir') verir
+export function rolSatirlari(e, ek = {}) {
+  const id = konuId(e.s, e.topic), ben = state.user?.uid, aktif = ready && state.approved && e.date && e.date >= bugun();
+  const satirlar = Object.entries(ROL).map(([r, R]) => {
+    const a = kayitlar(r)[id], diger = kayitlar(r === 'anl' ? 'okc' : 'anl')[id];
+    const ad = (a?.uid && ek.ad?.(a.uid)) || a?.ad || '', d = ek.durum?.[r];
+    const is = [];
+    if (aktif && !ad && diger?.uid !== ben) is.push(`<button class="rol-b ana" data-anl="ol" data-rol="${r}" ${veri(e)}>Ben olurum</button>`);
+    if (aktif && a?.uid === ben) is.push(`<button class="rol-b" data-anl="birak" data-rol="${r}" ${veri(e)}>Bırak</button>`);
+    if (aktif && state.admin) is.push(`<button class="rol-b" data-anl="ata" data-rol="${r}" ${veri(e)}>${ad ? 'Değiştir' : 'Ata'}</button>`);
+    if (!ad && !is.length) return '';
+    return `<div class="rol${a?.uid === ben ? ' benim' : ''}"><span class="rol-i" aria-hidden="true">${r === 'anl' ? '🎤' : '👉'}</span><span class="rol-ad">${R.ad}</span>
+      <span class="rol-k">${ad ? `<b>${esc(ad)}${a?.uid === ben ? ' (sen)' : ''}</b>` : `<span class="mute">${is.length ? '—' : 'Belirlenmedi'}</span>`}${d === 'hayir' ? ' <span class="pill wait">gelemiyor</span>' : d === 'evet' ? ' <span class="pill">onayladı</span>' : ''}</span>
+      ${is.length ? `<span class="rol-is">${is.join('')}</span>` : ''}</div>`;
+  }).join('');
+  return satirlar ? `<div class="roller">${satirlar}</div>` : '';
+}
+
 async function ata(s, topic, uid, r = 'anl') {
   const id = konuId(s, topic), kol = ROL[r].kol;
   if (!uid) return F.deleteDoc(F.doc(db, kol, id));

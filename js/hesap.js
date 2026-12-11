@@ -276,7 +276,12 @@ export function initHesap() {
   onGozetmenDegis(() => { if (state.profile && !$('#v-profil').contains(document.activeElement)) render(); });
   onState(() => { if (!document.activeElement || !$('#v-profil').contains(document.activeElement)) render(); });
   $('#who').addEventListener('click', () => { location.hash = 'profil'; });
-  onState(s => { $('#who').textContent = s.user ? (s.profile?.ad?.split(' ')[0] || 'Hesabım') : 'Giriş yap'; });
+  // Telefonda ad yerine baş harf (yuvarlak), geniş ekranda ilk ad
+  onState(s => {
+    const w = $('#who'), ad = s.user ? (s.profile?.ad?.split(' ')[0] || 'Hesabım') : 'Giriş yap';
+    w.innerHTML = s.user ? `<span class="who-ad">${esc(ad)}</span><span class="who-bas" aria-hidden="true">${esc((s.profile?.ad || '?').trim()[0].toLocaleUpperCase('tr'))}</span>` : ad;
+    w.classList.toggle('girisli', !!s.user); w.setAttribute('aria-label', s.user ? 'Profil: ' + (s.profile?.ad || '') : 'Giriş yap');
+  });
   if (!ready) return;
   onState(st => {
     if (st.approved && !unsubK) {

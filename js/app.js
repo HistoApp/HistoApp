@@ -42,6 +42,7 @@ function route() {
   $$('.bnav a').forEach(a => a.dataset.v === nv ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#title').textContent = kilit ? 'HistoApp' : TITLES[v];
   scrollTo(0, 0);
+  document.body.classList.remove('kucuk-ust');
 }
 addEventListener('hashchange', route);
 
@@ -88,3 +89,17 @@ if (ready) {
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+
+// Üst başlık aşağı kaydırınca küçülür; yapışkan alt başlıklar (ör. Yönetim sekmeleri) onun altında durur
+{
+  let son = null;
+  const ust = document.querySelector('.top');
+  const guncelle = () => {
+    const k = scrollY > 40; if (k !== son) { son = k; document.body.classList.toggle('kucuk-ust', k); }
+    document.documentElement.style.setProperty('--ust-h', (ust?.offsetHeight || 0) + 'px');
+  };
+  addEventListener('scroll', guncelle, { passive: true });
+  addEventListener('resize', guncelle);
+  ust?.addEventListener('transitionend', guncelle);
+  guncelle();
+}
