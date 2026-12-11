@@ -566,3 +566,17 @@ body.kucuk-ust .sub{max-height:0;opacity:0}
 .ev.acik .ev-ok{transform:rotate(-135deg);bottom:4px}
 .arac-ac summary{list-style:none}.arac-ac summary::-webkit-details-marker{display:none}.arac-ac[open] summary{margin-bottom:8px}
 .ev.acik .ev-ozet{display:none}.arac-ac summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 10px}.arac-ac[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+/* Arşiv: kod (organ) başlığına dokununca seriler açılır */
+.box.kod{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--kart);overflow:hidden}
+.kod-b{appearance:none;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.kod-ad{display:flex;flex-direction:column;min-width:0}
+.kod-ad b{font-size:16px;line-height:1.3}
+.kod-ok{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px}
+.box.kod.acik .kod-ok{transform:rotate(-135deg);margin-bottom:-4px}
+.seriler{border-top:1px solid var(--line);padding:0 12px;background:var(--soft)}
+.seriler .slide{background:transparent}
+.seriler .slide:last-child{border-bottom:0}
+@media(max-width:600px){.kod-b{grid-template-columns:56px minmax(0,1fr) auto}}
+.seriler .slide{grid-template-columns:48px minmax(0,1fr) auto!important;padding:8px 0}
+.seriler .thumb{width:48px!important;height:36px!important}
+.seriler .slide .st{grid-column:auto!important}

@@ -50,6 +50,7 @@ function boyaFiltresi() {
   el.innerHTML = '<option value="">Tüm boyalar</option>' + [...new Set(PREPS.map(p => p.boya).filter(Boolean))].sort((a, b) => a === 'H&E' ? -1 : b === 'H&E' ? 1 : a.localeCompare(b, 'tr')).map(b => `<option${b === sec ? ' selected' : ''}>${esc(b)}</option>`).join('');
 }
 
+const acikKod = new Set();
 function render() {
   const q = trLower($('#q').value.trim()), fd = $('#fd').value, fb = $('#fb').value, fs = $('#fs').value;
   const list = PREPS.filter(p => {
@@ -67,12 +68,24 @@ function render() {
   const keys = Object.keys(groups).sort((a, b) => (a === '?') - (b === '?') || a.localeCompare(b, 'tr', { numeric: true }));
   // Seriler önce rakamla (1, 2, 3…), sonra harfle (a, b…) gösterilen özel boyalar
   const seriSira = x => [/^\d/.test(x) ? 0 : x ? 1 : -1, x];
-  $('#boxes').innerHTML = keys.map(k => `<div class="box"><h4>${esc(k)} · ${esc([...new Set(groups[k].map(p => p.organ))].slice(0, 3).join(' / '))}</h4>${groups[k].sort((a, b) => { const x = seriSira(String(a.sira || '')), y = seriSira(String(b.sira || '')); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr', { numeric: true }); }).map(p => `
+  // Her kod (organ) kapalı başlar; dokununca serileri açılır. Arama ya da filtre varken hepsi açık.
+  const filtreli = !!(q || fd || fb || fs);
+  $('#boxes').innerHTML = keys.map(k => {
+    const g = groups[k], ac = filtreli || acikKod.has(k), kapak = g.find(p => p.kapak && String(p.kapak).startsWith('data:image/'))?.kapak;
+    const sorun = g.filter(bad).length;
+    return `<div class="box kod${ac ? ' acik' : ''}">
+    <button class="kod-b" data-kod="${esc(k)}" aria-expanded="${ac}">
+      ${kapak ? `<img class="thumb" alt="" src="${esc(kapak)}">` : '<span class="thumb"></span>'}
+      <span class="kod-ad"><b>${esc([...new Set(g.map(p => p.organ))].slice(0, 3).join(' / '))}</b><span class="ssub">Kod ${esc(k)} · ${g.length} seri · ${g.reduce((t, p) => t + (Number(p.adet) || 0), 0)} lam${sorun ? ` · <span class="st bad">${sorun} sorunlu</span>` : ''}</span></span>
+      <span class="kod-ok" aria-hidden="true"></span>
+    </button>
+    ${ac ? `<div class="seriler">${g.sort((a, b) => { const x = seriSira(String(a.sira || '')), y = seriSira(String(b.sira || '')); return x[0] - y[0] || x[1].localeCompare(y[1], 'tr', { numeric: true }); }).map(p => `
     <button class="slide" data-open="${esc(p.id)}">
       ${p.kapak && String(p.kapak).startsWith('data:image/') ? `<img class="thumb" alt="" src="${esc(p.kapak)}">` : '<span class="thumb"></span>'}
-      <span><span class="sname">${esc(p.organ)}</span><br><span class="ssub">${esc(p.boya || 'boya ?')} · ${esc(p.adet ?? '?')} adet${p.kirik ? ` · ${esc(p.kirik)} kırık` : ''}${p.notlar ? ' · ' + esc(p.notlar) : ''}</span></span>
-      <span class="no">${esc(kodSeri(p))}<br><span class="st ${kalCls(p.durum)}">${esc(p.durum || '—')}</span></span>
-    </button>`).join('')}</div>`).join('');
+      <span><span class="sname">${esc(kodSeri(p))}${new Set(g.map(x => x.organ)).size > 1 ? ' · ' + esc(p.organ) : ''}</span><br><span class="ssub">${esc(p.boya || 'boya ?')} · ${esc(p.adet ?? '?')} adet${p.kirik ? ` · ${esc(p.kirik)} kırık` : ''}${p.notlar ? ' · ' + esc(p.notlar) : ''}</span></span>
+      <span class="st ${kalCls(p.durum)}">${esc(p.durum || '—')}</span>
+    </button>`).join('')}</div>` : ''}</div>`;
+  }).join('');
   $('#amsg').textContent = !ready ? 'Arşiv şu an yüklenemiyor.' : PREPS.length ? (list.length ? '' : 'Aramaya uyan preparat yok.') : 'Arşiv boş. İlk preparatı "+ Preparat ekle" ile ekleyin.';
 }
 
@@ -201,6 +214,7 @@ export function initArsiv() {
   ['#q', '#fd', '#fb', '#fs'].forEach(s => $(s).addEventListener('input', render));
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-open]'); if (b) return openDetail(b.dataset.open);
+    const kd = e.target.closest('[data-kod]'); if (kd) { const k = kd.dataset.kod; acikKod.has(k) ? acikKod.delete(k) : acikKod.add(k); render(); return; }
     const sv = e.target.closest('[data-sanal]'); if (sv) { sanalSayfasi(sv.dataset.sanal); return; }
     const a = e.target.closest('[data-arsivkod]'); if (a) { closeSheet(); $('#q').value = a.dataset.arsivkod; $('#fd').value = ''; $('#fb').value = ''; $('#fs').value = ''; location.hash = 'arsiv'; render(); }
   });
