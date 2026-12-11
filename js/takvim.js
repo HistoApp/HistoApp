@@ -1,5 +1,6 @@
 import { $, $$, esc, state, onState, sheet, closeSheet, toast } from './util.js';
-import { gozetmenKarti, gozetmenFormu, onGozetmenDegis, atananlar } from './gozetmen.js';
+import { gozetmenKarti, gozetmenFormu, onGozetmenDegis, atananlar, gruplar } from './gozetmen.js';
+const gruplarToplam = id => gruplar(id).reduce((t, g) => t + g.kap, 0);
 import { sinavKagidiAc } from './sinavkagidi.js';
 import { rolSatirlari, anlaticiTikla, onAnlaticiDegis, anlaticiKaydi, okcuKaydi } from './anlatici.js';
 import { konuId } from './util.js';
@@ -107,7 +108,7 @@ function renderWeek() {
         const lk = e.k === 'U' && fromDb ? konuId(e.s, e.topic) : null, first = lk && !seen.has(lk); if (lk) seen.add(lk);
         const simdi = surUyorMu(e), gecti = !simdi && gectiMi(e), ak = acKey(e);
         // Preparatlar ve Düzenle karta dokununca açılır
-        const ek = (first ? linkedFn(lk) : '') + (duzenle() && e.id ? `<button class="linkbtn" data-duzenle="${esc(e.id)}">Düzenle</button>` : '');
+        const ek = (e.k === 'S' && fromDb ? gozetmenKarti(e) : '') + (first ? linkedFn(lk) : '') + (duzenle() && e.id ? `<button class="linkbtn" data-duzenle="${esc(e.id)}">Düzenle</button>` : '');
         const eskiAnl = e.k === 'U' && !anlaticiKaydi(e.s, e.topic)?.ad ? anlaticiFn(e) : '';
         return `<div class="ev ${kcls(e)}${gecti ? ' gecti' : ''}${simdi ? ' simdi' : ''}${ek ? ' acilir' : ''}${ek && acik.has(ak) ? ' acik' : ''}" data-ac="${esc(ak)}">
         <div class="time">${esc(e.t)}${e.e ? `<small>${esc(e.e)}</small>` : ''}</div>
@@ -117,7 +118,7 @@ function renderWeek() {
           ${e.who || e.yer || e.note ? `<div class="who">${[e.who, e.yer, e.note].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
           ${eskiAnl ? `<div class="who">Anlatıcı: <b>${esc(eskiAnl)}</b></div>` : ''}
           ${e.k === 'U' ? rolSatirlari(e) : ''}
-          ${e.k === 'S' && fromDb ? gozetmenKarti(e) : ''}
+          ${e.k === 'S' && fromDb && gozetmenKarti(e) ? `<div class="who ev-ozet">Gözetmen ${atananlar(e.id).length}/${gruplarToplam(e.id)}${atananlar(e.id).some(a => a.uid === state.user?.uid) ? ' · sen de varsın' : ''}</div>` : ''}
           ${e.prep ? `<div class="prep">${esc(e.prep)}</div>` : ''}
           ${e.warn ? `<div class="warn">${esc(e.warn)}</div>` : ''}
           ${ek ? `<div class="ev-ek">${ek}</div><span class="ev-ok" aria-hidden="true"></span>` : ''}

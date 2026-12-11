@@ -564,3 +564,5 @@ body.kucuk-ust .sub{max-height:0;opacity:0}
 .ev-ek .linked{margin-top:8px}
 .ev-ok{position:absolute;right:10px;bottom:8px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);opacity:.6;transition:transform .15s}
 .ev.acik .ev-ok{transform:rotate(-135deg);bottom:4px}
+.arac-ac summary{list-style:none}.arac-ac summary::-webkit-details-marker{display:none}.arac-ac[open] summary{margin-bottom:8px}
+.ev.acik .ev-ozet{display:none}.arac-ac summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 10px}.arac-ac[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}

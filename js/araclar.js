@@ -2,7 +2,7 @@
 import { $, esc, state, onState } from './util.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, gozetmenFormu, onGozetmenDegis, oturumMetni } from './gozetmen.js';
 
-let olaylar = [];
+let olaylar = [], acik = false;
 const bugun = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const tr = iso => iso.split('-').reverse().join('.');
 
@@ -25,18 +25,19 @@ function render() {
   const sinavlar = olaylar.filter(e => e.date >= b && gozetmenliSinav(e)).sort((x, y) => (x.date + x.t).localeCompare(y.date + y.t))
     .filter(e => { const k = kanonik(e.id); if (gorulen.has(k)) return false; gorulen.add(k); return true; }).slice(0, 6);
   el.innerHTML = `<div class="arac-grid">${KARTLAR.map(k => `<a class="arac-k" href="${k.h}" style="--ar:${k.renk}"><span class="arac-i">${k.ikon}</span><span><b>${k.ad}</b><small>${k.ac}</small></span></a>`).join('')}</div>
-    ${state.approved ? `<div class="card" style="max-width:none"><h3>Sınav gözetmenliği</h3>
+    ${state.approved ? `<details class="card arac-ac" style="max-width:none"${acik ? ' open' : ''}><summary><h3 style="margin:0">Sınav gözetmenliği</h3><span class="note" style="margin:0 0 0 auto">${sinavlar.length ? sinavlar.length + ' yaklaşan sınav' : 'yaklaşan yok'}</span></summary>
       ${sinavlar.length ? `<div class="list">${sinavlar.map(e => {
         const at = atananlar(e.id), kap = gruplar(e.id).reduce((t, g) => t + g.kap, 0), benim = at.some(a => a.uid === ben);
         return `<div class="li"><span><span class="nm">${esc(tr(e.date))} · ${esc(e.s)}</span><br><span class="note">${esc(oturumMetni(e.id))} · ${at.length}/${kap} gözetmen${benim ? ' · sen de varsın' : ''}</span></span>
           <button class="btn sec" data-gzac="${esc(e.id)}">${benim || at.length >= kap ? 'Gör' : 'Gözetmen ol'}</button></div>`;
       }).join('')}</div>` : '<p class="note">Yaklaşan uygulama sınavı yok.</p>'}
-    </div>` : ''}`;
+    </details>` : ''}`;
 }
 
 export function initAraclar(onEventsFn) {
   const el = $('#v-araclar'); if (!el) return;
   onEventsFn(ev => { olaylar = ev.filter(e => e.id); render(); });
+  el.addEventListener('toggle', e => { if (e.target.matches?.('.arac-ac')) acik = e.target.open; }, true);
   el.addEventListener('click', e => { const b = e.target.closest('[data-gzac]'); if (b) gozetmenFormu(b.dataset.gzac); });
   onGozetmenDegis(render);
   onState(render);
