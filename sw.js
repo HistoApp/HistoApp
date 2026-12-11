@@ -1,6 +1,6 @@
 // Uygulamanın internet zayıfken de açılması için dosyaları önbellekte tutar.
 // Her zaman önce ağdan güncel sürümü dener (tarayıcı önbelleğini atlayarak), olmazsa önbellektekini gösterir.
-const CACHE = 'histoapp-v75';
+const CACHE = 'histoapp-v76';
 const FILES = ['./', 'index.html', 'style.css', 'fonts/fonts.css', 'manifest.webmanifest',
   'js/app.js', 'js/veri.js', 'js/util.js', 'js/takvim.js', 'js/ozelgunler.js', 'js/arsiv.js', 'js/sanalmikroskop.js', 'js/hesap.js', 'js/yonetim.js', 'js/bildirim.js', 'js/uygulamalar.js', 'js/duyurular.js',
   'icons/icon-192.png', 'icons/icon-512.png'];

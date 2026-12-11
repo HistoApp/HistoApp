@@ -5,7 +5,13 @@ export const TEMALAR = [
   { k: 'pas', ad: 'PAS', aciklama: 'magenta, hematoksilen zemin', renk: ['#b0167a', '#3b3f8f'], band: '#7a0f57' },
   { k: 'toluidin', ad: 'Toluidin mavisi', aciklama: 'ortokromazi ve metakromazi', renk: ['#1d4e9e', '#8e3aa8'], band: '#163c7a' },
   { k: 'gumus', ad: 'Gümüşleme', aciklama: 'siyah lifler, altın zemin', renk: ['#2b2118', '#b7791f'], band: '#2b2118' },
-  { k: 'giemsa', ad: 'Giemsa', aciklama: 'mor çekirdek, pembe sitoplazma', renk: ['#5b2a86', '#d0476b'], band: '#4a1f73' }
+  { k: 'giemsa', ad: 'Giemsa', aciklama: 'mor çekirdek, pembe sitoplazma', renk: ['#5b2a86', '#d0476b'], band: '#4a1f73' },
+  { k: 'vangieson', ad: 'Van Gieson', aciklama: 'kollajen kırmızısı, kas sarısı', renk: ['#a8241c', '#c98a0a'], band: '#5a1410' },
+  { k: 'alcian', ad: 'Alcian mavisi', aciklama: 'turkuaz müsin, kırmızı çekirdek', renk: ['#0e6e8c', '#c2185b'], band: '#0b4a5e' },
+  { k: 'perls', ad: 'Prusya mavisi', aciklama: 'Perls: mavi demir, pembe zemin', renk: ['#1a3fa8', '#d14a72'], band: '#10266b' },
+  { k: 'ihk', ad: 'İHK (DAB)', aciklama: 'immünohistokimya: DAB kahvesi, hematoksilen mavisi', renk: ['#7a4a1e', '#2f5fa8'], band: '#3e2614' },
+  { k: 'goldner', ad: 'Goldner trikrom', aciklama: 'yeşil kollajen, kırmızı kas', renk: ['#2e7d32', '#c62828'], band: '#1b4d1f' },
+  { k: 'floresan', ad: 'Floresan', aciklama: 'immünofloresan: DAPI mavisi, FITC yeşili', renk: ['#3949ab', '#1f9e5a'], band: '#0d0f24' }
 ];
 export const GORUNUMLER = [['', 'Otomatik'], ['light', 'Açık'], ['dark', 'Koyu']];
 
