@@ -54,6 +54,8 @@ const benim = e => {
   return false;
 };
 export const filtredeMi = e => show(e);
+const acik = new Set();
+const acKey = e => e.id || [e.date, e.t, e.s, e.g, e.topic].join('|');
 const show = e => f === 'ben' ? (state.approved ? benim(e) : true) : f === 'all' || (f === 'u' ? e.k === 'U' : f === 'dis' ? e.c === 'dis' : e.s === (f === 'd1' ? 'Tıp D1' : 'Tıp D2'));
 const kcls = e => e.k === 'M' ? 'kM' : e.k === 'S' ? 'kS' : e.c === 'dis' ? (e.k === 'U' ? 'kDU' : 'kD') : 'k' + e.k;
 // Hafta başlığı tek satır: yıl yalnızca bu yıl değilse yazılır
@@ -103,9 +105,11 @@ function renderWeek() {
       ${ev.length ? ev.map(e => {
         // Arşivdeki preparatlar uygulama konusuna bağlanır; bir haftada her konu için bir kez gösterilir
         const lk = e.k === 'U' && fromDb ? konuId(e.s, e.topic) : null, first = lk && !seen.has(lk); if (lk) seen.add(lk);
-        const simdi = surUyorMu(e), gecti = !simdi && gectiMi(e);
+        const simdi = surUyorMu(e), gecti = !simdi && gectiMi(e), ak = acKey(e);
+        // Preparatlar ve Düzenle karta dokununca açılır
+        const ek = (first ? linkedFn(lk) : '') + (duzenle() && e.id ? `<button class="linkbtn" data-duzenle="${esc(e.id)}">Düzenle</button>` : '');
         const eskiAnl = e.k === 'U' && !anlaticiKaydi(e.s, e.topic)?.ad ? anlaticiFn(e) : '';
-        return `<div class="ev ${kcls(e)}${gecti ? ' gecti' : ''}${simdi ? ' simdi' : ''}">
+        return `<div class="ev ${kcls(e)}${gecti ? ' gecti' : ''}${simdi ? ' simdi' : ''}${ek ? ' acilir' : ''}${ek && acik.has(ak) ? ' acik' : ''}" data-ac="${esc(ak)}">
         <div class="time">${esc(e.t)}${e.e ? `<small>${esc(e.e)}</small>` : ''}</div>
         <div>
           <div class="meta"><span class="c">${esc(e.s)}</span>${e.k === 'M' && e.s === 'Seminer' ? '' : `<span class="kind">${KIND[e.k] || ''}</span>`}${e.g ? `<span class="grp">${esc(e.g)}${String(e.g).length === 1 ? ' grubu' : ''}</span>` : ''}${simdi ? '<span class="simdi-r">Şimdi</span>' : ''}</div>
@@ -116,8 +120,7 @@ function renderWeek() {
           ${e.k === 'S' && fromDb ? gozetmenKarti(e) : ''}
           ${e.prep ? `<div class="prep">${esc(e.prep)}</div>` : ''}
           ${e.warn ? `<div class="warn">${esc(e.warn)}</div>` : ''}
-          ${first ? linkedFn(lk) : ''}
-          ${duzenle() && e.id ? `<button class="linkbtn" data-duzenle="${esc(e.id)}">Düzenle</button>` : ''}
+          ${ek ? `<div class="ev-ek">${ek}</div><span class="ev-ok" aria-hidden="true"></span>` : ''}
           ${!state.admin && fromDb && e.k === 'M' && e.id && e.uid && e.uid === state.user?.uid ? `<button class="linkbtn" data-konu="${esc(e.id)}">${bosKonu(e.topic) ? 'Konunu yaz' : 'Konunu düzenle'}</button>` : ''}
         </div></div>`;
       }).join('') : `<p class="empty">${d.ev.length ? (f === 'ben' ? 'Bu gün görevin yok.' : 'Bu filtrede ders yok.') : tatil ? 'Tatil, ders yok.' : 'Histoloji dersi yok.'}</p>`}
@@ -213,7 +216,13 @@ export function initTakvim() {
     if (await anlaticiTikla(e.target)) return;
     const gz = e.target.closest('[data-gozetmen]'); if (gz) return gozetmenFormu(gz.dataset.gozetmen);
     const kg = e.target.closest('[data-kagit]'); if (kg) return sinavKagidiAc(kg.dataset.kagit);
-    const b = e.target.closest('[data-duzenle],[data-ekle],[data-konu]'); if (!b) return;
+    const b = e.target.closest('[data-duzenle],[data-ekle],[data-konu]');
+    if (!b) {
+      // Karta dokununca preparatlar ve Düzenle açılır/kapanır (düğme ve bağlantılar hariç)
+      const kart = e.target.closest('.ev.acilir');
+      if (kart && !e.target.closest('button,a,input,select')) { const k = kart.dataset.ac; acik.has(k) ? acik.delete(k) : acik.add(k); kart.classList.toggle('acik'); }
+      return;
+    }
     if (b.dataset.konu) return konuFormu(EV.find(x => x.id === b.dataset.konu));
     if (b.dataset.ekle) dersFormu(null, b.dataset.ekle); else dersFormu(EV.find(x => x.id === b.dataset.duzenle));
   });

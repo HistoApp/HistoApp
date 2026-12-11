@@ -557,3 +557,10 @@ body.kucuk-ust .sub{max-height:0;opacity:0}
   .who-btn.girisli .who-ad{display:none}
   .who-btn.girisli .who-bas{display:inline;font-weight:700;font-size:16px}
 }
+/* Ders kartında preparatlar ve Düzenle dokununca açılır */
+.ev.acilir{cursor:pointer;position:relative}
+.ev .ev-ek{display:none}
+.ev.acik .ev-ek{display:block}
+.ev-ek .linked{margin-top:8px}
+.ev-ok{position:absolute;right:10px;bottom:8px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);opacity:.6;transition:transform .15s}
+.ev.acik .ev-ok{transform:rotate(-135deg);bottom:4px}
