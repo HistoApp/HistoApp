@@ -63,3 +63,61 @@ HAZIR.push({
   konuAdlari: [['Diş D2', 'Ürogenital Sistem Histolojisi']],
   satirlar: [...bul('Üriner Sistem'), ...bul('Erkek Genital Sistem'), ...bul('Kadın Genital Sistem')]
 });
+
+// Tıp D2 Özofagus ve Mide (laboratuvar tahtasından)
+HAZIR.push({
+  baslik: 'Özofagus ve Mide',
+  konuAdlari: [['Tıp D2', 'Özofagus, Mide ve Endokrin Organların Histolojisi']],
+  satirlar: [
+    { no: '8, 8-9', organ: 'Özofagus', yapilar: '* Tunika mukoza\n  → Epitel: non-keratinize çok katlı yassı epitel (ÇKYE)\n  → L. propria: gevşek bağ dokusu – tübüler bezler (müköz)\n  → M. mukoza: ince düz kas tabakası\n* Tunika submukoza → düzensiz sıkı bağ dokusu, kan damarları, sinir pleksusları, özofageal bezler (tübüloasiner, müköz-seröz)\n* M. eksterna → içte sirküler, dışta longitudinal kas tabakası\n  • Üst 1/3 → çizgili\n  • Orta 1/3 → çizgili + düz\n  • Alt 1/3 → düz\n* T. adventisya / seroza → diyafragmayı geçene kadar adventisya, sonrası seroza\n! L. propriadaki tübüler bezler mideye yakın alt uçta' },
+    { no: '13', organ: 'Mide', yapilar: '* Tunika mukoza\n  → Epitel: tek katlı prizmatik epitel\n  → L. propria: gevşek bağ dokusu – gastrik çukurcuklar – dallanmış tübüler bezler\n  → M. mukoza: düz kas tabakası\n* Tunika submukoza → düzensiz sıkı bağ dokusu, kan damarları, sinir pleksusları\n* M. eksterna\n  → İç: oblik\n  → Orta: sirküler → pilorda kalınlaşarak sfinkteri oluşturur\n  → Dış: longitudinal\n* T. seroza → ince mezotelyum\n! Ruga = mukoza + submukoza\n! M. eksternada içte oblik tabaka' }
+  ]
+});
+
+// Tıp D2 İnce ve Kalın Barsaklar (laboratuvar tahtasından)
+HAZIR.push({
+  baslik: 'İnce ve Kalın Barsaklar',
+  konuAdlari: [['Tıp D2', 'İnce ve Kalın Barsakların Histolojik Yapısı']],
+  satirlar: [
+    { no: '12, 15 (duodenum + jejunum ortak)', organ: 'Duodenum', yapilar: '* T. mukoza\n  → Epitel: tek katlı prizmatik – mikrovilluslu\n  → L. propria: barsak bezleri – basit tübüler\n* T. submukoza: Brunner bezleri – tübüloalveolar (Meissner pleksusu)\n* M. eksterna: içte sirküler, dışta longitudinal (myenterik pleksus)\n* T. seroza / adventisya\n! Brunner bezleri\n! Plika sirkülaris = T. mukoza + T. submukoza\n! Villus = mukozal parmaksı çıkıntı' },
+    { no: '12, 15 (duodenum + jejunum ortak)', organ: 'Jejunum', yapilar: '* T. mukoza\n* T. submukoza (Meissner pleksusu)\n* M. eksterna (myenterik pleksus)\n* T. seroza\n! Brunner bezleri YOK! Peyer plakları YOK!\n! Plika sirkülarisler belirgin\n! Villuslar sık sayıda, daha uzun' },
+    { no: '14', organ: 'İleum', yapilar: '* T. mukoza\n* T. submukoza → Peyer plakları (lenfoid yapı) (Meissner pleksusu)\n* M. eksterna (myenterik pleksus)\n* T. seroza\n! Peyer plakları' },
+    { no: '16, 16-a (PAS)', organ: 'Kolon', yapilar: '* T. mukoza\n  → Epitel: tek katlı prizmatik – mikrovilluslu\n  → L. propria: Lieberkühn kriptaları – basit tübüler barsak bezleri\n* T. submukoza (Meissner pleksusu)\n* M. eksterna → içte sirküler, dışta longitudinal (myenterik pleksus)\n  → Dış longitudinal düz kasın kalınlaşması = tenia coli\n* T. seroza / adventisya\n! Villus YOK! Plika sirkülaris YOK!\n! Goblet (kadeh hücresi) ÇOK! (PAS çok iyi boyar)\n! Lieberkühn kriptaları, tenia coli' }
+  ]
+});
+
+// Tıp D2 Lenforetiküler Sistem (laboratuvar tahtasından)
+HAZIR.push({
+  baslik: 'Lenforetiküler Sistem',
+  konuAdlari: [['Tıp D2', 'Lenforetiküler Sistem Histolojisi']],
+  satirlar: [
+    { no: '18-1 (H-E)', organ: 'Lenf nodu', yapilar: '* Kapsül, trabekül, subkapsüler sinüs\n* Korteks\n  → Dış korteks → lenfatik foliküller → B lenfosit ağırlıkta\n  → İç korteks (parakorteks) → lenfatik folikül yok → T lenfosit ağırlıkta\n* Medulla\n  → Medüller kordon\n  → Medüller sinüs' },
+    { no: '5-2 (H-E), 5-1 (H-E)', organ: 'Tonsilla palatina', yapilar: '* Nonkeratinize çok katlı yassı epitel\n* Kripta\n* Lenf follikülleri' },
+    { no: '7-1 (H-E)', organ: 'Timus', yapilar: '* Kapsül, trabekül\n* Timik lobül\n  → Korteks → çok sayıda öncül T hücreleri + epitelyal retiküler hücreler\n  → Medulla → az sayıda olgun T hücreleri + epitelyal retiküler hücreler\n    • Hassall korpüskülü' },
+    { no: '6-1 (H-E), 6-a (Gümüşleme)', organ: 'Dalak', yapilar: '* Kapsül, trabekül\n* Beyaz pulpa → lenf follikülü, santral arter, PALS\n* Kırmızı pulpa → splenik kordonlar (Billroth kordonları) + splenik sinüsler' },
+    { no: '14-1 (H-E)', organ: 'İleum', yapilar: '* Peyer plakları' }
+  ]
+});
+
+// Diş D2 Sindirim Sistemi (iki laboratuvar tahtasının birleşimi)
+const TUKURUK = '* Kapsül, septalar\n* Lob ve lobüller\n* İntralobüler ve interlobüler kanallar';
+HAZIR.push({
+  baslik: 'Sindirim Sistemi (Diş)',
+  konuAdlari: [['Diş D2', 'Sindirim Sistemi Histolojisi']],
+  satirlar: [
+    { no: '43-1, 43-2', organ: 'Dil', yapilar: '* Papillalar\n  → Filiform papilla → tat tomurcuğu yok!\n  → Fungiform papilla → tat tomurcuğu\n  → Foliat papilla → tat tomurcuğu\n  → Sirkumvallat papilla → tat tomurcuğu, von Ebner bezleri\n* Visseral çizgili kas\n! Filiform papillada tat tomurcuğu YOK!' },
+    { no: '100', organ: 'Diş', yapilar: '* Mine (enamel)\n* Dentin\n* Pulpa\n* Sement\n* Taç, boyun, kök' },
+    { no: '8-1, 8-9', organ: 'Özofagus', yapilar: '* Tunika mukoza\n  → Epitel → non-keratinize çok katlı yassı epitel\n  → Lamina propria → gevşek bağ dokusu\n  → Muskularis mukoza → ince düz kas\n* Tunika submukoza → düzensiz sıkı bağ dokusu, kan damarları, sinir pleksusları (Meissner) ve özofageal bezler\n* Tunika muskularis → içte sirküler, dışta longitudinal\n  • 1/3 → çizgili iskelet kası\n  • 1/3 → çizgili iskelet + düz kas\n  • 1/3 → düz kas\n  → Bu iki kas tabakası arasında → myenterik (Auerbach) pleksusu\n* Tunika adventisya / seroza → karın boşluğuna girene kadar adventisya, sonrası seroza' },
+    { no: '13-1', organ: 'Mide', yapilar: '* T. mukoza\n  → Epitel → basit tek katlı prizmatik epitel\n  → L. propria\n  → M. mukoza\n* T. submukoza\n* T. muskularis → içte oblik, ortada sirküler, dışta longitudinal kas\n* T. seroza\n! Ruga (T. mukoza + T. submukoza)\n! İçte oblik kas tabakası' },
+    { no: '12', organ: 'Duodenum', yapilar: '* T. mukoza\n  → Epitel → tek katlı mikrovilluslu prizmatik epitel + az sayıda goblet hücresi\n  → L. propria\n  → M. mukoza → ince düz kas\n* T. submukoza → düzensiz sıkı bağ dokusu, Brunner bezleri\n* T. muskularis → içte sirküler, dışta longitudinal\n* T. adventisya / seroza\n! Brunner bezleri\n! Plika sirkülaris (T. mukoza + T. submukoza)' },
+    { no: '14', organ: 'Jejunum', yapilar: '* T. mukoza\n  → Epitel → tek katlı mikrovilluslu prizmatik epitel + goblet hücresi\n  → L. propria\n  → M. mukoza\n* T. submukoza\n* T. muskularis → içte sirküler, dışta longitudinal\n* T. seroza\n! Plika sirkülaris belirgin!' },
+    { no: '14', organ: 'İleum', yapilar: '* T. mukoza\n  → Epitel → tek katlı mikrovilluslu prizmatik epitel + goblet hücresi\n  → L. propria → Peyer plakları!\n  → M. mukoza\n* T. submukoza\n* T. muskularis → içte sirküler, dışta longitudinal\n* T. seroza\n! Peyer plakları\n! Plika sirkülaris' },
+    { no: '16-1', organ: 'Kolon', yapilar: '* T. mukoza\n  → Epitel → tek katlı mikrovilluslu prizmatik epitel\n  → L. propria\n  → M. mukoza\n* T. submukoza\n* T. muskularis → içte sirküler, dışta longitudinal\n* T. adventisya / seroza\n! Çok sayıda goblet hücresi\n! Lieberkühn kriptaları belirgin' },
+    { no: '2', organ: 'Karaciğer', yapilar: '* Hepatositler ve sinüzoidler\n* Remak kordonları\n* Santral ven\n* Portal triad\n  → Hepatik arterin dalı\n  → Portal venin dalı\n  → Safra duktusu' },
+    { no: '17', organ: 'Safra kesesi', yapilar: '* T. mukoza\n  → Epitel → tek katlı mikrovilluslu prizmatik epitel\n  → L. propria\n* T. muskularis\n* T. adventisya / seroza\n! Muskularis mukoza YOK! T. submukoza YOK!\n! Rokitansky-Aschoff sinüsleri' },
+    { no: '22', organ: 'Pankreas', yapilar: TUKURUK + '\n* Endokrin → Langerhans adacıkları\n* Ekzokrin → saf seröz asinüs' },
+    { no: '25', organ: 'Parotis (saf seröz)', yapilar: TUKURUK + '\n* Seröz asinüs\n! Saf seröz asinüs' },
+    { no: '23', organ: 'Submandibular (mikst – seröz ağırlıklı)', yapilar: TUKURUK + '\n* Seröz asinüs, müköz tübülüs\n! Seröz ağırlıklı seromüköz bez' },
+    { no: '24', organ: 'Sublingual (mikst – müköz ağırlıklı)', yapilar: TUKURUK + '\n* Seröz asinüs, müköz tübülüs\n! Müköz ağırlıklı seromüköz bez' }
+  ]
+});
