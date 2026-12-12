@@ -1,10 +1,12 @@
-import { $, esc, state, onState, toast, listeKimligi, KOD_MIN } from './util.js';
+import { $, esc, state, onState, toast, listeKimligi, KOD_MIN, sheet, closeSheet } from './util.js';
 import { ready, db, F, hesap } from './veri.js';
 import { onEvents, ozelGunler, onOzelGun, gunNotu, etkinlikler } from './takvim.js';
 import { aralik as ozelAralik, diniTanimli, isaret as gunIsareti } from './ozelgunler.js';
 import { konuId, MASA_SAYISI, MASA_KAP } from './uygulamalar.js';
 import { zorlaMi } from './seminer.js';
 import { hocaAdlari, adiEslestir } from './hocaortak.js';
+import { listeyiCoz, eslestirListe, kisiBul } from './anlaticiliste.js';
+import { docxMetni } from './docxoku.js';
 import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, oturumMetni } from './gozetmen.js';
 
 const trAd = a => String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
@@ -137,6 +139,7 @@ function uygulamalarHtml() {
   const liste = konular.filter(k => gecmisAnl || k.sonraki);
   return `<div class="card" style="max-width:none"><h3>Anlatıcılar ve okçular</h3>
     <p class="note">Her uygulama konusunu anlatacak asistanı ve mikroskopta okla gösterecek okçuyu seç; seçtiğin anda kaydedilir. İkisi de takvimde ve Masalar ekranında görünür, bir gün önce bildirim alır.</p>
+    <button class="btn sec" data-anlliste style="margin-bottom:8px">📥 Ders dağılımından ekle</button>
     <div class="list">${liste.map(anlSatir).join('') || '<p class="note">Yaklaşan uygulama yok.</p>'}</div>
     <button class="linkbtn" data-gecmis="anl">${gecmisAnl ? 'Geçmiş uygulamaları gizle' : 'Geçmiş uygulamaları da göster'}</button></div>`;
 }
@@ -216,6 +219,13 @@ function otoEslestir() {
     otoEslesen.add(e.id);
     F.updateDoc(F.doc(db, 'events', e.id), { uid: u.id }).catch(x => console.error(x));
   });
+  // Ders dağılımından yalnızca adıyla gelen anlatıcı, uygulamaya kaydolunca hesabına bağlanır
+  const uyeler = users.filter(x => x.onayli && x.rol !== 'hoca');
+  Object.entries(anl).filter(([id, a]) => !a.uid && a.ad && !otoEslesen.has('anl-' + id)).forEach(([id, a]) => {
+    const uid = kisiBul(a.ad, uyeler); if (!uid) return;
+    otoEslesen.add('anl-' + id);
+    F.updateDoc(F.doc(db, 'anlaticilar', id), { uid, ad: uyeler.find(u => u.id === uid).ad }).catch(x => console.error(x));
+  });
 }
 
 async function onChange(e) {
@@ -234,10 +244,53 @@ async function onChange(e) {
   } catch (x) { console.error(x); toast('Kaydedilemedi'); }
 }
 
+// Ders dağılımı (Word ya da yapıştırılan tablo) → anlatıcılar. Önce önizleme, sonra seçilenler kaydedilir.
+let anlOnizleme = [];
+function anlListeFormu() {
+  sheet(`<div class="sh"><div><div class="date">Anlatıcılar</div><h3>Ders dağılımından ekle</h3></div><button class="x" type="button" aria-label="Kapat">×</button></div>
+  <p class="note">Ders dağılımı Word dosyasını seç ya da tabloyu kopyalayıp yapıştır (Dersin adı · Tarih · Sorumlu asistan; "Dönem 1/2" başlıklarıyla). Her ders, programdaki uygulamaya tarihine göre bağlanır.</p>
+  <label class="btn sec" style="display:inline-flex;margin-bottom:8px">📄 Word dosyası seç<input type="file" id="al-dosya" accept=".docx" hidden></label>
+  <textarea id="al-metin" rows="5" placeholder="Dönem 2&#10;Kas Doku Histolojisi	06.10.2026-07.10.2026	Mert"></textarea>
+  <div class="acts"><button class="btn" type="button" data-alonizle>Önizle</button></div>
+  <div id="al-sonuc"></div>`);
+  $('#al-dosya').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { $('#al-metin').value = await docxMetni(f); anlOnizle(); } catch (x) { console.error(x); toast('Word dosyası okunamadı'); }
+  });
+  $('#ov').addEventListener('click', e => {
+    if (e.target.closest('[data-alonizle]')) anlOnizle();
+    if (e.target.closest('[data-alkaydet]')) anlKaydet();
+  });
+}
+function anlOnizle() {
+  anlOnizleme = eslestirListe(listeyiCoz($('#al-metin').value), etkinlikler(), users.filter(u => u.onayli && u.rol !== 'hoca'));
+  if (!anlOnizleme.length) { $('#al-sonuc').innerHTML = '<p class="warn">Listede tarihli ders bulunamadı.</p>'; return; }
+  $('#al-sonuc').innerHTML = `<div class="list">${anlOnizleme.map((x, i) => {
+    const mevcut = x.topic ? anl[konuId(x.s, x.topic)] : null, ayni = mevcut && (mevcut.uid ? mevcut.uid === x.uid : mevcut.ad === x.ad);
+    return `<label class="li" style="display:flex;gap:10px;align-items:flex-start">
+      <input type="checkbox" data-ali="${i}" ${x.topic && x.ad && !ayni ? 'checked' : ''} ${x.topic && x.ad ? '' : 'disabled'} style="width:auto;min-height:0;margin-top:4px">
+      <span style="flex:1;min-width:0"><b>${esc(x.ad || '—')}</b>${x.ad && !x.uid ? ' <span class="pill wait">hesabı yok</span>' : ''}
+        <span class="note" style="display:block;margin:2px 0 0">${x.topic ? `${esc(x.s)} · ${esc(x.topic)}` : `<span class="warn" style="display:inline">Programda bulunamadı: ${esc(x.ders)}</span>`}</span>
+        ${mevcut ? `<span class="note" style="display:block;margin:0">${ayni ? 'Zaten kayıtlı' : 'Şu an: ' + esc(mevcut.ad || '—') + ' (değişecek)'}</span>` : ''}</span></label>`;
+  }).join('')}</div>
+  <p class="note">"Hesabı yok" olanlar yalnızca adıyla yazılır; uygulamaya kaydolup eşleşince bildirim alırlar.</p>
+  <div class="acts"><button class="btn" type="button" data-alkaydet>Seçilenleri kaydet</button></div>`;
+}
+async function anlKaydet() {
+  const secili = [...document.querySelectorAll('[data-ali]:checked')].map(c => anlOnizleme[Number(c.dataset.ali)]);
+  if (!secili.length) { toast('Seçili satır yok'); return; }
+  try {
+    const b = F.writeBatch();
+    for (const x of secili) b.set(F.doc(db, 'anlaticilar', konuId(x.s, x.topic)), { s: x.s, topic: x.topic, ad: x.kisi || x.ad, ...(x.uid ? { uid: x.uid } : {}) });
+    await b.commit(); closeSheet(); toast(`${secili.length} anlatıcı kaydedildi`);
+  } catch (x) { console.error(x); toast('Kaydedilemedi'); }
+}
+
 async function onClick(e) {
   const b = e.target.closest('button'); if (!b || !$('#v-yonetim').contains(b)) return;
   try {
     if (b.dataset.gzac) { gozetmenFormu(b.dataset.gzac); return; }
+    if (b.hasAttribute('data-anlliste')) { anlListeFormu(); return; }
     if (b.dataset.sekme) { sekme = b.dataset.sekme; render(); window.scrollTo(0, 0); }
     else if (b.dataset.git) { sekme = b.dataset.git; render(); window.scrollTo(0, 0); }
     else if (b.dataset.gecmis) { if (b.dataset.gecmis === 'anl') gecmisAnl = !gecmisAnl; else gecmisSem = !gecmisSem; render(); }
