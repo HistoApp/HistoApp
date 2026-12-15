@@ -121,3 +121,18 @@ HAZIR.push({
     { no: '24', organ: 'Sublingual (mikst – müköz ağırlıklı)', yapilar: TUKURUK + '\n* Seröz asinüs, müköz tübülüs\n! Müköz ağırlıklı seromüköz bez' }
   ]
 });
+
+// Tıp D2 Özofagus, Mide ve Endokrin Organlar — 15 Aralık 2026 uygulamasının tahtası
+HAZIR.push({
+  baslik: 'Özofagus, Mide ve Endokrin Organlar',
+  konuAdlari: [['Tıp D2', 'Özofagus, Mide ve Endokrin Organların Histolojisi']],
+  tarihler: ['2026-12-15'],
+  satirlar: [
+    { no: '38', organ: 'Hipofiz', yapilar: '* Adenohipofiz\n  → Pars distalis → kromofil, kromofob\n    • Kromofil → asidofilik → laktotrop, somatotrop\n    • Kromofil → bazofilik → kortikotrop, tirotrop, gonadotrop\n  → Pars intermedia\n  → Pars tuberalis\n* Nörohipofiz\n  → Pars nervoza → Hering cisimcikleri (akson demetleri) + pituisitler\n  → Pars infundibularis' },
+    { no: '36', organ: 'Tiroid / Paratiroid', yapilar: '* Tiroid follikülleri → folikül hücreleri (kübik epitel)\n* Parafoliküler C hücreleri → kalsitonin' },
+    { no: '35', organ: 'Adrenal bez', yapilar: '* Korteks\n  → Zona glomeruloza → mineralokortikoidler\n  → Zona fasikulata → glukokortikoidler\n  → Zona retikülaris → zayıf androjenler\n* Medulla → adrenalin, noradrenalin' },
+    { no: '22', organ: 'Pankreas', yapilar: '* Endokrin pankreas → Langerhans adacıkları\n  → Alfa hücreleri → glukagon\n  → Beta hücreleri → insülin\n  → Delta hücreleri → somatostatin\n* Ekzokrin pankreas → saf seröz bez' },
+    { no: '8 / 8-9', organ: 'Özofagus', yapilar: '* Tunika mukoza\n  → Nonkeratinize çok katlı yassı epitel\n  → Lamina propria (bağ doku + bez)\n  → Muskularis mukoza\n* Tunika submukoza (özofageal bezler)\n* Muskularis eksterna (içte sirküler, dışta longitudinal)\n* Tunika adventisya / seroza' },
+    { no: '13', organ: 'Mide', yapilar: '* Tunika mukoza → tek katlı basit prizmatik epitel + LP + muskularis mukoza (ters Y şeklinde bezler)\n* Tunika submukoza\n* Muskularis eksterna (içte oblik, ortada sirküler, dışta longitudinal)\n* Tunika seroza' }
+  ]
+});

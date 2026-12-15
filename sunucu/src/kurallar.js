@@ -156,7 +156,9 @@ export function yazIzni(ben, yol, once, sonra) {
     if (!sonra) return true;
     const satirOk = r => nesne(r) && sadece(r, ['no', 'organ', 'yapilar']) && ['no', 'organ'].every(k => r[k] === undefined || (metin(r[k]) && r[k].length <= 60))
       && (r.yapilar === undefined || (metin(r.yapilar) && r.yapilar.length <= 1500));
-    return sadece(sonra, ['baslik', 'konular', 'satirlar', 'guncelleyen', 't']) && metin(sonra.baslik) && sonra.baslik.trim().length > 0 && sonra.baslik.length <= 80
+    const tarihOk = t => metin(t) && /^\d{4}-\d{2}-\d{2}$/.test(t);
+    return sadece(sonra, ['baslik', 'konular', 'satirlar', 'tarihler', 'guncelleyen', 't']) && metin(sonra.baslik)
+      && (sonra.tarihler === undefined || (Array.isArray(sonra.tarihler) && sonra.tarihler.length <= 60 && sonra.tarihler.every(tarihOk))) && sonra.baslik.trim().length > 0 && sonra.baslik.length <= 80
       && Array.isArray(sonra.konular) && sonra.konular.length <= 20 && sonra.konular.every(k => metin(k) && k.length <= 200)
       && Array.isArray(sonra.satirlar) && sonra.satirlar.length >= 1 && sonra.satirlar.length <= 40 && sonra.satirlar.every(satirOk)
       && (sonra.guncelleyen === undefined || (metin(sonra.guncelleyen) && sonra.guncelleyen.length <= 80));
