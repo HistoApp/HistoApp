@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-15T11:51:40.992Z",
+ "kontrol": "2026-12-16T10:59:24.545Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -728,12 +728,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261201140003-AGSOY8DGAEEUVN1925NC-KARADEVECI-788716228.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261216111409-MMNZMONQ89PAMC1TOG3S-KARADEVECI-110140984.pdf": {
    "sayfa": "Tıp Dönem I",
    "etiket": "HÜCRE DERS KURULU",
    "link": "Hücre Ders Programı",
    "kurul": "HÜCRE DERS KURULU",
-   "hash": "52d06688ff98838c0748",
+   "hash": "d6d55546e5da23f9cf67",
    "surum": 2,
    "satirlar": [
     "17.11.2026 Salı 11:30 - 12:15 Histolojinin Tanımı ve Kullandığı Bağımsız Öğrenme Saati",
@@ -813,17 +813,17 @@
      "sonra": "2026-12-28"
     },
     {
-     "metin": "Sınava Hazırlık Çalışması",
+     "metin": "05.01.2027 Salı 11:30 - 12:15 Sınava Hazırlık Çalışması",
      "once": "2027-01-05",
      "sonra": "2027-01-05"
     },
     {
-     "metin": "Klinik Beceriler OSCE Sınavı, Saat: 09:00",
+     "metin": "06.01.2027 Çarşamba 09:30 - 10:15 Klinik Beceriler OSCE Sınavı, Saat: 09:00",
      "once": "2027-01-06",
      "sonra": "2027-01-06"
     },
     {
-     "metin": "Klinik Beceriler OSCE Sınavı, Saat:13:30",
+     "metin": "06.01.2027 Çarşamba 14:30 - 15:15 Klinik Beceriler OSCE Sınavı, Saat:13:30",
      "once": "2027-01-06",
      "sonra": "2027-01-06"
     },
@@ -863,12 +863,12 @@
      "sonra": "2027-01-13"
     },
     {
-     "metin": "Sınava Hazırlık Çalışması",
+     "metin": "13.01.2027 Çarşamba 14:30 - 15:15 Sınava Hazırlık Çalışması",
      "once": "2027-01-13",
      "sonra": "2027-01-13"
     },
     {
-     "metin": "Sınava Hazırlık Çalışması",
+     "metin": "14.01.2027 Perşembe 11:30 - 12:15 Sınava Hazırlık Çalışması",
      "once": "2027-01-14",
      "sonra": "2027-01-14"
     },
@@ -2099,6 +2099,92 @@
      "metin": "04.12.2026 Cuma 11:30 - 12:15 SINAV DEĞERLENDİRME VE GERİ BİLDİRİM TOPLANTISI SINAV BİTİMİNDE AMFİ-2'DE",
      "once": "2026-12-04",
      "sonra": "2026-12-04"
+    }
+   ]
+  },
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261216135051-9HPS2L3Y1P36VWKS5UKE-KARADEVECI-323516930.pdf": {
+   "sayfa": "Tıp Dönem II",
+   "etiket": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
+   "link": "Sindirim, Endokrin ve Metabolizma Ders Programı",
+   "kurul": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
+   "hash": "13b26873527a86fec3dc",
+   "surum": 2,
+   "satirlar": [
+    "07.12.2026 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Esra GÖKMEN YILMAZ",
+    "08.12.2026 Salı 13:30 - 14:15 Anatomi D / Histoloji ve Embriyoloji",
+    "08.12.2026 Salı 15:30 - 16:15 Anatomi C / Histoloji ve Embriyoloji",
+    "09.12.2026 Çarşamba 08:30 - 09:15 Anatomi B / Histoloji ve Embriyoloji Sindirim sistemi bölümleri, cavum oris, dudaklar, yanaklar,",
+    "09.12.2026 Çarşamba 10:30 - 11:15 Anatomi A / Histoloji ve Embriyoloji boşluğu: Dişler, Dudaklar, Yanaklar, Damak, Dil ve Tükrük",
+    "10.12.2026 Perşembe 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Endokrin Sistem Embriyolojisi Esra GÖKMEN YILMAZ",
+    "10.12.2026 Perşembe 14:30 - 15:15 Teorik Histoloji ve Embriyoloji Endokrin Sistem Histolojisi Esra GÖKMEN YILMAZ",
+    "11.12.2026 Cuma 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Özofagus ve Mide Histolojisi Esra GÖKMEN YILMAZ",
+    "14.12.2026 Pazartesi 11:30 - 12:15 Teorik Histoloji ve Embriyoloji İnce ve Kalın Barsakların Histolojik Yapısı Esra GÖKMEN YILMAZ",
+    "15.12.2026 Salı 13:30 - 14:15 Anatomi A / Histoloji ve Embriyoloji",
+    "15.12.2026 Salı 15:30 - 16:15 Anatomi B / Histoloji ve Embriyoloji Uygulama Mide ve endokrin organların Histolojisi / Lipit sindirimi YILMAZ / Aykut ÇAĞLAR, Yunus Emre ÖZLÜER, Ogün",
+    "16.12.2026 Çarşamba 08:30 - 09:15 Anatomi C / Histoloji ve Embriyoloji",
+    "16.12.2026 Çarşamba 09:30 - 10:15 Uygulama Mide ve endokrin organların Histolojisi / Lipit sindirimi YILMAZ / Aykut ÇAĞLAR, Yunus Emre ÖZLÜER, Ogün Beceriler B",
+    "16.12.2026 Çarşamba 10:30 - 11:15 Anatomi D/ Histoloji A/ Biyokimya B deneyleri / Sütür Atma ve Yara Pansumanı Becerisi AYDOĞAN, Ahmet melih SAVAŞ",
+    "21.12.2026 Pazartesi 08:30 - 09:15 Histoloji ve Embriyoloji Yağ Dokusu ve Obezite Gökçen Gökçe TEPELİ",
+    "22.12.2026 Salı 13:30 - 14:15 Anatomi B / Histoloji ve Embriyoloji",
+    "22.12.2026 Salı 15:30 - 16:15 Uygulama ve Kalın Barsakların Histolojik Yapısı / Sindirim enzimlerini Anatomi C / Histoloji ve Embriyoloji tanımlama deneyi YIMAZ",
+    "23.12.2026 Çarşamba 08:30 - 09:15 Anatomi D / Histoloji ve Embriyoloji",
+    "23.12.2026 Çarşamba 09:30 - 10:15 Uygulama ve Kalın Barsakların Histolojik Yapısı / Sindirim enzimlerini Nazlı GÜLRİZ ÇERİ / Esra GÖKMEN YILMAZ / Mustafa",
+    "23.12.2026 Çarşamba 10:30 - 11:15 Anatomi A / Histoloji ve Embriyoloji tanımlama deneyi YILMAZ",
+    "24.12.2026 Perşembe 08:30 - 09:15 Teorik Histoloji ve Embriyoloji Karaciğer, Safra Kanalları, Safra Kesesinin Histolojisi Esra GÖKMEN YILMAZ",
+    "24.12.2026 Perşembe 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Pankreasın Histolojisi Esra GÖKMEN YILMAZ",
+    "25.12.2026 Cuma 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Sindirim Sistemi Organlarının Gelişimi Esra GÖKMEN YILMAZ",
+    "29.12.2026 Salı 13:30 - 14:15 Anatomi C / Histoloji ve Embriyoloji",
+    "29.12.2026 Salı 15:30 - 16:15 Anatomi D / Histoloji ve Embriyoloji Kesesinin ve Pankreas Histolojisi / Kanda bilirubin ölçümü YIMAZ",
+    "30.12.2026 Çarşamba 08:30 - 09:15 Anatomi A / Histoloji ve Embriyoloji",
+    "30.12.2026 Çarşamba 10:30 - 11:15 Anatomi B / Histoloji ve Embriyoloji Kesesinin ve Pankreas Histolojisi / Kanda bilirubin ölçümü YIMAZ",
+    "05.01.2027 Salı 09:30 - 10:15 Histoloji Uygulama Sınavı, A ve B Grubu, Saat: 9:30",
+    "05.01.2027 Salı 14:30 - 15:15 Histoloji Uygulama Sınavı, C ve D Grubu, Saat: 13:30"
+   ],
+   "sinavlar": [
+    {
+     "metin": "5i Ortak Dersler Sınavı",
+     "once": "2026-12-28",
+     "sonra": "2026-12-28"
+    },
+    {
+     "metin": "Anatomi Uygulama Sınavı, A ve B Grubu, Saat: 9:30",
+     "once": "2027-01-04",
+     "sonra": "2027-01-04"
+    },
+    {
+     "metin": "Anatomi Uygulama Sınavı, C ve D Grubu, Saat: 13:30",
+     "once": "2027-01-04",
+     "sonra": "2027-01-04"
+    },
+    {
+     "metin": "Histoloji Uygulama Sınavı, A ve B Grubu, Saat: 9:30",
+     "once": "2027-01-05",
+     "sonra": "2027-01-05"
+    },
+    {
+     "metin": "Histoloji Uygulama Sınavı, C ve D Grubu, Saat: 13:30",
+     "once": "2027-01-05",
+     "sonra": "2027-01-05"
+    },
+    {
+     "metin": "Sınava Hazırlık Çalışması (Klinik Beceriler Salonu 1-4)",
+     "once": "2027-01-06",
+     "sonra": "2027-01-06"
+    },
+    {
+     "metin": "07.01.2027 Perşembe 11:30 - 12:15 Sınava Hazırlık Çalışması",
+     "once": "2027-01-07",
+     "sonra": "2027-01-07"
+    },
+    {
+     "metin": "08.01.2027 Cuma 10:30 - 11:15 DERS KURULU TEORİK Sınavı SAAT: 09:30",
+     "once": "2027-01-08",
+     "sonra": "2027-01-08"
+    },
+    {
+     "metin": "08.01.2027 Cuma 11:30 - 12:15 SINAV DEĞERLENDİRME VE GERİ BİLDİRİM TOPLANTISI SINAV BİTİMİNDE AMFİ-2'DE",
+     "once": "2027-01-08",
+     "sonra": "2027-01-08"
     }
    ]
   },
