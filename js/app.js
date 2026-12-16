@@ -1,7 +1,7 @@
 import { $, $$, setState, state } from './util.js';
 import { ready, auth, db, A, F, kopyayiSil } from './veri.js';
 import { initTakvim, setLinked, rerenderTakvim, onEvents } from './takvim.js';
-import { initArsiv, linkedHtml, onPrepsChange } from './arsiv.js';
+import { initArsiv, linkedHtml, sanalDugme, onPrepsChange } from './arsiv.js';
 import { initHesap } from './hesap.js';
 import { initYonetim } from './yonetim.js';
 import { initUygulamalar } from './uygulamalar.js';
@@ -52,7 +52,7 @@ initGozetmen(onEvents);
 initTakvim();
 initArsiv();
 initUygulamalar();
-setLinked(linkedHtml);
+setLinked(linkedHtml, sanalDugme);
 onPrepsChange(rerenderTakvim);
 initHesap();
 initYonetim();

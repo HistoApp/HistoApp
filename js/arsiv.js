@@ -29,8 +29,12 @@ export function linkedHtml(k) {
   const g = new Map();
   ps.forEach(p => { const x = g.get(p.kutu) || { kod: p.kutu, organ: p.organ, n: 0, bad: 0 }; x.n++; if (bad(p)) x.bad++; g.set(p.kutu, x); });
   const liste = [...g.values()].sort((a, b) => (a.kod === '?') - (b.kod === '?') || String(a.kod).localeCompare(String(b.kod), 'tr', { numeric: true }));
-  const sanal = ps.some(p => sanalPreparatlar(p.organ, p.boya).length);
-  return `<div class="linked"><span class="note">Preparatlar:</span>${liste.map(x => `<button class="lk" data-arsivkod="${esc(x.kod === '?' ? x.organ : x.kod)}">${x.kod === '?' ? '' : esc(x.kod) + ' '}${esc(x.organ)} · ${x.n}</button>`).join('')}${sanal ? `<button class="lk" data-sanal="${esc(k)}">🔬 Sanal mikroskop</button>` : ''}</div>`;
+  return `<div class="linked"><span class="note">Preparatlar:</span>${liste.map(x => `<button class="lk" data-arsivkod="${esc(x.kod === '?' ? x.organ : x.kod)}">${x.kod === '?' ? '' : esc(x.kod) + ' '}${esc(x.organ)} · ${x.n}</button>`).join('')}</div>`;
+}
+// Histology Guide düğmesi: takvimde kart kapalıyken de görünür
+export function sanalDugme(k) {
+  const ps = PREPS.filter(p => (p.dersler || []).includes(k));
+  return ps.some(p => sanalPreparatlar(p.organ, p.boya).length) ? `<button class="lk sanal-d" data-sanal="${esc(k)}">🔬 Histology Guide</button>` : '';
 }
 
 // Bir uygulamanın preparatlarına karşılık gelen Histology Guide sanal preparatları (organ başına)

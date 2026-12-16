@@ -36,7 +36,7 @@ const gunEtiketi = x => `<span class="gnot gnot-${x.tur}">${isaret(x)} ${esc(x.t
 let f = 'all';
 try { f = localStorage.getItem('hp-filter') || 'all'; } catch (e) { }
 
-let linkedFn = () => '';
+let linkedFn = () => '', sanalFn = () => '';
 let anlaticiFn = () => '';
 export const setAnlatici = fn => { anlaticiFn = fn; render(); };
 let fromDb = false;
@@ -44,7 +44,7 @@ const duzenle = () => ready && fromDb && state.admin;
 const evSubs = new Set();
 export const onEvents = fn => { evSubs.add(fn); if (loaded) fn(EV); };
 const emit = () => { if (loaded) evSubs.forEach(fn => fn(EV)); };
-export const setLinked = fn => { linkedFn = fn; render(); };
+export const setLinked = (fn, sanal) => { linkedFn = fn; if (sanal) sanalFn = sanal; render(); };
 
 // "Benim görevlerim": anlattığım uygulamalar, gözetmen olduğum sınavlar, sunduğum seminer
 const benim = e => {
@@ -121,6 +121,7 @@ function renderWeek() {
           ${e.k === 'S' && fromDb && gozetmenKarti(e) ? `<div class="who ev-ozet">Gözetmen ${atananlar(e.id).length}/${gruplarToplam(e.id)}${atananlar(e.id).some(a => a.uid === state.user?.uid) ? ' · sen de varsın' : ''}</div>` : ''}
           ${e.prep ? `<div class="prep">${esc(e.prep)}</div>` : ''}
           ${e.warn ? `<div class="warn">${esc(e.warn)}</div>` : ''}
+          ${first && e.k === 'U' ? sanalFn(lk) : ''}
           ${ek ? `<div class="ev-ek">${ek}</div><span class="ev-ok" aria-hidden="true"></span>` : ''}
           ${!state.admin && fromDb && e.k === 'M' && e.id && e.uid && e.uid === state.user?.uid ? `<button class="linkbtn" data-konu="${esc(e.id)}">${bosKonu(e.topic) ? 'Konunu yaz' : 'Konunu düzenle'}</button>` : ''}
         </div></div>`;
