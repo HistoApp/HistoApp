@@ -45,6 +45,8 @@ const evSubs = new Set();
 export const onEvents = fn => { evSubs.add(fn); if (loaded) fn(EV); };
 const emit = () => { if (loaded) evSubs.forEach(fn => fn(EV)); };
 export const setLinked = (fn, sanal) => { linkedFn = fn; if (sanal) sanalFn = sanal; render(); };
+// Sadece hafta listesini yeniden çizer (olay yaymaz; tahta değişince döngü olmasın)
+export const haftayiCiz = () => { if ($('#mgrid')) renderWeek(); };
 
 // "Benim görevlerim": anlattığım uygulamalar, gözetmen olduğum sınavlar, sunduğum seminer
 const benim = e => {
@@ -95,7 +97,7 @@ function renderWeek() {
   const nos = NO.filter(n => n.week === iso(wk) && f !== 'ben' && (f === 'all' || (f === 'u' ? n.k === 'U' : f === 'dis' ? false : n.s === (f === 'd1' ? 'Tıp D1' : 'Tıp D2'))));
   $('#notices').innerHTML = nos.map(n => `<div class="notice ${n.k === 'S' ? 'kS' : 'kU'}"><b>${esc(n.s)}:</b> ${esc(n.text)}</div>`).join('');
   if (!loaded) return;
-  const seen = new Set();
+  const seen = new Set(), seenS = new Set();
   $('#week').innerHTML = days.map(d => {
     const ev = d.ev.filter(show), today = d.di === todayIso, nU = d.ev.filter(e => e.k === 'U').length;
     const gn = gunNotu(d.di), tatil = gn.some(x => x.tur === 'tatil');
@@ -106,6 +108,7 @@ function renderWeek() {
       ${ev.length ? ev.map(e => {
         // Arşivdeki preparatlar uygulama konusuna bağlanır; bir haftada her konu için bir kez gösterilir
         const lk = e.k === 'U' && fromDb ? konuId(e.s, e.topic) : null, first = lk && !seen.has(lk); if (lk) seen.add(lk);
+        const sk = e.k === 'U' ? konuId(e.s, e.topic) : null, sFirst = sk && !seenS.has(sk); if (sk) seenS.add(sk);
         const simdi = surUyorMu(e), gecti = !simdi && gectiMi(e), ak = acKey(e);
         // Preparatlar ve Düzenle karta dokununca açılır
         const ek = (e.k === 'S' && fromDb ? gozetmenKarti(e) : '') + (first ? linkedFn(lk) : '') + (duzenle() && e.id ? `<button class="linkbtn" data-duzenle="${esc(e.id)}">Düzenle</button>` : '');
@@ -121,7 +124,7 @@ function renderWeek() {
           ${e.k === 'S' && fromDb && gozetmenKarti(e) ? `<div class="who ev-ozet">Gözetmen ${atananlar(e.id).length}/${gruplarToplam(e.id)}${atananlar(e.id).some(a => a.uid === state.user?.uid) ? ' · sen de varsın' : ''}</div>` : ''}
           ${e.prep ? `<div class="prep">${esc(e.prep)}</div>` : ''}
           ${e.warn ? `<div class="warn">${esc(e.warn)}</div>` : ''}
-          ${first && e.k === 'U' ? sanalFn(lk) : ''}
+          ${sFirst ? sanalFn(sk, e) : ''}
           ${ek ? `<div class="ev-ek">${ek}</div><span class="ev-ok" aria-hidden="true"></span>` : ''}
           ${!state.admin && fromDb && e.k === 'M' && e.id && e.uid && e.uid === state.user?.uid ? `<button class="linkbtn" data-konu="${esc(e.id)}">${bosKonu(e.topic) ? 'Konunu yaz' : 'Konunu düzenle'}</button>` : ''}
         </div></div>`;

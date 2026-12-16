@@ -2,6 +2,7 @@ import { $, $$, esc, state, onState, sheet, closeSheet, shrink, toast, trLower, 
 import { onEvents } from './takvim.js';
 import { ready, db, F } from './veri.js';
 import { sanalPreparatlar, sanalHtml } from './sanalmikroskop.js';
+import { tahtaOnerisi } from './tahta.js';
 
 // Preparatların bağlanabileceği uygulama konuları takvimden gelir (sınıf · konu)
 export let DERS = [];
@@ -31,20 +32,30 @@ export function linkedHtml(k) {
   const liste = [...g.values()].sort((a, b) => (a.kod === '?') - (b.kod === '?') || String(a.kod).localeCompare(String(b.kod), 'tr', { numeric: true }));
   return `<div class="linked"><span class="note">Preparatlar:</span>${liste.map(x => `<button class="lk" data-arsivkod="${esc(x.kod === '?' ? x.organ : x.kod)}">${x.kod === '?' ? '' : esc(x.kod) + ' '}${esc(x.organ)} · ${x.n}</button>`).join('')}</div>`;
 }
+// Bir uygulamanın organları: arşivde o derse bağlı preparatlar + bağlı tahtaların satırları + ders adındaki organlar
+// ("Özofagus, Mide ve Endokrin Organların…" → özofagus, mide). Her organ için Histology Guide karşılıkları.
+const SANAL_DERS = new Map();
+function sanalOrganlar(k) {
+  const d = SANAL_DERS.get(k), organlar = new Map();
+  const ekle = (ad, boya = '') => { const l = sanalPreparatlar(ad, boya); const a = String(ad || '').trim(); if (l.length && a && ![...organlar.values()].some(x => x[0] === l[0])) organlar.set(a, l); };
+  PREPS.filter(p => (p.dersler || []).includes(k)).forEach(p => ekle(p.organ, p.boya));
+  if (d) {
+    tahtaOnerisi(d.s, d.topic).bagli.forEach(t => (t.satirlar || []).forEach(r => String(r.organ || '').split(/\s*[\/,]\s*/).forEach(o => ekle(o))));
+    String(d.topic).split(/[,:;]| ve /).forEach(o => ekle(o));
+  }
+  return [...organlar.entries()];
+}
 // Histology Guide düğmesi: takvimde kart kapalıyken de görünür
-export function sanalDugme(k) {
-  const ps = PREPS.filter(p => (p.dersler || []).includes(k));
-  return ps.some(p => sanalPreparatlar(p.organ, p.boya).length) ? `<button class="lk sanal-d" data-sanal="${esc(k)}">🔬 Histology Guide</button>` : '';
+export function sanalDugme(k, e) {
+  if (e) SANAL_DERS.set(k, { s: e.s, topic: e.topic });
+  return sanalOrganlar(k).length ? `<button class="lk sanal-d" data-sanal="${esc(k)}">🔬 Histology Guide</button>` : '';
 }
 
-// Bir uygulamanın preparatlarına karşılık gelen Histology Guide sanal preparatları (organ başına)
+// Bir uygulamanın organlarına karşılık gelen Histology Guide sanal preparatları (organ başına)
 export function sanalSayfasi(k) {
-  const ps = PREPS.filter(p => (p.dersler || []).includes(k));
-  const organlar = new Map();
-  for (const p of ps) { const l = sanalPreparatlar(p.organ, p.boya); if (!l.length) continue; const ad = p.organ.trim(); if (!organlar.has(ad)) organlar.set(ad, l); }
-  const tum = [...organlar.entries()].sort((a, b) => a[0].localeCompare(b[0], 'tr'));
-  sheet(`<div class="sh"><div><div class="date">Sanal mikroskop</div><h3>${esc(dersL(k))}</h3></div><button class="x" aria-label="Kapat">×</button></div>
-    ${tum.map(([ad, l], i) => `<h4 style="margin:12px 0 4px">${esc(ad)}</h4>${sanalHtml(l, esc).replace(/<p class="note"[\s\S]*$/, '')}`).join('')}
+  const tum = sanalOrganlar(k), d = SANAL_DERS.get(k);
+  sheet(`<div class="sh"><div><div class="date">Sanal mikroskop</div><h3>${esc(d ? d.s + ' · ' + d.topic : dersL(k))}</h3></div><button class="x" aria-label="Kapat">×</button></div>
+    ${tum.map(([ad, l]) => `<h4 style="margin:12px 0 4px">${esc(ad)}</h4>${sanalHtml(l, esc).replace(/<p class="note"[\s\S]*$/, '')}`).join('')}
     <p class="note" style="margin-top:12px">Bağlantılar Histology Guide (Sorenson &amp; Brelje, University of Minnesota) sanal mikroskobunda yeni sekmede açılır. Arşivdeki preparatın aynısı değil, aynı organın örnek preparatıdır.</p>
     <div class="acts"><button class="btn sec" data-close>Kapat</button></div>`);
 }
