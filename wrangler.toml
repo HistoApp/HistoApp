@@ -17,8 +17,8 @@ database_id = "BURAYA_VERITABANI_KIMLIGI"
 
 # Her sabah 06:00 UTC (Türkiye saatiyle 09:00): bildirimler ve hatırlatmalar
 [triggers]
-# İkincisi: 21 Aralık 07:00 UTC (10:00) bir kezlik tema haftası duyurusu
-crons = ["0 6 * * *", "0 7 21 12 *"]
+# İkincisi: 21 Aralık 06:55 UTC (09:55) bir kezlik tema haftası duyurusu
+crons = ["0 6 * * *", "55 6 21 12 *"]
 
 [observability]
 enabled = true
