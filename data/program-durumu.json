@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-18T10:55:12.012Z",
+ "kontrol": "2026-12-21T11:00:58.220Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -728,12 +728,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261216111409-MMNZMONQ89PAMC1TOG3S-KARADEVECI-110140984.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261218142314-27DISTFWBF63HW2RVQOS-KARADEVECI-532182489.pdf": {
    "sayfa": "Tıp Dönem I",
    "etiket": "HÜCRE DERS KURULU",
    "link": "Hücre Ders Programı",
    "kurul": "HÜCRE DERS KURULU",
-   "hash": "d6d55546e5da23f9cf67",
+   "hash": "a9f3eaa091c28de40439",
    "surum": 2,
    "satirlar": [
     "17.11.2026 Salı 11:30 - 12:15 Histolojinin Tanımı ve Kullandığı Bağımsız Öğrenme Saati",
@@ -813,17 +813,17 @@
      "sonra": "2026-12-28"
     },
     {
-     "metin": "05.01.2027 Salı 11:30 - 12:15 Sınava Hazırlık Çalışması",
+     "metin": "Sınava Hazırlık Çalışması",
      "once": "2027-01-05",
      "sonra": "2027-01-05"
     },
     {
-     "metin": "06.01.2027 Çarşamba 09:30 - 10:15 Klinik Beceriler OSCE Sınavı, Saat: 09:00",
+     "metin": "Klinik Beceriler OSCE Sınavı, Saat: 09:00",
      "once": "2027-01-06",
      "sonra": "2027-01-06"
     },
     {
-     "metin": "06.01.2027 Çarşamba 14:30 - 15:15 Klinik Beceriler OSCE Sınavı, Saat:13:30",
+     "metin": "Klinik Beceriler OSCE Sınavı, Saat:13:30",
      "once": "2027-01-06",
      "sonra": "2027-01-06"
     },
@@ -863,12 +863,12 @@
      "sonra": "2027-01-13"
     },
     {
-     "metin": "13.01.2027 Çarşamba 14:30 - 15:15 Sınava Hazırlık Çalışması",
+     "metin": "Sınava Hazırlık Çalışması",
      "once": "2027-01-13",
      "sonra": "2027-01-13"
     },
     {
-     "metin": "14.01.2027 Perşembe 11:30 - 12:15 Sınava Hazırlık Çalışması",
+     "metin": "Sınava Hazırlık Çalışması",
      "once": "2027-01-14",
      "sonra": "2027-01-14"
     },
