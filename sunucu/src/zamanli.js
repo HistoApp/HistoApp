@@ -224,6 +224,11 @@ export async function zamanli(env) {
   if (g >= 0 && g <= 4 && await birKez(env, 'gunluk-' + bugun)) isler.push(['gunluk', gunluk]);
   if (g >= 1 && g <= 5 && await birKez(env, 'hatirlatma-' + bugun)) isler.push(['hatirlatma', hatirlatma]);
   if ((g === 1 || g === 5) && await birKez(env, 'lab-' + bugun)) isler.push(['labHatirlatma', labHatirlatma]);
+  // Doğal boya teması haftası duyurusu (bir kez; wrangler.toml'daki 21 Aralık 10:00 tetikleyicisiyle)
+  if (bugun >= '2026-12-21' && bugun <= '2026-12-27' && await birKez(env, 'tema-haftasi-2026-12')) isler.push(['temaHaftasi', e => herkeseDuyuru(e, {
+    title: '🎨 Bu haftaya özel 4 tema',
+    body: 'Doğal boyalardan: Kökboya, Karamuk, Çivit otu ve Sumak. Profil → Tema\'dan seçebilirsin; 27 Aralık\'a kadar açık.'
+  })]);
   if (g === 0 && await birKez(env, 'temizlik-' + bugun)) isler.push(['temizlik', temizlik]);
   for (const [ad, is] of isler) {
     try { console.log(ad, JSON.stringify(await is(env))); }
