@@ -51,6 +51,36 @@ async function gizlilikGocu(env) {
   }
 }
 
+// Ad tamamen büyük ya da küçük harfle yazıldıysa her kelimenin ilk harfi büyük olur: "EZGİ ÖZDEN" → "Ezgi Özden"
+const adDuzelt = ad => {
+  const a = String(ad || '').trim().replace(/\s+/g, ' ');
+  if (a !== a.toLocaleUpperCase('tr') && a !== a.toLocaleLowerCase('tr')) return a;
+  return a.split(' ').map(k => k.toLocaleLowerCase('tr').replace(/^./, h => h.toLocaleUpperCase('tr'))).join(' ');
+};
+// Bir kerelik: hesaplardaki tamamı büyük/küçük harfli adları düzelt (anlatıcı/okçu kayıtlarındaki ad da)
+let adGocBitti = false;
+async function adGocu(env) {
+  if (adGocBitti) return;
+  adGocBitti = true;
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO gonderilenler (anahtar, t) VALUES (?, ?)').bind('goc-ad-harf-v1', Date.now()).run();
+  if (!r.meta.changes) return;
+  try {
+    const q = await env.DB.prepare("SELECT yol, veri FROM belgeler WHERE grup IN ('users', 'anlaticilar', 'okcular') AND silindi = 0").all();
+    const yeni = new Map(), islemler = [];
+    for (const row of q.results) if (row.yol.startsWith('users/')) {
+      const u = JSON.parse(row.veri), d = adDuzelt(u.ad);
+      if (u.ad && d !== u.ad) { yeni.set(row.yol.slice(6), d); islemler.push({ t: 'update', yol: row.yol, veri: { ad: d } }); }
+    }
+    for (const row of q.results) if (!row.yol.startsWith('users/')) {
+      const k = JSON.parse(row.veri); if (k.uid && yeni.has(k.uid) && k.ad !== yeni.get(k.uid)) islemler.push({ t: 'update', yol: row.yol, veri: { ad: yeni.get(k.uid) } });
+    }
+    if (islemler.length) await yaz(env, null, islemler, { kuralsiz: true });
+  } catch (e) {
+    console.error('ad göçü', e);
+    await env.DB.prepare('DELETE FROM gonderilenler WHERE anahtar = ?').bind('goc-ad-harf-v1').run(); adGocBitti = false;
+  }
+}
+
 // Yeni kayıt onay bekliyor: yöneticilerin telefonuna bildirim. Hata olursa kayıt yine de tamamlanır.
 async function yoneticilereHaber(env, ad) {
   try {
@@ -67,7 +97,7 @@ const YOLLAR = {
   },
 
   async 'POST /api/kayit'(env, req, govde) {
-    const ad = String(govde.ad || '').trim().replace(/\s+/g, ' ');
+    const ad = adDuzelt(govde.ad);
     const { pin, kod } = govde;
     if (ad.length < 3 || ad.length > 60 || !adSade(ad)) throw new HataIstek(400, 'Adını ve soyadını yaz.');
     if (!pinGecerli(pin)) throw new HataIstek(400, 'PIN 6 haneli bir sayı olmalı.');
@@ -325,6 +355,7 @@ export default {
     }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (!gocBitti) await gizlilikGocu(env);
+    if (!adGocBitti) await adGocu(env);
     const yol = YOLLAR[`${req.method} ${url.pathname}`];
     if (!yol) return json({ hata: 'Bulunamadı' }, 404);
     try {
