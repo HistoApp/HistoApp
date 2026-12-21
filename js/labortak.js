@@ -1,7 +1,9 @@
 // Laboratuvar sorumlu listesi: uygulama ve sunucunun ortak kullandığı küçük yardımcılar.
 // Kayıt: labSorumlu/<haftanın pazartesisi> = { kisiler: [{ ad, uid|null }], not? }
 
-const sade = t => String(t || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+// Küçük harf, tek boşluk; Türkçe harfler sadeleşir ki "Fatos" ile "Fatoş" eşleşsin
+const sade = t => String(t || '').toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o')
+  .replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const ilkAd = t => sade(t).split(' ')[0] || '';
 
 export const isoGun = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -11,14 +13,18 @@ export const gunEkle = (iso, n) => { const d = parse(iso); d.setDate(d.getDate()
 export const pazartesi = iso => { const d = parse(iso); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoGun(d); };
 export const pazartesiMi = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) && parse(iso).getDay() === 1;
 
-// Listedeki adı üyelerden biriyle eşleştir: tam ad aynıysa ya da ilk ad tek bir üyeyle eşleşiyorsa
+// Listedeki adı üyelerden biriyle eşleştir: tam ad aynıysa, ilk ad tek bir üyeyle eşleşiyorsa
+// ya da ad, tek bir üyenin adlarından biriyse ("Özden" → "Ezgi Özden Çelikel", "Oktay" → "Celal Oktay Karataş")
 export function eslestir(ad, uyeler) {
   const s = sade(ad); if (!s) return null;
   const tam = uyeler.filter(u => sade(u.ad) === s);
   if (tam.length === 1) return tam[0].id;
   if (s.includes(' ')) return null;
   const ilk = uyeler.filter(u => ilkAd(u.ad) === s);
-  return ilk.length === 1 ? ilk[0].id : null;
+  if (ilk.length === 1) return ilk[0].id;
+  if (ilk.length > 1) return null;
+  const herhangi = uyeler.filter(u => sade(u.ad).split(' ').includes(s));
+  return herhangi.length === 1 ? herhangi[0].id : null;
 }
 // Kaydın kişisinin uid'i: kaydedilmişse o, yoksa ada göre
 export const kisiUid = (k, uyeler) => k?.uid || eslestir(k?.ad, uyeler);
