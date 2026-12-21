@@ -6,7 +6,7 @@ import { anlaticiKaydi, okcuKaydi, onAnlaticiDegis } from './anlatici.js';
 import { gozetmenliSinav, kanonik, atananlar, gruplar, onGozetmenDegis, oturumMetni, gozetmenFormu } from './gozetmen.js';
 import { konuFormu, bosKonu, filtredeMi } from './takvim.js';
 import { dersleriBirlestir } from './hocaortak.js';
-import { labHaftasi, benVarim, ortaklar, adlar, haftaMetni, onLabDegis } from './lab.js';
+import { labHaftasi, mutfakHaftasi, benVarim, ortaklar, adlar, haftaMetni, onLabDegis } from './lab.js';
 import { pazartesi, gunEkle } from './labortak.js';
 
 const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -94,6 +94,9 @@ function render() {
   const ortak = h => { const o = ortaklar(h); return o.length ? ' · ortağın ' + o.map(esc).join(', ') : ''; };
   if (benVarim(labBu)) satir.push({ g: bg, t: '00:00', html: `🧪 <b>Bu hafta</b> laboratuvar sorumlususun${ortak(labBu)}` });
   if (new Date().getDay() >= 4 && benVarim(labSonra)) satir.push({ g: sg, t: '00:00', html: `🧪 <b>Gelecek hafta</b> (${esc(haftaMetni(labSonra.id))}) laboratuvar sorumlususun${ortak(labSonra)}` });
+  const mutBu = mutfakHaftasi(buPzt), mutSonra = mutfakHaftasi(gunEkle(buPzt, 7));
+  if (benVarim(mutBu)) satir.push({ g: bg, t: '00:00', html: `🍳 <b>Bu hafta</b> mutfak sorumlususun${ortak(mutBu)}` });
+  if (new Date().getDay() >= 4 && benVarim(mutSonra)) satir.push({ g: sg, t: '00:00', html: `🍳 <b>Gelecek hafta</b> (${esc(haftaMetni(mutSonra.id))}) mutfak sorumlususun${ortak(mutSonra)}` });
   satir.sort((a, b) => (a.g + a.t).localeCompare(b.g + b.t));
   // Uygulama katılım sorusu: bir sonraki iş gününde uygulama varsa
   const uyg = EV.filter(e => e.k === 'U' && e.date === sg);
@@ -122,6 +125,7 @@ function render() {
     </div>
     ${soru}
     ${labBu && !benVarim(labBu) ? `<p class="note" style="margin:6px 0 0">🧪 Bu hafta laboratuvar: ${esc(adlar(labBu))}</p>` : ''}
+    ${mutBu && !benVarim(mutBu) ? `<p class="note" style="margin:6px 0 0">🍳 Bu hafta mutfak: ${esc(adlar(mutBu))}</p>` : ''}
     ${sem ? `<p class="note" style="margin:6px 0 0">🎤 ${gunAdi(sem.date)} ${esc(sem.t)} seminer: ${esc(sem.who || '')}${bosKonu(sem.topic) ? '' : ' · ' + esc(sem.topic)}</p>` : ''}
   </div>`;
 }

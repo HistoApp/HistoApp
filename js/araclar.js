@@ -14,7 +14,7 @@ const KARTLAR = [
   { h: '#quiz', renk: 'var(--d2)', ikon: S('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'), ad: 'Günün preparatı', ac: 'Yakından uzağa preparat tahmin oyunu' },
   { h: '#seminer', renk: 'var(--teo)', ikon: S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'), ad: 'Seminer sırası', ac: 'Salı seminerleri, kaydırma ve yer değiştirme' },
   { h: '#kagit', renk: 'var(--dis)', ikon: S('<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/>'), ad: 'Sınav kâğıtları', ac: 'Sorular, cevap anahtarı, preparat listesi' },
-  { h: '#lab', renk: 'var(--disu)', ikon: S('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'), ad: 'Laboratuvar sorumluları', ac: 'Her hafta iki kişi; senin haftaların' },
+  { h: '#lab', renk: 'var(--disu)', ikon: S('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>'), ad: 'Lab ve mutfak sorumluları', ac: 'Her hafta iki kişi; senin haftaların' },
   { h: '#kura', renk: 'var(--d1)', ikon: S('<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>'), ad: 'Kura', ac: 'Kişi seç, sırala ya da görevlere dağıt' }
 ];
 

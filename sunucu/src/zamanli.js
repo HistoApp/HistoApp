@@ -49,8 +49,8 @@ export async function haftalik(env, { test = false, uid = null } = {}) {
   const ev = await olaylar(env, gs[0], gs[4]);
   const notlar = await liste(env, 'notices', "AND json_extract(veri, '$.week') = ?", gs[0]);
   const { title, body: govde } = haftalikMesaj(pzt, ev, notlar, ozelAralik(gs[0], gs[4], await ozelGunler(env)));
-  const lab = await tekBelge(env, 'labSorumlu/' + gs[0]);
-  const body = lab?.kisiler?.length ? govde + '\n🧪 Laboratuvar: ' + lab.kisiler.map(k => k.ad).join(' ve ') : govde;
+  const lab = await tekBelge(env, 'labSorumlu/' + gs[0]), mut = await tekBelge(env, 'mutfakSorumlu/' + gs[0]);
+  const body = govde + (lab?.kisiler?.length ? '\n🧪 Laboratuvar: ' + lab.kisiler.map(k => k.ad).join(' ve ') : '') + (mut?.kisiler?.length ? '\n🍳 Mutfak: ' + mut.kisiler.map(k => k.ad).join(' ve ') : '');
   const kisiler = (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca' && (test ? u.id === uid : u.bildirimTercih?.haftalik !== false));
   let n = 0;
   for (const u of kisiler) n += await kisiyeGonder(env, u.id, { title: (test ? '[Test] ' : '') + title, body, url: './#takvim', tag: 'haftalik' });
@@ -182,29 +182,31 @@ export async function hatirlatma(env) {
   return { gonderilen: n };
 }
 
-// ---- Laboratuvar sorumluları: pazartesi "bu hafta", cuma "pazartesi başlıyor" ----
+// ---- Laboratuvar ve mutfak sorumluları: pazartesi "bu hafta", cuma "pazartesi başlıyor" ----
+const GOREV = { lab: ['labSorumlu', '🧪', 'laboratuvar', './#lab'], mutfak: ['mutfakSorumlu', '🍳', 'mutfak', './#lab'] };
 export async function labHatirlatma(env, { test = false, uid = null } = {}) {
   const g = trGun(), bugun = gunSonra(0);
   const pzt = g === 1 ? bugun : g === 5 ? gunSonra(3) : null;
   if (!pzt && !test) return { gonderilen: 0 };
   const hafta = pzt || gunSonra((8 - g) % 7 || 7);
-  const lab = await tekBelge(env, 'labSorumlu/' + hafta);
-  if (!lab?.kisiler?.length) return { hafta, gonderilen: 0, not: 'liste yok' };
   const uyeler = (await liste(env, 'users')).filter(u => u.onayli && u.rol !== 'hoca');
-  const kim = lab.kisiler.map(k => ({ ad: k.ad, uid: kisiUid(k, uyeler) }));
-  const cuma = g === 5;
-  let n = 0;
-  for (const k of kim) {
-    if (!k.uid || (test && k.uid !== uid)) continue;
-    const u = uyeler.find(x => x.id === k.uid);
-    if (!test && u?.bildirimTercih?.hatirlatma === false) continue;
-    const ortak = kim.filter(x => x !== k).map(x => x.ad).join(', ');
-    n += await kisiyeGonder(env, k.uid, {
-      title: (test ? '[Test] ' : '') + (cuma ? '🧪 Pazartesi laboratuvar haftan başlıyor' : '🧪 Bu hafta laboratuvar sorumlususun'),
-      body: (ortak ? 'Ortağın: ' + ortak + '. ' : '') + (lab.not ? lab.not + '. ' : '') + 'Kolay gelsin!', url: './#lab', tag: 'lab-' + hafta
-    });
+  const cuma = g === 5, sonuc = { hafta, gonderilen: 0 };
+  for (const [tur, [kol, ikon, ad, url]] of Object.entries(GOREV)) {
+    const kayit = await tekBelge(env, kol + '/' + hafta);
+    if (!kayit?.kisiler?.length) continue;
+    const kim = kayit.kisiler.map(k => ({ ad: k.ad, uid: kisiUid(k, uyeler) }));
+    for (const k of kim) {
+      if (!k.uid || (test && k.uid !== uid)) continue;
+      const u = uyeler.find(x => x.id === k.uid);
+      if (!test && u?.bildirimTercih?.hatirlatma === false) continue;
+      const ortak = kim.filter(x => x !== k).map(x => x.ad).join(', ');
+      sonuc.gonderilen += await kisiyeGonder(env, k.uid, {
+        title: (test ? '[Test] ' : '') + (cuma ? `${ikon} Pazartesi ${ad} haftan başlıyor` : `${ikon} Bu hafta ${ad} sorumlususun`),
+        body: (ortak ? 'Ortağın: ' + ortak + '. ' : '') + (kayit.not ? kayit.not + '. ' : '') + 'Kolay gelsin!', url, tag: tur + '-' + hafta
+      });
+    }
   }
-  return { hafta, gonderilen: n };
+  return sonuc;
 }
 
 // ---- Temizlik ----

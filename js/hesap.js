@@ -17,7 +17,7 @@ const TERCIHLER = [
   ['haftalik', 'Haftalık program', 'Her pazartesi 09:00, haftanın dersleri'],
   ['seminer', 'Haftanın semineri', 'Pazartesi 09:00, konusu belliyse bu haftanın semineri'],
   ['katilim', 'Uygulama katılım sorusu', 'Uygulamadan bir gün önce "katılacak mısın?" ve masan'],
-  ['hatirlatma', 'Görev hatırlatmaları', 'Anlatıcılık, okçuluk, seminer ve sınav gözetmenliği']
+  ['hatirlatma', 'Görev hatırlatmaları', 'Anlatıcılık, okçuluk, seminer, sınav gözetmenliği, laboratuvar ve mutfak']
 ];
 let config = null, configLoaded = false;
 let anlaticilar = {}, kisiler = [], unsubK = null, masaDegis = false;

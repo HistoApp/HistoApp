@@ -24,7 +24,7 @@ import { aboneligiTazele } from './bildirim.js';
 const VIEWS = ['takvim', 'uygulama', 'arsiv', 'araclar', 'seminer', 'profil', 'yonetim', 'kura', 'kagit', 'quiz', 'lab', 'tahta', 'sinav', 'hoca'];
 // Bu ekranlar Araçlar'ın altındadır; alt menüde Araçlar seçili görünür
 const ARAC = ['araclar', 'seminer', 'kura', 'kagit', 'quiz', 'lab', 'tahta', 'sinav'];
-const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', quiz: 'Günün preparatı', lab: 'Laboratuvar', tahta: 'Uygulama tahtaları', sinav: 'Sınav arşivi', hoca: 'Derslerim', profil: 'Hesabım', yonetim: 'Yönetim' };
+const TITLES = { takvim: 'HistoApp', uygulama: 'Uygulama masaları', arsiv: 'Preparat arşivi', araclar: 'Araçlar', seminer: 'Seminer sırası', kura: 'Kura', kagit: 'Sınav kâğıdı', quiz: 'Günün preparatı', lab: 'Haftalık görevler', tahta: 'Uygulama tahtaları', sinav: 'Sınav arşivi', hoca: 'Derslerim', profil: 'Hesabım', yonetim: 'Yönetim' };
 // Giriş yapmamış ya da kaydı henüz onaylanmamış kişi uygulamanın hiçbir bölümünü göremez, sadece giriş ekranını görür
 const acik = () => !!(state.user && state.profileLoaded && (state.approved || state.hoca));
 // Öğretim üyesi sadece kendi derslerini ve profilini görür
