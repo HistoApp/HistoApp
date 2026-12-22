@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-21T11:00:58.220Z",
+ "kontrol": "2026-12-22T10:57:27.842Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -38,12 +38,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20260818134926-CDN9UOMUS23X9NOG35AJ-KARADEVECI-507850912.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261222101538-2E3BSVYS1IWVH8ZDKJX2-KARADEVECI-QUULU0H1BO9I75PFB9V66DSI5E.pdf": {
    "sayfa": "Tıp Dönem I",
    "etiket": "Sizler için hazırladığımız 2026-2027 akademik öğretim yılına ait programda tüm kurullar için amaç,",
    "link": "Dönem I Eğitim Rehberi",
    "kurul": "Sizler için hazırladığımız 2026-2027 akademik öğretim yılına ait programda tüm kurullar için amaç,",
-   "hash": "b1431ee679eb27d0052b",
+   "hash": "056bdeb847f6127ed18f",
    "surum": 2,
    "satirlar": [
     "vücudunun normal yapı ve işlevleri (anatomi, fizyoloji, histoloji, biyokimya gibi), kliniğe geçiş yapılan 3. yılda",
@@ -89,7 +89,7 @@
     "Genel histoloji: I III 2x4* Bağ dokusunun tipleri Bağ dokusunun tiplerini Erkan Gümüş",
     "Genel Histoloji: I III 2 2x4* Sinir dokusunu oluşturan Sinir dokusunu oluşturan hücre Erkan Gümüş",
     "Embriyolojinin I IV 2 Embriyolojiye ait Embriyolojinin terminolojisini Esra Gökmen",
-    "Genel Embriyoloji I IV 2x4* Embr yoloj k gel şm ve Kuramsal derslerdeki öğrenilen Kemal Ergin",
+    "Genel Embriyoloji I IV 2x4* Embriyolojik gelişm ve Kuramsal derslerdeki öğrenilen Kemal Ergin",
     "Histoloji ve Embriyoloji Anabilim Dalına ait dersleri verirken kullandığınız öğretim yöntemleri ve Öğretim",
     "Histoloji ve Embriyoloji teorik derslerinde öğretim üyeleri tarafından öğrencilere sınıf ortamında ders anlatımı",
     "Dönem I öğrencilerinin Histoloji ve Embriyoloji uygulama dersi sınavları ise mikroskop başında yapılır.",
@@ -358,12 +358,12 @@
      "sonra": ""
     },
     {
-     "metin": "Kl n k Eğ t m sonunda öğrenc ler teor k sınav le değerlend r lecekt r. Teor k sınav: Kl n k eğ t m süres",
+     "metin": "Klinik Eğitim sonunda öğrenciler teorik sınav ile değerlendirilecektir. Teorik sınav: Klinik eğitim süresi",
      "once": "",
      "sonra": ""
     },
     {
-     "metin": "boyunca anlatılan ders konularından hazırlanan çoktan seçmel sınav şekl nde dekanlık tarafınca bel rlenen",
+     "metin": "boyunca anlatılan ders konularından hazırlanan çoktan seçmeli sınav şeklinde dekanlık tarafınca belirlenen",
      "once": "",
      "sonra": ""
     },
@@ -2102,12 +2102,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261216135051-9HPS2L3Y1P36VWKS5UKE-KARADEVECI-323516930.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261221143110-ULQG7W2BRP266PSN16NN-KARADEVECI-57C670UJVQBNNN077OG357LU5B.pdf": {
    "sayfa": "Tıp Dönem II",
    "etiket": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
    "link": "Sindirim, Endokrin ve Metabolizma Ders Programı",
    "kurul": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
-   "hash": "13b26873527a86fec3dc",
+   "hash": "89ee6fc1e7d81f30a679",
    "surum": 2,
    "satirlar": [
     "07.12.2026 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Esra GÖKMEN YILMAZ",
@@ -2120,7 +2120,7 @@
     "11.12.2026 Cuma 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Özofagus ve Mide Histolojisi Esra GÖKMEN YILMAZ",
     "14.12.2026 Pazartesi 11:30 - 12:15 Teorik Histoloji ve Embriyoloji İnce ve Kalın Barsakların Histolojik Yapısı Esra GÖKMEN YILMAZ",
     "15.12.2026 Salı 13:30 - 14:15 Anatomi A / Histoloji ve Embriyoloji",
-    "15.12.2026 Salı 15:30 - 16:15 Anatomi B / Histoloji ve Embriyoloji Uygulama Mide ve endokrin organların Histolojisi / Lipit sindirimi YILMAZ / Aykut ÇAĞLAR, Yunus Emre ÖZLÜER, Ogün",
+    "15.12.2026 Salı 15:30 - 16:15 Anatomi B / Histoloji ve Embriyoloji deneyleri / Sütür Atma ve Yara Pansumanı Becerisi AYDOĞAN, Ahmet melih SAVAŞ Uygulama Mide ve endokrin organların Histolojisi / Lipit sindirimi YILMAZ / Aykut ÇAĞLAR, Yunus Emre ÖZLÜER, Ogün",
     "16.12.2026 Çarşamba 08:30 - 09:15 Anatomi C / Histoloji ve Embriyoloji",
     "16.12.2026 Çarşamba 09:30 - 10:15 Uygulama Mide ve endokrin organların Histolojisi / Lipit sindirimi YILMAZ / Aykut ÇAĞLAR, Yunus Emre ÖZLÜER, Ogün Beceriler B",
     "16.12.2026 Çarşamba 10:30 - 11:15 Anatomi D/ Histoloji A/ Biyokimya B deneyleri / Sütür Atma ve Yara Pansumanı Becerisi AYDOĞAN, Ahmet melih SAVAŞ",
