@@ -276,11 +276,11 @@ const YOLLAR = {
   // Günün preparatı
   async 'POST /api/quiz'(env, req, govde, ben) {
     if (!ben?.onayli) throw new HataIstek(403, 'Giriş yapmalısın.');
-    return json(await quizDurumu(env, ben));
+    return json(await quizDurumu(env, ben, govde.gun ? String(govde.gun) : ''));
   },
   async 'POST /api/quiz-tahmin'(env, req, govde, ben) {
     if (!ben?.onayli) throw new HataIstek(403, 'Giriş yapmalısın.');
-    return json(await quizTahmin(env, ben, govde.tahmin));
+    return json(await quizTahmin(env, ben, govde.tahmin, govde.gun ? String(govde.gun) : ''));
   },
 
   // Yönetici herkese duyuru gönderir (bildirim + 🔔 kutusu)

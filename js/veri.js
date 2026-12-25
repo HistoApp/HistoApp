@@ -193,8 +193,8 @@ export const hesap = {
   kisiyeDeneme: uid => istek('kisiye-deneme', { uid }),
   hocaDeneme: uid => istek('test-bildirim', { tur: 'hoca', uid }),
   herkeseDuyuru: (title, body) => istek('duyuru-gonder', { title, body }),
-  quiz: () => istek('quiz', {}),
-  quizTahmin: tahmin => istek('quiz-tahmin', { tahmin })
+  quiz: (gun = '') => istek('quiz', gun ? { gun } : {}),
+  quizTahmin: (tahmin, gun = '') => istek('quiz-tahmin', gun ? { tahmin, gun } : { tahmin })
 };
 
 // ---- Belge arayüzü ----
