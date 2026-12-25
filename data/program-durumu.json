@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-24T11:00:52.809Z",
+ "kontrol": "2026-12-25T10:55:31.869Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -728,12 +728,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261218142314-27DISTFWBF63HW2RVQOS-KARADEVECI-532182489.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261224140709-IJNOFWLA1GHKB3UI8W86-KARADEVECI-8MQU12VA4DD8K3KQ4S206118FH.pdf": {
    "sayfa": "Tıp Dönem I",
    "etiket": "HÜCRE DERS KURULU",
    "link": "Hücre Ders Programı",
    "kurul": "HÜCRE DERS KURULU",
-   "hash": "a9f3eaa091c28de40439",
+   "hash": "29d8af7ae22ec33b12d6",
    "surum": 2,
    "satirlar": [
     "17.11.2026 Salı 11:30 - 12:15 Histolojinin Tanımı ve Kullandığı Bağımsız Öğrenme Saati",
@@ -2102,12 +2102,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261221143110-ULQG7W2BRP266PSN16NN-KARADEVECI-57C670UJVQBNNN077OG357LU5B.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261225083716-6B3SLH3S6M63191RAH89-KARADEVECI-7ONLG71HUK3D9QGV7O354S18QQ.pdf": {
    "sayfa": "Tıp Dönem II",
    "etiket": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
    "link": "Sindirim, Endokrin ve Metabolizma Ders Programı",
    "kurul": "SİNDİRİM, ENDOKRİN ve METABOLİZMA DERS KURULU",
-   "hash": "89ee6fc1e7d81f30a679",
+   "hash": "aaf70bd732bf981f1967",
    "surum": 2,
    "satirlar": [
     "07.12.2026 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Esra GÖKMEN YILMAZ",
@@ -2132,7 +2132,7 @@
     "23.12.2026 Çarşamba 10:30 - 11:15 Anatomi A / Histoloji ve Embriyoloji tanımlama deneyi YILMAZ",
     "24.12.2026 Perşembe 08:30 - 09:15 Teorik Histoloji ve Embriyoloji Karaciğer, Safra Kanalları, Safra Kesesinin Histolojisi Esra GÖKMEN YILMAZ",
     "24.12.2026 Perşembe 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Pankreasın Histolojisi Esra GÖKMEN YILMAZ",
-    "25.12.2026 Cuma 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Sindirim Sistemi Organlarının Gelişimi Esra GÖKMEN YILMAZ",
+    "29.12.2026 Salı 09:30 - 10:15 Teorik Histoloji ve Embriyoloji Sindirim Sistemi Organlarının Gelişimi Esra GÖKMEN YILMAZ",
     "29.12.2026 Salı 13:30 - 14:15 Anatomi C / Histoloji ve Embriyoloji",
     "29.12.2026 Salı 15:30 - 16:15 Anatomi D / Histoloji ve Embriyoloji Kesesinin ve Pankreas Histolojisi / Kanda bilirubin ölçümü YIMAZ",
     "30.12.2026 Çarşamba 08:30 - 09:15 Anatomi A / Histoloji ve Embriyoloji",
