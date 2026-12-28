@@ -161,3 +161,14 @@ HAZIR.push({
     { no: '36-1, 36-2, 36-3, 36-4, 36-5 (H-E)', organ: 'Tiroid / Paratiroid', yapilar: '* Tiroid\n  → İnce kapsül (düzensiz sıkı bağ dokusu)\n  → Stroma (retiküler bağ dokusu)\n  → Tiroid follikülleri → foliküler epitel, kolloid\n* Paratiroid → parankimde\n  → Esas hücre → PTH\n  → Oksifil hücreler' }
   ]
 });
+
+// Tıp D2 Karaciğer, Safra Kesesi ve Pankreas (laboratuvar tahtası)
+HAZIR.push({
+  baslik: 'Karaciğer, Safra Kesesi ve Pankreas',
+  konuAdlari: [['Tıp D2', 'Karaciğer, Safra Kanalları, Safra Kesesi ve Pankreas Histolojisi']],
+  satirlar: [
+    { no: '2-1 (H-E), 2-a (PAS)', organ: 'Karaciğer', yapilar: '* Glisson kapsülü (düzensiz sıkı bağ doku)\n* İnterlobüler septum\n* Hepatik lobüller\n* Remak kordonları (hepatik hücre plakları)\n* Hepatik sinüzoidler\n* Santral ven (vena santralis)\n* Portal alan (interlobüler alan) → içinde portal triad\n  → A. hepatika\'nın bir dalı\n  → V. porta\'nın bir dalı\n  → Safra duktusu\n* Not: Disse aralığı (perisinüzoidal aralık) → içinde\n  → Ito hücresi (hepatik stellat hücre)\n  → Hepatosit mikrovillusları\n  → Lenfatik sıvı\n! Portal triad' },
+    { no: '17 (H-E)', organ: 'Safra kesesi', yapilar: '* Tunika mukoza → dallanan mukozal kıvrımlar\n  → Tek katlı mikrovilluslu prizmatik epitel\n  → Lamina propria\n* Muskularis eksterna → sirküler düz kas\n  → Lamina perimuskularis (perimusküler tabaka)\n* Tunika adventisya / seroza → karaciğere yapışık üst yüzde adventisya, serbest alt yüzde seroza\n! Muskularis mukoza yok! Tunika submukoza yok!\n! Longitudinal kas yok!' },
+    { no: '22 (H-E)', organ: 'Pankreas', yapilar: '* Kapsül\n* Septum\n* Lobüller\n* Seröz asinüs\n* Seröz asiner hücre\n* Sentroasiner hücre\n* İnterkalar duktus\n* İnterlobüler duktus\n* Langerhans adacığı\n  → A → glukagon\n  → B → insülin\n  → D → somatostatin\n  → Minör hücre tipleri: PP (pankreatik polipeptit), VIP (vazoaktif intestinal peptit)' }
+  ]
+});
