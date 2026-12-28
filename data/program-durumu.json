@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-25T10:55:31.869Z",
+ "kontrol": "2026-12-28T09:13:24.522Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -728,12 +728,12 @@
     }
    ]
   },
-  "https://fakulte.adu.edu.tr/med/webfolders/files/20261224140709-IJNOFWLA1GHKB3UI8W86-KARADEVECI-8MQU12VA4DD8K3KQ4S206118FH.pdf": {
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261225155054-XAJ0C908K2W4AYYY506R-KARADEVECI-KIAOOCKUNUUS3ME59QNTRECB40.pdf": {
    "sayfa": "Tıp Dönem I",
    "etiket": "HÜCRE DERS KURULU",
    "link": "Hücre Ders Programı",
    "kurul": "HÜCRE DERS KURULU",
-   "hash": "29d8af7ae22ec33b12d6",
+   "hash": "76e2b046bf81a4a54200",
    "surum": 2,
    "satirlar": [
     "17.11.2026 Salı 11:30 - 12:15 Histolojinin Tanımı ve Kullandığı Bağımsız Öğrenme Saati",
@@ -775,7 +775,7 @@
     "08.01.2027 Cuma 10:30 - 11:15 Histoloji ve Embriyoloji Uygulama / Tıbbi Biyoloji /",
     "08.01.2027 Cuma 11:30 - 12:15 Histoloji ve Embriyoloji Uygulama / Tıbbi Biyoloji /",
     "12.01.2027 Salı 09:30 - 10:15 Histoloji ve Embriyoloji Uygulama Sınavı, Saat: 9:30 (A ve B Grubu)",
-    "12.01.2027 Salı 14:30 - 15:15 Histoloji ve Embriyoloji Uygulama Sınavı, Saat: 13:30 (C ve D Grubu)",
+    "12.01.2027 Salı 14:30 - 15:15 Histoloji ve Embriyoloji Uygulama Sınavı, Saat: 14:30 (C ve D Grubu)",
     "A Grubu: Histoloji laboratuvarının",
     "B Grubu: Histoloji laboratuvarının",
     "C Grubu:Histoloji laboratuvarının",
@@ -853,7 +853,7 @@
      "sonra": "2027-01-12"
     },
     {
-     "metin": "Histoloji ve Embriyoloji Uygulama Sınavı, Saat: 13:30 (C ve D Grubu)",
+     "metin": "Histoloji ve Embriyoloji Uygulama Sınavı, Saat: 14:30 (C ve D Grubu)",
      "once": "2027-01-12",
      "sonra": "2027-01-12"
     },
