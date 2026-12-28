@@ -136,3 +136,28 @@ HAZIR.push({
     { no: '13', organ: 'Mide', yapilar: '* Tunika mukoza → tek katlı basit prizmatik epitel + LP + muskularis mukoza (ters Y şeklinde bezler)\n* Tunika submukoza\n* Muskularis eksterna (içte oblik, ortada sirküler, dışta longitudinal)\n* Tunika seroza' }
   ]
 });
+
+// Sinir sistemi (laboratuvar tahtası): Tıp D2 Sinir ve Duyu, Diş D2 Sinir ve Endokrin
+HAZIR.push({
+  baslik: 'Sinir Sistemi',
+  konuAdlari: [['Tıp D2', 'Sinir ve Duyu Histolojisi: Cerebrum, Beyin Zarları, Ganglionlar, Periferik Sinirler'], ['Diş D2', 'Sinir ve Endokrin Sistem Histolojisi']],
+  satirlar: [
+    { no: '47-1 (H-E), 47-6 (Toluidin mavisi)', organ: 'Beyin (Cerebrum)', yapilar: '* Pia mater\n* Gri cevher\n  → Moleküler tabaka\n  → Dış granüler tabaka\n  → Dış piramidal tabaka\n  → İç granüler tabaka\n  → İç piramidal tabaka → Betz\'in dev piramidal hücreleri\n  → Multiform tabaka\n* Beyaz cevher → miyelinli aksonlar' },
+    { no: '48-1 (H-E)', organ: 'Beyincik (Cerebellum)', yapilar: '* Pia mater\n* Gri cevher\n  → Moleküler tabaka\n  → Gangliyoner tabaka → Purkinje hücreleri\n  → Granüler tabaka\n* Beyaz cevher → miyelinli aksonlar' },
+    { no: '45-1 (H-E), 45-a (Mallory), 45-b (Gümüşleme)', organ: 'Omurilik (Medulla spinalis)', yapilar: '* Pia mater\n* Beyaz cevher → miyelinli aksonlar\n* Gri cevher\n  → Ön boynuz → büyük multipolar motor nöronlar\n  → Arka boynuz → küçük, multipolar duyu nöronları\n  → Commissura grisea\n  → Canalis centralis → ependim hücreleri' },
+    { no: '46-b (Van Gieson)', organ: 'Dorsal kök gangliyonu', yapilar: '* Psödounipolar nöronlar\n* Satellit = uydu = peyk hücreleri\n* Miyelinli aksonlar' },
+    { no: '49-1 (H-E)', organ: 'Periferik sinir', yapilar: '* Endonöryum → bir sinir lifini sarar\n* Perinöryum → sinir demetlerini sarar\n* Epinöryum → tüm siniri sarar' }
+  ]
+});
+
+// Endokrin organlar — 27 Aralık 2024 tahtası: Tıp D2 Özofagus, Mide ve Endokrin; Diş D2 Sinir ve Endokrin
+HAZIR.push({
+  baslik: 'Endokrin Organlar',
+  konuAdlari: [['Tıp D2', 'Özofagus, Mide ve Endokrin Organların Histolojisi'], ['Diş D2', 'Sinir ve Endokrin Sistem Histolojisi']],
+  tarihler: ['2024-12-27'],
+  satirlar: [
+    { no: '38-1 (H-E)', organ: 'Hipofiz (Pituiter bez)', yapilar: '* Adenohipofiz → glandüler epitelyal doku\n  → Pars distalis\n  → Pars tuberalis\n  → Pars intermedia\n* Nörohipofiz → nöral doku\n  → Pars nervosa\n  → İnfundibulum' },
+    { no: '35-3 (H-E)', organ: 'Adrenal bez (Sürrenal bez, böbreküstü bezi)', yapilar: '* Kapsül (düzensiz sıkı bağ dokusu)\n* Parankim\n  → Korteks (%90) → steroid hormonlar\n  → Medulla (%10) → katekolaminler → kromaffin hücreler\n* Korteks\n  • Zona glomerulosa\n  • Zona fasikülata\n  • Zona retikülaris' },
+    { no: '36-1, 36-2, 36-3, 36-4, 36-5 (H-E)', organ: 'Tiroid / Paratiroid', yapilar: '* Tiroid\n  → İnce kapsül (düzensiz sıkı bağ dokusu)\n  → Stroma (retiküler bağ dokusu)\n  → Tiroid follikülleri → foliküler epitel, kolloid\n* Paratiroid → parankimde\n  → Esas hücre → PTH\n  → Oksifil hücreler' }
+  ]
+});
