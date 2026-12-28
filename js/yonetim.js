@@ -7,6 +7,7 @@ import { zorlaMi } from './seminer.js';
 import { hocaAdlari, adiEslestir } from './hocaortak.js';
 import { listeyiCoz, eslestirListe, kisiBul } from './anlaticiliste.js';
 import { docxMetni } from './docxoku.js';
+import { oneriler, islem } from './programuygula.js';
 import { gozetmenliSinav, eksikSayisi, gozetmenFormu, onGozetmenDegis, kanonik, oturumMetni } from './gozetmen.js';
 
 const trAd = a => String(a || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
@@ -173,19 +174,57 @@ function ozelGunKarti() {
     <div class="list">${satir.join('') || '<p class="note">Önümüzdeki bir yılda tatil ya da özel gün yok.</p>'}</div></div>`;
 }
 
+// Değişikliğin takvime önerileri: işaretlenenler "Takvime uygula" ile yazılır
+const OTUR = { T: 'Teorik', U: 'Uygulama', S: 'Sınav' };
+const kisaGun = g => { const [y, m, d] = g.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' }); };
+function uygulaHtml(d) {
+  if (!etkinlikler().length) return '';
+  const l = oneriler(d, etkinlikler()); if (!l.length) return '';
+  const satir = (o, i) => {
+    const is = islem(o), b = o.yeni || o.eski;
+    const baslik = `${OTUR[b.k] || ''}${b.grup ? ' (' + esc(b.grup) + ' grubu)' : ''} · ${esc(o.olay?.topic || b.konu || '')}`;
+    const ne = o.tur === 'tasi' ? `${esc(kisaGun(o.eski.date))} ${esc(o.eski.t)} → <b>${esc(kisaGun(o.yeni.date))} ${esc(o.yeni.t)}</b>`
+      : o.tur === 'yeni' ? `<b>Yeni:</b> ${esc(kisaGun(b.date))} ${esc(b.t)}–${esc(b.e)}` : `<b>Kaldırılacak:</b> ${esc(kisaGun(b.date))} ${esc(b.t)}`;
+    const durum = o.uygulandi ? '<span class="pill">takvimde zaten böyle</span>' : !is ? '<span class="pill wait">takvimde bulunamadı</span>' : '';
+    return `<label class="uyg-satir"><input type="checkbox" data-uyg="${esc(d.id)}" data-i="${i}" ${is && !o.uygulandi && o.tur !== 'kaldir' ? 'checked' : ''} ${is && !o.uygulandi ? '' : 'disabled'}>
+      <span>${ne}<br><span class="note">${baslik}</span> ${durum}</span></label>`;
+  };
+  const yapilacak = l.filter(o => !o.uygulandi && islem(o)).length;
+  return `<div class="uyg-kutu"><div class="note" style="margin-bottom:4px">Takvim için öneri:</div>${l.map(satir).join('')}
+    ${yapilacak ? `<button class="btn" style="margin-top:6px" data-uygula="${esc(d.id)}">Takvime uygula</button>` : ''}</div>`;
+}
+async function uygula(id) {
+  const d = degisiklik.find(x => x.id === id); if (!d) return;
+  const l = oneriler(d, etkinlikler());
+  const secili = [...document.querySelectorAll(`[data-uyg="${CSS.escape(id)}"]:checked`)].map(c => l[Number(c.dataset.i)]).map(islem).filter(Boolean);
+  if (!secili.length) { toast('İşaretli değişiklik yok'); return; }
+  if (secili.some(x => x.t === 'delete') && !confirm('İşaretli dersler takvimden silinecek. Devam edilsin mi?')) return;
+  try {
+    const b = F.writeBatch();
+    for (const x of secili) {
+      if (x.t === 'update') b.update(F.doc(db, 'events', x.id), x.veri);
+      else if (x.t === 'delete') b.delete(F.doc(db, 'events', x.id));
+      else b.set(F.doc(F.collection(db, 'events')), x.veri);
+    }
+    b.update(F.doc(db, 'degisiklikler', id), { durum: 'bakildi', uygulanan: secili.length });
+    await b.commit(); toast(`${secili.length} değişiklik takvime uygulandı`);
+  } catch (x) { console.error(x); toast('Uygulanamadı'); }
+}
+
 function programHtml() {
   const bugun = bugunISO();
   const degListe = degisiklik.filter(d => eskileriGoster || d.durum !== 'bakildi');
   const semListe = seminerler.filter(e => gecmisSem || e.date >= bugun);
   return `<div class="card" style="max-width:none" id="c-degisiklik"><h3>Program değişiklikleri</h3>
-      <p class="note">Fakülte sayfaları her hafta içi öğlen kontrol edilir. Değişikliği takvimde düzeltip "Baktım" de. Satır karşılaştırması ipucudur; kesin bilgi için PDF'i aç.</p>
+      <p class="note">Fakülte sayfaları her hafta içi öğlen kontrol edilir. Önerilenleri kontrol edip "Takvime uygula" de; öneri yoksa takvimde elle düzeltip "Baktım" de. Satır karşılaştırması PDF'ten okunur; emin değilsen PDF'i aç.</p>
       ${degListe.length ? `<div class="list">${degListe.map(d => `<div class="li" style="display:block">
         <div><span class="nm">${esc(d.sayfa)} – ${esc(d.etiket)}</span> ${d.durum === 'bakildi' ? '<span class="pill">bakıldı</span>' : '<span class="pill wait">yeni</span>'}</div>
         <div class="note">${esc(DTUR[d.tur] || d.tur)}${d.t?.toDate ? ' · ' + d.t.toDate().toLocaleDateString('tr-TR') : ''} · ${/^https:\/\//.test(d.url || '') ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">PDF'i aç</a>` : ''}</div>
         ${(d.cikan || []).map(x => `<div class="fark eksi">− ${esc(x)}</div>`).join('')}
         ${(d.eklenen || []).map(x => `<div class="fark arti">+ ${esc(x)}</div>`).join('')}
         ${d.tur !== 'kaldirildi' && !(d.cikan || []).length && !(d.eklenen || []).length ? '<div class="note">Histoloji satırlarında fark bulunamadı; değişiklik başka dersleri ilgilendiriyor olabilir.</div>' : ''}
-        ${d.durum !== 'bakildi' ? `<button class="btn sec" style="margin-top:6px" data-bak="${esc(d.id)}">Baktım</button>` : ''}
+        ${!d.uygulanan ? uygulaHtml(d) : ''}
+        ${d.durum !== 'bakildi' ? `<button class="btn sec" style="margin-top:6px" data-bak="${esc(d.id)}">Baktım</button>` : d.uygulanan ? `<div class="note">✅ ${d.uygulanan} değişiklik takvime uygulandı</div>` : ''}
       </div>`).join('')}</div>` : '<p class="note">Bekleyen değişiklik yok.</p>'}
       <button class="linkbtn" data-eski>${eskileriGoster ? 'Bakılanları gizle' : 'Bakılanları da göster'}</button></div>
     <div class="card" style="max-width:none"><h3>Seminerler</h3>
@@ -326,6 +365,8 @@ async function onClick(e) {
     } else if (b.dataset.ozsil) {
       if (!confirm('Bu günü silmek istiyor musun?')) return;
       await F.deleteDoc(F.doc(db, 'ozelgunler', b.dataset.ozsil)); toast('Silindi');
+    } else if (b.dataset.uygula) {
+      b.disabled = true; try { await uygula(b.dataset.uygula); } finally { b.disabled = false; }
     } else if (b.dataset.bak) {
       await F.updateDoc(F.doc(db, 'degisiklikler', b.dataset.bak), { durum: 'bakildi' });
     } else if ('eski' in b.dataset) { eskileriGoster = !eskileriGoster; render();

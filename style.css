@@ -614,3 +614,6 @@ body.kucuk-ust .sub{max-height:0;opacity:0}
 .q-gun.iyi{border-color:color-mix(in srgb,#2e9e5a 50%,var(--line))}
 .q-gun.kotu{opacity:.75}
 .q-gun span:last-child{font-size:12px;letter-spacing:1px}
+.uyg-kutu{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--soft)}
+.uyg-satir{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}
+.uyg-satir input{width:auto;min-height:0;margin-top:3px}

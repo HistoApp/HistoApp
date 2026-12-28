@@ -146,7 +146,7 @@ export function yazIzni(ben, yol, once, sonra) {
       && (ots === undefined || (nesne(ots) && Object.keys(ots).length <= 10 && Object.entries(ots).every(([k, v]) => k.length <= 200 && ['evet', 'hayir'].includes(v))));
   }
   if (eslesir(yol, 'degisiklikler/*')) {
-    if (guncelle) return yonetici && d().every(k => k === 'durum');
+    if (guncelle) return yonetici && d().every(k => ['durum', 'uygulanan'].includes(k)) && (sonra.uygulanan === undefined || tamsayi(sonra.uygulanan, 0, 500));
     return sil && yonetici;
   }
   if (eslesir(yol, 'duyurular/*') || eslesir(yol, 'yoneticiDuyurulari/*')) return false;
