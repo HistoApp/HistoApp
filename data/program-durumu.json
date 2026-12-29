@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-28T11:02:17.547Z",
+ "kontrol": "2026-12-29T11:01:14.469Z",
  "hata": "",
  "dosyalar": {
   "https://fakulte.adu.edu.tr/med/webfolders/files/20260916110744-9ZTVQTOAPO8K3001MZR6-KARADEVECI-182956725.pdf": {
@@ -2185,6 +2185,100 @@
      "metin": "08.01.2027 Cuma 11:30 - 12:15 SINAV DEĞERLENDİRME VE GERİ BİLDİRİM TOPLANTISI SINAV BİTİMİNDE AMFİ-2'DE",
      "once": "2027-01-08",
      "sonra": "2027-01-08"
+    }
+   ]
+  },
+  "https://fakulte.adu.edu.tr/med/webfolders/files/20261229092551-JX3VTIMS4BKFJR0SLXAC-KARADEVECI-5V8F4U5I81AB7AGEB7NPNTCU3P.pdf": {
+   "sayfa": "Tıp Dönem II",
+   "etiket": "SİNİR VE DUYU DERS KURULU",
+   "link": "Sinir ve Duyu Sistemleri Ders Programı",
+   "kurul": "SİNİR VE DUYU DERS KURULU",
+   "hash": "b25e4d53fb5b27a3f3bf",
+   "surum": 2,
+   "satirlar": [
+    "25.01.2027 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Sinir sistemine giriş ve periferik sinirler Gökçen Gökçe TEPELİ",
+    "25.01.2027 Pazartesi 14:30 - 15:15 Teorik Histoloji ve Embriyoloji Cerebrum, Beyin Zarları ve Ganglionların histolojisi Gökçen Gökçe TEPELİ",
+    "28.01.2027 Perşembe 13:30 - 14:15 Teorik Histoloji ve Embriyoloji M.spinalis, Serebellum histolojisi Gökçen Gökçe TEPELİ",
+    "28.01.2027 Perşembe 14:30 - 15:15 Teorik Histoloji ve Embriyoloji M.spinalis, Serebellum histolojisi Gökçen Gökçe TEPELİ",
+    "29.01.2027 Cuma 11:30 - 12:15 Teorik Histoloji ve Embriyoloji Sinir Sistemi Embriyolojisi Gökçen Gökçe TEPELİ",
+    "08.02.2027 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Hipotalamus ve Hipofiz bezi embriyolojisi Esra GÖKMEN YILMAZ",
+    "08.02.2027 Pazartesi 14:30 - 15:15 Teorik Histoloji ve Embriyoloji Hipotalamus ve Hipofiz bezi histolojisi Esra GÖKMEN YILMAZ",
+    "09.02.2027 Salı 13:30 - 14:15 Anatomi A / Histoloji B Telencephalon, Subkortikal çekirdekler / Sinir ve Duyu",
+    "09.02.2027 Salı 14:30 - 15:15 Uygulama Histolojisi: Cerebrum, Beyin Zarları, Ganglionlar, Periferik Hüseyin BAYLAN / Gökçen Gökçe TEPELİ",
+    "09.02.2027 Salı 15:30 - 16:15 Anatomi B / Histoloji A Sinirler",
+    "10.02.2027 Çarşamba 08:30 - 09:15 Anatomi C / Histoloji D Telencephalon, rhinrncephalon ve subkortikal çekirdekler /",
+    "10.02.2027 Çarşamba 09:30 - 10:15 Uygulama Sinir ve Duyu Histolojisi: Cerebrum, Beyin Zarları, Hüseyin BAYLAN/Gökçen Gökçe TEPELİ",
+    "10.02.2027 Çarşamba 10:30 - 11:15 Anatomi D / Histoloji C Ganglionlar, Periferik Sinirler",
+    "22.02.2027 Pazartesi 10:30 - 11:15 Teorik Histoloji ve Embriyoloji Deri Histolojisi Gökçen Gökçe TEPELİ",
+    "22.02.2027 Pazartesi 11:30 - 12:15 Teorik Histoloji ve Embriyoloji Deri Histolojisi Gökçen Gökçe TEPELİ",
+    "25.02.2027 Perşembe 15:30 - 16:15 Teorik Histoloji ve Embriyoloji Kulağın Gelişimi Gökçen GÖKÇE TEPELİ",
+    "25.02.2027 Perşembe 16:30 - 17:15 Teorik Histoloji ve Embriyoloji Kulağın Histolojisi Gökçen GÖKÇE TEPELİ",
+    "26.02.2027 Cuma 11:30 - 12:15 Teorik Histoloji ve Embriyoloji Deri Eklerinin Histolojisi Gökçen Gökçe TEPELİ",
+    "01.03.2027 Pazartesi 13:30 - 14:15 Teorik Histoloji ve Embriyoloji Gözün gelişmesi Esra GÖKMEN YILMAZ",
+    "01.03.2027 Pazartesi 14:30 - 15:15 Teorik Histoloji ve Embriyoloji Gözün Histolojisi Esra GÖKMEN YILMAZ",
+    "02.03.2027 Salı 08:30 - 09:15 Teorik Histoloji ve Embriyoloji Gözün Yardımcı Organları Esra GÖKMEN YILMAZ",
+    "02.03.2027 Salı 13:30 - 14:15 Anatomi D / Fizyoloji A / Histoloji",
+    "02.03.2027 Salı 15:30 - 16:15 Anatomi A / Fizyoloji B / Histoloji Göz, Kulak Histolojisi GÖKMEN YILMAZ, Gökçen Gökçe TEPELİ",
+    "03.03.2027 Çarşamba 08:30 - 09:15 Anatomi B / Fizyoloji C / Histoloji",
+    "03.03.2027 Çarşamba 10:30 - 11:15 Anatomi C / Fizyoloji D / Histoloji Göz, Kulak Histolojisi GÖKMEN YILMAZ, Gökçen Gökçe TEPELİ",
+    "16.03.2027 Salı 09:30 - 10:15 Histoloji ve Embriyoloji Uygulama Sınavı, (C ve D Grubu) Saat: 09:30",
+    "16.03.2027 Salı 14:30 - 15:15 Histoloji ve Embriyoloji Uygulama Sınavı, (A ve B Grubu) Saat: 13:30"
+   ],
+   "sinavlar": [
+    {
+     "metin": "25.01.2027 Pazartesi 15:30 - 16:15 5i Ortak Dersler Bütünleme Sınavı",
+     "once": "2027-01-25",
+     "sonra": "2027-01-25"
+    },
+    {
+     "metin": "Sınavı Amfi",
+     "once": "2027-03-04",
+     "sonra": "2027-03-04"
+    },
+    {
+     "metin": "Anatomi Uygulama Sınavı, (C ve D Grubu) Saat: 09:30",
+     "once": "2027-03-15",
+     "sonra": "2027-03-15"
+    },
+    {
+     "metin": "Anatomi Uygulama Sınavı, (A ve B Grubu) Saat: 13:30",
+     "once": "2027-03-15",
+     "sonra": "2027-03-15"
+    },
+    {
+     "metin": "Histoloji ve Embriyoloji Uygulama Sınavı, (C ve D Grubu) Saat: 09:30",
+     "once": "2027-03-16",
+     "sonra": "2027-03-16"
+    },
+    {
+     "metin": "Histoloji ve Embriyoloji Uygulama Sınavı, (A ve B Grubu) Saat: 13:30",
+     "once": "2027-03-16",
+     "sonra": "2027-03-16"
+    },
+    {
+     "metin": "Fizyoloji Uygulama Sınavı, Saat: 09:30",
+     "once": "2027-03-17",
+     "sonra": "2027-03-17"
+    },
+    {
+     "metin": "Fizyoloji Uygulama Sınavı, Saat: 09:30",
+     "once": "2027-03-17",
+     "sonra": "2027-03-17"
+    },
+    {
+     "metin": "18.03.2027 Perşembe 11:30 - 12:15 Sınava Hazırlık Çalışması",
+     "once": "2027-03-18",
+     "sonra": "2027-03-18"
+    },
+    {
+     "metin": "19.03.2027 Cuma 10:30 - 11:15 DERS KURULU TEORİK SINAVI SAAT: 09:30",
+     "once": "2027-03-19",
+     "sonra": "2027-03-19"
+    },
+    {
+     "metin": "19.03.2027 Cuma 11:30 - 12:15 SINAV DEĞERLENDİRME VE GERİ BİLDİRİM TOPLANTISI SINAV BİTİMİNDE AMFİ-2'DE",
+     "once": "2027-03-19",
+     "sonra": "2027-03-19"
     }
    ]
   },
