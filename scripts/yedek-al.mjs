@@ -20,4 +20,7 @@ Object.keys(yedek.belgeler).forEach(p => { const k = p.split('/').filter((_, i) 
 const ozet = `Toplam ${Object.keys(yedek.belgeler).length} kayıt, ${yedek.hesaplar.length} kişi · ${Math.ceil(json.length / 1024)} KB\n\n| Koleksiyon | Kayıt |\n|---|---|\n` +
   Object.entries(say).sort().map(([k, n]) => `| ${k} | ${n} |`).join('\n') + '\n';
 console.log(ozet);
+// Son duyuruların türü ve zamanı (içerik yazılmaz): bir gönderimin tamamlanıp tamamlanmadığını görmek için
+const dz = t => { const n = typeof t === 'number' ? t : Number(t?.t ?? t?.v ?? t?.ms ?? (t?.seconds ? t.seconds * 1000 : NaN)); return Number.isFinite(n) ? new Date(n).toISOString() : JSON.stringify(t); };
+console.log('Son duyurular:\n' + Object.entries(yedek.belgeler).filter(([p]) => p.startsWith('duyurular/')).map(([, d]) => `${dz(d.t)} ${d.tur}${/Yılbaşı teması/.test(d.title || '') ? ' (yılbaşı)' : ''}`).sort().slice(-9).join('\n'));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Veritabanı yedeği\n\n' + ozet);
