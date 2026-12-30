@@ -4,7 +4,7 @@ import {
   adSade, kodKimligi, pinOzet, pinGecerli, esit, rastgele, oturumAc, kimdir, benOlustur, hataliDeneme,
   cerezYaz, cerezSil
 } from './kimlik.js';
-import { zamanli, haftalik, gunluk, seminerDuyuru, herkeseDuyuru, hocaHaftalik, temaHaftasiDuyuru } from './zamanli.js';
+import { zamanli, haftalik, gunluk, seminerDuyuru, herkeseDuyuru, hocaHaftalik, temaDuyuru } from './zamanli.js';
 import { kisiyeGonder, pushGonderAyrinti } from './push.js';
 import { disaAktar } from './yedek.js';
 import { quizDurumu, quizTahmin } from './quiz.js';
@@ -343,7 +343,7 @@ const YOLLAR = {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    ctx.waitUntil(temaHaftasiDuyuru(env).then(r => r && console.log('temaHaftasi', JSON.stringify(r))).catch(e => console.error('temaHaftasi', e)));
+    ctx.waitUntil(temaDuyuru(env).then(r => r && console.log('temaDuyuru', JSON.stringify(r))).catch(e => console.error('temaDuyuru', e)));
     // Program ve preparat dosyaları sadece giriş yapmış, onaylı üyelere
     if (url.pathname.startsWith('/data/')) {
       const ben = await kimdir(env, req);

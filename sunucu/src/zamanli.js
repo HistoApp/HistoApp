@@ -28,16 +28,16 @@ async function birKez(env, anahtar) {
   const r = await env.DB.prepare('INSERT OR IGNORE INTO gonderilenler (anahtar, t) VALUES (?, ?)').bind(anahtar, Date.now()).run();
   return r.meta.changes > 0;
 }
-// Doğal boya teması haftası duyurusu: bir kez. Zamanlanmış görev ya da (gecikirse) ilk gelen istek tetikler.
-const TEMA_BAS = Date.parse('2026-12-21T06:50:00Z'), TEMA_BIT = Date.parse('2026-12-27T21:00:00Z');
+// Süreli tema duyurusu: bir kez. Yayından sonra ilk gelen istek (ya da sabahki görev) tetikler.
+const TEMA_BAS = Date.parse('2026-12-29T21:00:00Z'), TEMA_BIT = Date.parse('2027-01-01T21:00:00Z');
 let temaDuyuruBitti = false;
-export async function temaHaftasiDuyuru(env) {
+export async function temaDuyuru(env) {
   if (temaDuyuruBitti || Date.now() < TEMA_BAS || Date.now() > TEMA_BIT) return null;
   temaDuyuruBitti = true;
-  if (!await birKez(env, 'tema-haftasi-2026-12')) return null;
+  if (!await birKez(env, 'tema-yilbasi-2027')) return null;
   return herkeseDuyuru(env, {
-    title: '🎨 Bu haftaya özel 4 tema',
-    body: 'Doğal boyalardan: Kökboya, Karamuk, Çivit otu ve Sumak. Profil → Tema\'dan seçebilirsin; 27 Aralık\'a kadar açık.'
+    title: '🎄 Yılbaşı teması geldi',
+    body: 'Çam yeşili, kırmızı ve biraz kar. Profil → Tema\'dan seçebilirsin; 3 Ocak\'a kadar açık. Mutlu yıllar!'
   });
 }
 export const duyuru = (env, veri) => yaz(env, null, [{ t: 'set', yol: 'duyurular/' + crypto.randomUUID().replace(/-/g, ''), veri: { ...veri, t: { __s: 'zaman' } } }], { kuralsiz: true });
@@ -238,7 +238,7 @@ export async function zamanli(env) {
   if (g >= 0 && g <= 4 && await birKez(env, 'gunluk-' + bugun)) isler.push(['gunluk', gunluk]);
   if (g >= 1 && g <= 5 && await birKez(env, 'hatirlatma-' + bugun)) isler.push(['hatirlatma', hatirlatma]);
   if ((g === 1 || g === 5) && await birKez(env, 'lab-' + bugun)) isler.push(['labHatirlatma', labHatirlatma]);
-  if (!temaDuyuruBitti && Date.now() >= TEMA_BAS) isler.push(['temaHaftasi', temaHaftasiDuyuru]);
+  if (!temaDuyuruBitti && Date.now() >= TEMA_BAS) isler.push(['temaDuyuru', temaDuyuru]);
   if (g === 0 && await birKez(env, 'temizlik-' + bugun)) isler.push(['temizlik', temizlik]);
   for (const [ad, is] of isler) {
     try { console.log(ad, JSON.stringify(await is(env))); }

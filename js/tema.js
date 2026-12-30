@@ -14,12 +14,8 @@ export const TEMALAR = [
   { k: 'goldner', ad: 'Goldner trikrom', aciklama: 'yeşil kollajen, kırmızı kas', renk: ['#2e7d32', '#c62828'], band: '#1b4d1f' },
   { k: 'floresan', ad: 'Floresan', aciklama: 'immünofloresan: DAPI mavisi, FITC yeşili', renk: ['#3949ab', '#1f9e5a'], band: '#0d0f24' },
   // Süreli temalar: yalnızca bas–bit arasında listelenir; süre bitince seçili olan H&E'ye döner
-  ...[
-    { k: 'kokboya', ad: 'Kökboya', aciklama: 'Rubia tinctorum: alizarin kırmızısı', renk: ['#9e1f2a', '#c86a2e'], band: '#4a0f14' },
-    { k: 'karamuk', ad: 'Karamuk', aciklama: 'Berberis: berberin sarısı, meyve kırmızısı', renk: ['#7a5c00', '#b0203f'], band: '#4a3800' },
-    { k: 'civitotu', ad: 'Çivit otu', aciklama: 'Isatis tinctoria: çivit mavisi', renk: ['#1f3a8a', '#3f7d5a'], band: '#121d45' },
-    { k: 'sumak', ad: 'Sumak', aciklama: 'Rhus coriaria: bordo, tanen kahvesi', renk: ['#7b1e3a', '#8a6a3a'], band: '#3a0d1c' }
-  ].map(t => ({ ...t, ozel: { bas: '2026-12-21', bit: '2026-12-27', etiket: 'Bu haftaya özel · doğal boyalar' } }))
+  { k: 'yilbasi', ad: 'Yılbaşı', aciklama: 'çam yeşili, kırmızı ve kar', renk: ['#14603f', '#c3202f'], band: '#0f3d2a',
+    ozel: { bas: '2026-12-30', bit: '2027-01-03', etiket: 'Yılbaşına özel' } }
 ];
 const bugunIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const temaAcik = t => !!t && (!t.ozel || (bugunIso() >= t.ozel.bas && bugunIso() <= t.ozel.bit));
